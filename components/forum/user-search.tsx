@@ -1,35 +1,38 @@
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
-import Link from 'next/link';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Avatar } from '@/components/ui/avatar';
-import { sanitizeSearchQuery } from '@/lib/utils/sanitize';
-import { Search, User, Star, MessageSquare, FileText } from 'lucide-react';
+import { useState, useMemo } from "react";
+import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { sanitizeSearchQuery } from "@/lib/utils/sanitize";
+import { Search, User, Star, MessageSquare, FileText } from "lucide-react";
 
 interface UserSearchProps {
   users: any[];
 }
 
 export function UserSearch({ users }: UserSearchProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'username' | 'reputation' | 'activity'>('username');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"username" | "reputation" | "activity">(
+    "username",
+  );
 
   const filteredAndSortedUsers = useMemo(() => {
     const sanitized = sanitizeSearchQuery(searchQuery);
-    let filtered = users.filter((user) =>
-      user.username.toLowerCase().includes(sanitized.toLowerCase()) ||
-      user.full_name?.toLowerCase().includes(sanitized.toLowerCase())
+    let filtered = users.filter(
+      (user) =>
+        user.username.toLowerCase().includes(sanitized.toLowerCase()) ||
+        user.full_name?.toLowerCase().includes(sanitized.toLowerCase()),
     );
 
     filtered.sort((a, b) => {
       switch (sortBy) {
-        case 'reputation':
+        case "reputation":
           return b.reputation - a.reputation;
-        case 'activity':
+        case "activity":
           return b.total_activity - a.total_activity;
-        case 'username':
+        case "username":
         default:
           return a.username.localeCompare(b.username);
       }
@@ -54,25 +57,25 @@ export function UserSearch({ users }: UserSearchProps) {
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
           <Button
-            variant={sortBy === 'username' ? 'default' : 'outline'}
+            variant={sortBy === "username" ? "default" : "outline"}
             size="sm"
-            onClick={() => setSortBy('username')}
+            onClick={() => setSortBy("username")}
             className="flex-shrink-0"
           >
             Abecedno
           </Button>
           <Button
-            variant={sortBy === 'reputation' ? 'default' : 'outline'}
+            variant={sortBy === "reputation" ? "default" : "outline"}
             size="sm"
-            onClick={() => setSortBy('reputation')}
+            onClick={() => setSortBy("reputation")}
             className="flex-shrink-0"
           >
             Reputacija
           </Button>
           <Button
-            variant={sortBy === 'activity' ? 'default' : 'outline'}
+            variant={sortBy === "activity" ? "default" : "outline"}
             size="sm"
-            onClick={() => setSortBy('activity')}
+            onClick={() => setSortBy("activity")}
             className="flex-shrink-0"
           >
             Aktivnost
@@ -104,14 +107,16 @@ export function UserSearch({ users }: UserSearchProps) {
                 <p className="text-sm sm:text-base font-semibold truncate">
                   {user.username}
                 </p>
-                {user.role === 'admin' && (
+                {user.role === "admin" && (
                   <span className="text-xs px-1.5 py-0.5 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded flex-shrink-0">
                     Admin
                   </span>
                 )}
               </div>
               {user.full_name && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">{user.full_name}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                  {user.full_name}
+                </p>
               )}
               <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
                 <span className="flex items-center gap-1">

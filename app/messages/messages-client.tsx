@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { Avatar } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { MessageSquare, Send, ArrowLeft, Search } from 'lucide-react';
-import { getMessages, sendMessage } from './actions';
-import { toast } from 'sonner';
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { MessageSquare, Send, ArrowLeft, Search } from "lucide-react";
+import { getMessages, sendMessage } from "./actions";
+import { toast } from "sonner";
 
 interface Conversation {
   id: string;
@@ -40,42 +40,22 @@ interface MessagesClientProps {
   initialConversationId?: string;
 }
 
-export function MessagesClient({ initialConversations, currentUserId, initialConversationId }: MessagesClientProps) {
+export function MessagesClient({
+  initialConversations,
+  currentUserId,
+  initialConversationId,
+}: MessagesClientProps) {
   const [conversations, setConversations] = useState(initialConversations);
-  const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
+  const [selectedConversation, setSelectedConversation] =
+    useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState('');
+  const [newMessage, setNewMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [hasLoadedInitial, setHasLoadedInitial] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const hasLoadedInitialRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // Auto-load conversation if initialConversationId is provided
-  useEffect(() => {
-    if (initialConversationId && !hasLoadedInitial) {
-      const conversation = conversations.find((c) => c.id === initialConversationId);
-      if (conversation) {
-        loadMessages(conversation);
-      }
-      setHasLoadedInitial(true);
-    }
-  }, [initialConversationId, conversations, hasLoadedInitial]);
-
-  const filteredConversations = conversations.filter((conv) =>
-    conv.other_user?.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    conv.other_user?.full_name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  const loadMessages = async (conversation: Conversation) => {
+  async function loadMessages(conversation: Conversation) {
     setIsLoading(true);
     setSelectedConversation(conversation);
 
@@ -87,14 +67,44 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
       setMessages(fetchedMessages);
       // Update unread count locally
       setConversations((prev) =>
-        prev.map((c) =>
-          c.id === conversation.id ? { ...c, unread_count: 0 } : c
-        )
+        prev.map((c) => (c.id === conversation.id ? { ...c, unread_count: 0 } : c)),
       );
     }
 
     setIsLoading(false);
+  }
+
+  // Auto-load conversation if initialConversationId is provided
+  useEffect(() => {
+    if (initialConversationId && !hasLoadedInitialRef.current) {
+      const conversation = conversations.find((c) => c.id === initialConversationId);
+      if (conversation) {
+        // Defer the call to avoid synchronous setState inside the effect
+        setTimeout(() => loadMessages(conversation), 0);
+      }
+      hasLoadedInitialRef.current = true;
+    }
+  }, [initialConversationId, conversations]);
+
+  const filteredConversations = conversations.filter(
+    (conv) =>
+      conv.other_user?.username
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
+      conv.other_user?.full_name
+        ?.toLowerCase()
+        .includes(searchTerm.toLowerCase()),
+  );
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  // `loadMessages` defined once earlier above
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +113,10 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
 
     setIsSending(true);
 
-    const { success, error } = await sendMessage(selectedConversation.id, newMessage);
+    const { success, error } = await sendMessage(
+      selectedConversation.id,
+      newMessage,
+    );
 
     if (success) {
       // Add message locally for instant feedback
@@ -115,7 +128,7 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
         created_at: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, tempMessage]);
-      setNewMessage('');
+      setNewMessage("");
 
       // Update last message in conversation list
       setConversations((prev) =>
@@ -130,11 +143,11 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
                 },
                 last_message_at: new Date().toISOString(),
               }
-            : c
-        )
+            : c,
+        ),
       );
     } else {
-      toast.error(error || 'Greska pri slanju poruke');
+      toast.error(error || "Greska pri slanju poruke");
     }
 
     setIsSending(false);
@@ -147,13 +160,19 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
     if (days === 0) {
-      return date.toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleTimeString("hr-HR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
     } else if (days === 1) {
-      return 'Jučer';
+      return "Jučer";
     } else if (days < 7) {
-      return date.toLocaleDateString('hr-HR', { weekday: 'short' });
+      return date.toLocaleDateString("hr-HR", { weekday: "short" });
     } else {
-      return date.toLocaleDateString('hr-HR', { day: 'numeric', month: 'short' });
+      return date.toLocaleDateString("hr-HR", {
+        day: "numeric",
+        month: "short",
+      });
     }
   };
 
@@ -166,15 +185,22 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
     const isYesterday = date.toDateString() === yesterday.toDateString();
 
     if (isToday) {
-      return 'Danas';
+      return "Danas";
     } else if (isYesterday) {
-      return 'Jučer';
+      return "Jučer";
     } else {
-      return date.toLocaleDateString('hr-HR', { day: 'numeric', month: 'long', year: 'numeric' });
+      return date.toLocaleDateString("hr-HR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
     }
   };
 
-  const shouldShowDateDivider = (currentMessage: Message, previousMessage: Message | null) => {
+  const shouldShowDateDivider = (
+    currentMessage: Message,
+    previousMessage: Message | null,
+  ) => {
     if (!previousMessage) return true;
 
     const currentDate = new Date(currentMessage.created_at).toDateString();
@@ -190,7 +216,7 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
       {/* Conversations List */}
       <div
         className={`w-full md:w-80 flex-shrink-0 flex flex-col ${
-          selectedConversation ? 'hidden md:flex' : 'flex'
+          selectedConversation ? "hidden md:flex" : "flex"
         }`}
       >
         <Card className="flex-1 flex flex-col overflow-hidden shadow-lg">
@@ -223,36 +249,46 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
                   onClick={() => loadMessages(conversation)}
                   className={`w-full p-4 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all text-left border-b border-gray-100 dark:border-gray-800 last:border-b-0 ${
                     selectedConversation?.id === conversation.id
-                      ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-l-blue-500 pl-3'
-                      : 'border-l-4 border-l-transparent'
+                      ? "bg-blue-50 dark:bg-blue-900/20 border-l-4 border-l-blue-500 pl-3"
+                      : "border-l-4 border-l-transparent"
                   }`}
                 >
                   <div className="relative flex-shrink-0">
                     <Avatar
                       src={conversation.other_user?.avatar_url}
-                      alt={conversation.other_user?.username || ''}
-                      username={conversation.other_user?.username || '?'}
+                      alt={conversation.other_user?.username || ""}
+                      username={conversation.other_user?.username || "?"}
                       size="md"
                     />
                     {conversation.unread_count > 0 && (
                       <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1.5 bg-blue-500 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md">
-                        {conversation.unread_count > 9 ? '9+' : conversation.unread_count}
+                        {conversation.unread_count > 9
+                          ? "9+"
+                          : conversation.unread_count}
                       </span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className={`font-semibold truncate ${conversation.unread_count > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-300'}`}>
-                        {conversation.other_user?.username || 'Nepoznato'}
+                      <span
+                        className={`font-semibold truncate ${conversation.unread_count > 0 ? "text-gray-900 dark:text-white" : "text-gray-700 dark:text-gray-300"}`}
+                      >
+                        {conversation.other_user?.username || "Nepoznato"}
                       </span>
                       <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 ml-2">
-                        {conversation.last_message && formatTime(conversation.last_message.created_at)}
+                        {conversation.last_message &&
+                          formatTime(conversation.last_message.created_at)}
                       </span>
                     </div>
                     {conversation.last_message && (
-                      <p className={`text-sm truncate ${conversation.unread_count > 0 ? 'text-gray-800 dark:text-gray-200 font-medium' : 'text-gray-500 dark:text-gray-400'}`}>
-                        {conversation.last_message.sender_id === currentUserId && (
-                          <span className="text-gray-500 dark:text-gray-400">Ti: </span>
+                      <p
+                        className={`text-sm truncate ${conversation.unread_count > 0 ? "text-gray-800 dark:text-gray-200 font-medium" : "text-gray-500 dark:text-gray-400"}`}
+                      >
+                        {conversation.last_message.sender_id ===
+                          currentUserId && (
+                          <span className="text-gray-500 dark:text-gray-400">
+                            Ti:{" "}
+                          </span>
                         )}
                         {conversation.last_message.content}
                       </p>
@@ -268,7 +304,7 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
       {/* Messages Area */}
       <div
         className={`flex-1 flex flex-col ${
-          selectedConversation ? 'flex' : 'hidden md:flex'
+          selectedConversation ? "flex" : "hidden md:flex"
         }`}
       >
         <Card className="flex-1 flex flex-col overflow-hidden shadow-lg">
@@ -285,8 +321,8 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
                 </button>
                 <Avatar
                   src={selectedConversation.other_user?.avatar_url}
-                  alt={selectedConversation.other_user?.username || ''}
-                  username={selectedConversation.other_user?.username || '?'}
+                  alt={selectedConversation.other_user?.username || ""}
+                  username={selectedConversation.other_user?.username || "?"}
                   size="md"
                 />
                 <div className="flex-1 min-w-0">
@@ -321,7 +357,10 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
                 ) : (
                   messages.map((message, index) => (
                     <div key={message.id}>
-                      {shouldShowDateDivider(message, index > 0 ? messages[index - 1] : null) && (
+                      {shouldShowDateDivider(
+                        message,
+                        index > 0 ? messages[index - 1] : null,
+                      ) && (
                         <div className="flex items-center justify-center my-4">
                           <div className="bg-gray-200 dark:bg-gray-700 rounded-full px-3 py-1">
                             <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
@@ -332,14 +371,16 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
                       )}
                       <div
                         className={`flex ${
-                          message.sender_id === currentUserId ? 'justify-end' : 'justify-start'
+                          message.sender_id === currentUserId
+                            ? "justify-end"
+                            : "justify-start"
                         }`}
                       >
                         <div
                           className={`max-w-[75%] sm:max-w-[60%] px-4 py-2.5 rounded-2xl shadow-sm ${
                             message.sender_id === currentUserId
-                              ? 'bg-blue-500 text-white rounded-br-md'
-                              : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-bl-md'
+                              ? "bg-blue-500 text-white rounded-br-md"
+                              : "bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-bl-md"
                           }`}
                         >
                           <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
@@ -348,8 +389,8 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
                           <p
                             className={`text-xs mt-1 ${
                               message.sender_id === currentUserId
-                                ? 'text-blue-100'
-                                : 'text-gray-500 dark:text-gray-400'
+                                ? "text-blue-100"
+                                : "text-gray-500 dark:text-gray-400"
                             }`}
                           >
                             {formatTime(message.created_at)}
@@ -396,9 +437,13 @@ export function MessagesClient({ initialConversations, currentUserId, initialCon
                 <div className="bg-blue-100 dark:bg-blue-900/30 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
                   <MessageSquare className="w-10 h-10 text-blue-500 dark:text-blue-400" />
                 </div>
-                <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">Odaberite razgovor</p>
+                <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                  Odaberite razgovor
+                </p>
                 <p className="text-sm mt-2 text-gray-500 dark:text-gray-400">
-                  Kliknite na razgovor s lijeve strane<br />ili pošaljite poruku nekome s profila
+                  Kliknite na razgovor s lijeve strane
+                  <br />
+                  ili pošaljite poruku nekome s profila
                 </p>
               </div>
             </div>

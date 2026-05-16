@@ -1,5 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
-import type { Database } from '@/types/database';
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 
 // Create Supabase admin client with service role
 // ONLY use this for admin operations that require elevated privileges
@@ -8,7 +8,7 @@ export function createAdminClient() {
   const supabaseServiceRole = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
   if (!supabaseServiceRole) {
-    throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
   }
 
   return createClient<Database>(supabaseUrl, supabaseServiceRole, {

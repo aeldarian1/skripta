@@ -1,11 +1,11 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Pagination } from '@/components/ui/pagination';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
-import { MessageSquare, Pin, CheckCircle } from 'lucide-react';
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
+import { MessageSquare, Pin, CheckCircle } from "lucide-react";
 
 // Revalidate every 60 seconds (1 minute) for better cache performance
 export const revalidate = 60;
@@ -22,14 +22,14 @@ export async function generateMetadata({
   const supabase = await createServerSupabaseClient();
 
   const { data: category } = await (supabase as any)
-    .from('categories')
-    .select('name, description')
-    .eq('slug', slug)
+    .from("categories")
+    .select("name, description")
+    .eq("slug", slug)
     .single();
 
   if (!category) {
     return {
-      title: 'Kategorija nije pronađena',
+      title: "Kategorija nije pronađena",
     };
   }
 
@@ -37,7 +37,9 @@ export async function generateMetadata({
 
   return {
     title: `${categoryData.name} | Skripta Forum`,
-    description: categoryData.description || `Pregledajte teme u kategoriji ${categoryData.name}`,
+    description:
+      categoryData.description ||
+      `Pregledajte teme u kategoriji ${categoryData.name}`,
   };
 }
 
@@ -50,15 +52,15 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
   const { page } = await searchParams;
-  const currentPage = Math.max(1, parseInt(page || '1', 10));
+  const currentPage = Math.max(1, parseInt(page || "1", 10));
   const offset = (currentPage - 1) * TOPICS_PER_PAGE;
   const supabase = await createServerSupabaseClient();
 
   // Get category
   const { data: category } = await (supabase as any)
-    .from('categories')
-    .select('id, name, slug, description, icon, color')
-    .eq('slug', slug)
+    .from("categories")
+    .select("id, name, slug, description, icon, color")
+    .eq("slug", slug)
     .single();
 
   if (!category) {
@@ -67,8 +69,9 @@ export default async function CategoryPage({
 
   // Get topics with count in single query for better performance
   const { data: topics, count: totalCount } = await (supabase as any)
-    .from('topics')
-    .select(`
+    .from("topics")
+    .select(
+      `
       id,
       title,
       slug,
@@ -81,10 +84,12 @@ export default async function CategoryPage({
       last_reply_at,
       author:profiles!topics_author_id_fkey(username, avatar_url),
       category:categories(name, slug, color)
-    `, { count: 'exact' })
-    .eq('category_id', (category as any).id)
-    .order('is_pinned', { ascending: false })
-    .order('created_at', { ascending: false })
+    `,
+      { count: "exact" },
+    )
+    .eq("category_id", (category as any).id)
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false })
     .range(offset, offset + TOPICS_PER_PAGE - 1);
 
   const totalPages = Math.ceil((totalCount || 0) / TOPICS_PER_PAGE);
@@ -93,10 +98,7 @@ export default async function CategoryPage({
     <div className="space-y-4 sm:space-y-6 px-3 sm:px-0">
       {/* Breadcrumb Navigation */}
       <Breadcrumb
-        items={[
-          { label: 'Forum', href: '/forum' },
-          { label: category.name },
-        ]}
+        items={[{ label: "Forum", href: "/forum" }, { label: category.name }]}
       />
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -104,26 +106,31 @@ export default async function CategoryPage({
           <div className="flex items-center gap-3">
             <div
               className="text-3xl sm:text-4xl flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-lg flex-shrink-0"
-              style={{ backgroundColor: category.color + '20' }}
+              style={{ backgroundColor: category.color + "20" }}
             >
               {category.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-bold truncate">{category.name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold truncate">
+                {category.name}
+              </h1>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">
                 {category.description}
               </p>
             </div>
           </div>
         </div>
-        <Link href={`/forum/new?category=${(category as any).id}`} className="w-full sm:w-auto">
+        <Link
+          href={`/forum/new?category=${(category as any).id}`}
+          className="w-full sm:w-auto"
+        >
           <Button className="w-full sm:w-auto">Nova tema</Button>
         </Link>
       </div>
 
       {/* Topic count */}
       <div className="text-sm text-gray-500">
-        {totalCount} {totalCount === 1 ? 'tema' : 'tema'} ukupno
+        {totalCount} {totalCount === 1 ? "tema" : "tema"} ukupno
         {totalPages > 1 && ` - Stranica ${currentPage} od ${totalPages}`}
       </div>
 
@@ -139,7 +146,9 @@ export default async function CategoryPage({
                         <Pin className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500 flex-shrink-0" />
                       )}
                       {topic.is_locked && (
-                        <span className="text-sm sm:text-base text-gray-400 dark:text-gray-500">🔒</span>
+                        <span className="text-sm sm:text-base text-gray-400 dark:text-gray-500">
+                          🔒
+                        </span>
                       )}
                       {topic.has_solution && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
@@ -163,18 +172,25 @@ export default async function CategoryPage({
                         {topic.reply_count}
                       </span>
                       <span className="hidden sm:inline">
-                        {new Date(topic.created_at).toLocaleDateString('hr-HR')}
+                        {new Date(topic.created_at).toLocaleDateString("hr-HR")}
                       </span>
                       {topic.last_reply_at && (
                         <span className="hidden md:inline text-gray-400 dark:text-gray-500">
-                          zadnji: {new Date(topic.last_reply_at).toLocaleDateString('hr-HR')}
+                          zadnji:{" "}
+                          {new Date(topic.last_reply_at).toLocaleDateString(
+                            "hr-HR",
+                          )}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="text-center flex-shrink-0">
-                    <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">{topic.view_count}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">pregleda</div>
+                    <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                      {topic.view_count}
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                      pregleda
+                    </div>
                   </div>
                 </div>
               </CardContent>

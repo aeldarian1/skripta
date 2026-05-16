@@ -1,9 +1,17 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Download, X, Play, FileText, Image as ImageIcon, Film, Music } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { ImageLightbox } from './image-lightbox';
+import { useState } from "react";
+import {
+  Download,
+  X,
+  Play,
+  FileText,
+  Image as ImageIcon,
+  Film,
+  Music,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ImageLightbox } from "./image-lightbox";
 import {
   formatFileSize,
   getFileIcon,
@@ -11,7 +19,7 @@ import {
   isVideo,
   isAudio,
   isPDF,
-} from '@/lib/attachments';
+} from "@/lib/attachments";
 
 export interface Attachment {
   id: string;
@@ -50,14 +58,14 @@ export function AdvancedAttachmentList({
       !isImage(att.file_type) &&
       !isVideo(att.file_type) &&
       !isAudio(att.file_type) &&
-      !isPDF(att.file_type)
+      !isPDF(att.file_type),
   );
 
   const handleDownload = (url: string, fileName: string) => {
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = fileName;
-    link.target = '_blank';
+    link.target = "_blank";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -84,6 +92,7 @@ export function AdvancedAttachmentList({
                 className="relative group aspect-square bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition-all"
                 onClick={() => openLightbox(index)}
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={attachment.file_url}
                   alt={attachment.file_name}
@@ -130,24 +139,32 @@ export function AdvancedAttachmentList({
                 key={attachment.id}
                 className="relative bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700"
               >
-                <video
-                  controls
-                  className="w-full"
-                  preload="metadata"
-                >
-                  <source src={attachment.file_url} type={attachment.file_type} />
-                  Your browser doesn't support video playback.
+                <video controls className="w-full" preload="metadata">
+                  <source
+                    src={attachment.file_url}
+                    type={attachment.file_type}
+                  />
+                  Your browser does not support video playback.
                 </video>
                 <div className="p-2 flex items-center justify-between">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{attachment.file_name}</p>
-                    <p className="text-xs text-gray-500">{formatFileSize(attachment.file_size)}</p>
+                    <p className="text-sm font-medium truncate">
+                      {attachment.file_name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {formatFileSize(attachment.file_size)}
+                    </p>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleDownload(attachment.file_url, attachment.file_name)}
+                      onClick={() =>
+                        handleDownload(
+                          attachment.file_url,
+                          attachment.file_name,
+                        )
+                      }
                       title="Preuzmi"
                     >
                       <Download className="w-4 h-4" />
@@ -187,15 +204,24 @@ export function AdvancedAttachmentList({
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     <Music className="w-5 h-5 text-purple-500" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{attachment.file_name}</p>
-                      <p className="text-xs text-gray-500">{formatFileSize(attachment.file_size)}</p>
+                      <p className="text-sm font-medium truncate">
+                        {attachment.file_name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {formatFileSize(attachment.file_size)}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleDownload(attachment.file_url, attachment.file_name)}
+                      onClick={() =>
+                        handleDownload(
+                          attachment.file_url,
+                          attachment.file_name,
+                        )
+                      }
                       title="Preuzmi"
                     >
                       <Download className="w-4 h-4" />
@@ -213,8 +239,11 @@ export function AdvancedAttachmentList({
                   </div>
                 </div>
                 <audio controls className="w-full">
-                  <source src={attachment.file_url} type={attachment.file_type} />
-                  Your browser doesn't support audio playback.
+                  <source
+                    src={attachment.file_url}
+                    type={attachment.file_type}
+                  />
+                  Your browser does not support audio playback.
                 </audio>
               </div>
             ))}
@@ -239,8 +268,12 @@ export function AdvancedAttachmentList({
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     <FileText className="w-5 h-5 text-red-500" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{attachment.file_name}</p>
-                      <p className="text-xs text-gray-500">{formatFileSize(attachment.file_size)}</p>
+                      <p className="text-sm font-medium truncate">
+                        {attachment.file_name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {formatFileSize(attachment.file_size)}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
@@ -249,16 +282,21 @@ export function AdvancedAttachmentList({
                       size="sm"
                       onClick={() =>
                         setExpandedPDF(
-                          expandedPDF === attachment.id ? null : attachment.id
+                          expandedPDF === attachment.id ? null : attachment.id,
                         )
                       }
                     >
-                      {expandedPDF === attachment.id ? 'Sakrij' : 'Prikaži'}
+                      {expandedPDF === attachment.id ? "Sakrij" : "Prikaži"}
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleDownload(attachment.file_url, attachment.file_name)}
+                      onClick={() =>
+                        handleDownload(
+                          attachment.file_url,
+                          attachment.file_name,
+                        )
+                      }
                       title="Preuzmi"
                     >
                       <Download className="w-4 h-4" />
@@ -303,9 +341,13 @@ export function AdvancedAttachmentList({
                 className="flex items-center justify-between bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-3 hover:border-blue-300 dark:hover:border-blue-600 transition-colors"
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <span className="text-2xl">{getFileIcon(attachment.file_type)}</span>
+                  <span className="text-2xl">
+                    {getFileIcon(attachment.file_type)}
+                  </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{attachment.file_name}</p>
+                    <p className="text-sm font-medium truncate">
+                      {attachment.file_name}
+                    </p>
                     <p className="text-xs text-gray-500">
                       {formatFileSize(attachment.file_size)}
                     </p>
@@ -316,7 +358,9 @@ export function AdvancedAttachmentList({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => handleDownload(attachment.file_url, attachment.file_name)}
+                    onClick={() =>
+                      handleDownload(attachment.file_url, attachment.file_name)
+                    }
                     title="Preuzmi"
                   >
                     <Download className="w-4 h-4" />
@@ -341,7 +385,10 @@ export function AdvancedAttachmentList({
       {/* Image Lightbox */}
       {lightboxOpen && images.length > 0 && (
         <ImageLightbox
-          images={images.map((img) => ({ url: img.file_url, name: img.file_name }))}
+          images={images.map((img) => ({
+            url: img.file_url,
+            name: img.file_name,
+          }))}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxOpen(false)}
         />

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useEffect } from "react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function GlobalError({
   error,
@@ -13,8 +13,8 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     // Log to error reporting service
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Global error:', error);
+    if (process.env.NODE_ENV === "development") {
+      console.error("Global error:", error);
     }
   }, [error]);
 
@@ -33,10 +33,11 @@ export default function GlobalError({
               </h1>
 
               <p className="text-gray-600 dark:text-gray-400 mb-8 max-w-md">
-                Došlo je do neočekivane greške. Naš tim je obaviješten i radimo na rješenju.
+                Došlo je do neočekivane greške. Naš tim je obaviješten i radimo
+                na rješenju.
               </p>
 
-              {process.env.NODE_ENV === 'development' && (
+              {process.env.NODE_ENV === "development" && (
                 <div className="w-full mb-8 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
                   <p className="text-sm font-semibold text-red-800 dark:text-red-300 mb-2">
                     Development Error:
@@ -53,16 +54,12 @@ export default function GlobalError({
               )}
 
               <div className="flex gap-4">
-                <Button
-                  onClick={reset}
-                  size="lg"
-                  variant="default"
-                >
+                <Button onClick={reset} size="lg" variant="default">
                   <RefreshCw className="w-4 h-4 mr-2" />
                   Pokušaj ponovno
                 </Button>
                 <Button
-                  onClick={() => window.location.href = '/'}
+                  onClick={() => (window.location.href = "/")}
                   size="lg"
                   variant="outline"
                 >

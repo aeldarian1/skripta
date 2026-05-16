@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState, useRef, useCallback, ReactNode } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { useState, useRef, useCallback, ReactNode } from "react";
+import { RefreshCw } from "lucide-react";
 
 interface PullToRefreshProps {
   onRefresh: () => Promise<void>;
@@ -20,16 +20,19 @@ export function PullToRefresh({ onRefresh, children }: PullToRefreshProps) {
     }
   }, []);
 
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (window.scrollY !== 0 || isRefreshing) return;
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent) => {
+      if (window.scrollY !== 0 || isRefreshing) return;
 
-    const currentY = e.touches[0].clientY;
-    const distance = currentY - startY.current;
+      const currentY = e.touches[0].clientY;
+      const distance = currentY - startY.current;
 
-    if (distance > 0) {
-      setPullDistance(Math.min(distance, pullThreshold * 1.5));
-    }
-  }, [isRefreshing]);
+      if (distance > 0) {
+        setPullDistance(Math.min(distance, pullThreshold * 1.5));
+      }
+    },
+    [isRefreshing],
+  );
 
   const handleTouchEnd = useCallback(async () => {
     if (pullDistance >= pullThreshold && !isRefreshing) {
@@ -66,8 +69,8 @@ export function PullToRefresh({ onRefresh, children }: PullToRefreshProps) {
         <div className="bg-white dark:bg-gray-800 rounded-full p-2 shadow-lg">
           <RefreshCw
             className={cn(
-              'w-6 h-6 text-blue-600 dark:text-blue-400',
-              isRefreshing && 'animate-spin'
+              "w-6 h-6 text-blue-600 dark:text-blue-400",
+              isRefreshing && "animate-spin",
             )}
             style={{ transform: `rotate(${rotation}deg)` }}
           />
@@ -88,5 +91,5 @@ export function PullToRefresh({ onRefresh, children }: PullToRefreshProps) {
 }
 
 function cn(...classes: (string | boolean | undefined)[]) {
-  return classes.filter(Boolean).join(' ');
+  return classes.filter(Boolean).join(" ");
 }

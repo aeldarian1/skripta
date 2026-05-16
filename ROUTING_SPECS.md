@@ -1,244 +1,115 @@
-# Next.js Routing & Architecture Specification
+# Routing & Architecture Specification
 
-## What Advantages Does Next.js Give This Project?
-
-Based on your forum/skripta codebase, Next.js provides these key advantages:
-
-### 1. **Server-Side Rendering (SSR) & Performance**
-- Forum content is rendered on the server before being sent to users
-- Better SEO - search engines can index your topics and replies
-- Faster initial page loads - users see content immediately
-- Example: In `app/admin/page.tsx:77`, the dashboard fetches stats server-side
-
-### 2. **File-Based Routing**
-Your entire routing structure is just folders:
-```
-app/
-├── admin/
-│   ├── page.tsx          → /admin
-│   ├── users/page.tsx    → /admin/users
-│   └── topics/page.tsx   → /admin/topics
-├── forum/
-│   ├── page.tsx          → /forum
-│   └── topic/[slug]/page.tsx → /forum/topic/some-topic
-└── auth/
-    ├── login/page.tsx    → /auth/login
-    └── register/page.tsx → /auth/register
-```
-
-### 3. **Server Actions** (What You're Using!)
-In `app/admin/actions.ts`, you use `'use server'` to create secure backend functions:
-```typescript
-export async function banUser(userId: string, reason?: string) {
-  // This runs ONLY on the server - never exposed to client
-  const { adminClient } = await checkAdminAccess();
-  // Direct database access, secure operations
-}
-```
-
-### 4. **Built-in Authentication & Security**
-- Server components can check auth before rendering (see `app/admin/layout.tsx:20-39`)
-- Credentials never exposed to the client
-- CSRF protection built-in for server actions
-
-### 5. **Optimized Image Loading**
-- Automatic image optimization
-- Lazy loading images
-- WebP conversion
-
-### 6. **API Routes Without Express**
-- No need for separate backend server
-- Server actions replace traditional API endpoints
-- Reduced complexity
-
-### 7. **Automatic Code Splitting**
-- Each route loads only its needed JavaScript
-- Faster navigation between pages
-- Smaller bundle sizes
+This document defines how routing is structured in Skripta and how route behavior aligns with Next.js App Router architecture.
 
 ---
 
-## What Are Routes and How Do They Work?
+## 1) Routing Approach
 
-### Routes in Next.js App Router
+Skripta uses **Next.js App Router** with file-system routing.
 
-A **route** is a URL path that maps to a specific page/component. Next.js uses the **file system** as the routing mechanism.
+### Primary route domains
 
-### File System = Routes
-
-```
-app/
-├── page.tsx              → / (homepage)
-├── about/
-│   └── page.tsx          → /about
-├── forum/
-│   ├── page.tsx          → /forum
-│   └── topic/
-│       └── [slug]/
-│           └── page.tsx  → /forum/topic/:slug (dynamic)
-```
-
-### Special Files in Next.js
-
-Your project uses these:
-
-| File | Purpose | Example in Your Project |
-|------|---------|------------------------|
-| `page.tsx` | The actual page content | `app/admin/page.tsx` |
-| `layout.tsx` | Wraps multiple pages | `app/admin/layout.tsx:15` (sidebar + nav) |
-| `loading.tsx` | Loading state | `app/admin/loading.tsx:3` (skeleton) |
-| `error.tsx` | Error handling | `app/forum/error.tsx` |
-| `actions.ts` | Server-side functions | `app/admin/actions.ts` |
-
-### How It Works: Concrete Example from Your Project
-
-Let's trace what happens when a user visits `/admin/users`:
-
-**1. File Structure:**
-```
-app/
-└── admin/
-    ├── layout.tsx        ← Wraps everything in admin
-    ├── loading.tsx       ← Shows while loading
-    └── users/
-        └── page.tsx      ← The actual users page
-```
-
-**2. What Next.js Does:**
-
-```typescript
-// Step 1: Check layout (app/admin/layout.tsx:15)
-export default async function AdminLayout({ children }) {
-  // ✅ Runs on SERVER
-  const supabase = await createServerSupabaseClient();
-
-  // Check authentication
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/auth/login');
-
-  // Check admin role
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (profile?.role !== 'admin') redirect('/forum');
-
-  // Return layout with sidebar + children
-  return (
-    <div>
-      <Sidebar /> {/* Desktop sidebar */}
-      <MobileNav /> {/* Mobile navigation */}
-      <main>{children}</main> {/* users/page.tsx goes here */}
-    </div>
-  );
-}
-```
-
-**3. Then Render the Page:**
-```typescript
-// app/admin/users/page.tsx
-export default async function UsersPage() {
-  // ✅ Also runs on SERVER
-  const users = await fetchUsers(); // Direct DB query
-
-  return <UsersTable users={users} />;
-}
-```
+- `/` and informational pages
+- `/auth/*` for authentication flows
+- `/forum/*` for discovery, topics, user profiles, and posting
+- `/admin/*` for moderation and platform management
+- `/messages` and `/notifications` for user communication
+- `/api/*` for scheduled tasks and internal endpoints
 
 ---
 
-## How Next.js Routes Interplay with React
+## 2) Route Composition Rules
 
-### The Relationship:
+### `page.tsx`
 
-```
-Next.js (Framework)
-    ↓
-Uses React (Library)
-    ↓
-Adds:
-  - Routing (file-based)
-  - Server Components
-  - Data fetching
-  - Optimization
-```
+Defines the route content and data entry point.
 
-### Server Components vs Client Components
+### `layout.tsx`
 
-**Server Components (Default in App Router):**
-```typescript
-// app/admin/page.tsx:78
-// ✅ No 'use client' = Server Component
-export default async function AdminDashboard() {
-  const stats = await getAdminStats(); // Direct DB access
-  return <div>{stats.totalUsers}</div>;
-}
-```
-- Can use `async/await`
-- Access database directly
-- No JavaScript sent to client
-- Cannot use React hooks (`useState`, `useEffect`)
+Provides shared wrappers, navigation shells, and role-aware structure.
 
-**Client Components:**
-```typescript
-// app/admin/admin-error-boundary.tsx:1
-'use client'; // ⚡ Marks as client component
+### `loading.tsx`
 
-export function AdminErrorBoundary({ children }) {
-  // Can use React hooks
-  // Runs in browser
-  // Interactive features
-}
-```
+Provides route-level loading fallbacks.
 
-### Routing Navigation
+### `error.tsx`
 
-**In Regular React:** You'd use React Router
-```typescript
-import { BrowserRouter, Route, Link } from 'react-router-dom';
-```
+Provides localized route error boundaries.
 
-**In Next.js:** Built-in routing
-```typescript
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
+### `actions.ts`
 
-// Declarative navigation
-<Link href="/admin/users">Users</Link>
-
-// Programmatic navigation (server)
-redirect('/auth/login');
-
-// Programmatic navigation (client)
-'use client';
-import { useRouter } from 'next/navigation';
-const router = useRouter();
-router.push('/forum');
-```
+Houses server actions for route-scoped mutations.
 
 ---
 
-## Key Differences from Pure React
+## 3) Rendering Strategy by Route Type
 
-| Feature | Pure React | Next.js + React |
-|---------|-----------|----------------|
-| **Routing** | External library (React Router) | Built-in (file system) |
-| **Rendering** | Client-side only | Server + Client |
-| **Data Fetching** | `useEffect` + fetch | Server Components + async |
-| **API** | Separate Express server | Server Actions / Route Handlers |
-| **SEO** | Poor (SPA) | Excellent (SSR) |
-| **Performance** | Client renders everything | Server pre-renders |
+### Public content routes
+
+- Primarily server-rendered for fast first paint and SEO
+- Cached/revalidated where data staleness tolerance is acceptable
+
+### Interactive routes
+
+- Client components for inputs, live updates, and local state
+- Server actions for validated writes
+
+### Admin routes
+
+- Server-side authentication and role checks at route boundaries
+- No client-trusted privilege logic
 
 ---
 
-## Why This Matters for Your Forum
+## 4) Dynamic Routing
 
-1. **SEO**: Forum topics are indexed by Google (important for student search)
-2. **Performance**: Fast initial load (users see content immediately)
-3. **Security**: Admin actions run on server (users can't see admin logic)
-4. **Simplicity**: No separate API server needed
-5. **User Experience**: Smooth navigation, fast page transitions
+Dynamic segments are used for forum entities:
 
-Your project leverages all these advantages - it's not just a React app, it's a full-stack application with server-side logic, authentication, and database access all in one framework.
+- topic by slug
+- user profile by username
+- university/faculty scoped views
+
+Slug-based URLs improve readability, discoverability, and link sharing.
+
+---
+
+## 5) Navigation and UX Contracts
+
+- Use `next/link` for declarative navigation.
+- Use server redirects for secure flow control (auth/role gates).
+- Keep route transitions predictable and state-safe.
+
+---
+
+## 6) Security Expectations in Routing
+
+- Auth-protected routes fail closed.
+- Admin routes enforce role checks before rendering children.
+- Sensitive data fetches are server-side by default.
+
+---
+
+## 7) Performance Considerations
+
+- Keep route bundles focused by splitting interactive components.
+- Prefer server components for data-heavy pages.
+- Use targeted revalidation rather than global cache invalidation.
+
+---
+
+## 8) Practical Guidance for New Routes
+
+When adding a new route:
+
+1. Define whether it is public, authenticated, or admin-only.
+2. Decide server vs client component boundaries early.
+3. Add server actions for writes; avoid client-only privileged mutations.
+4. Add loading and error states for non-trivial data fetching.
+5. Validate SEO and caching strategy for discoverable pages.
+
+---
+
+## Summary
+
+Skripta’s routing structure is intentionally aligned with modern Next.js full-stack patterns: secure server-gated paths, scalable dynamic routing, and clear separation between data-rendering and interactive client behavior.

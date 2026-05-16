@@ -1,4 +1,4 @@
-import { IMAGE } from './constants';
+import { IMAGE } from "./constants";
 
 /**
  * Compress an image file before upload
@@ -6,7 +6,7 @@ import { IMAGE } from './constants';
  */
 export async function compressImage(file: File, maxSizeMB = 1): Promise<File> {
   // Only compress if it's an image
-  if (!file.type.startsWith('image/')) {
+  if (!file.type.startsWith("image/")) {
     return file;
   }
 
@@ -22,8 +22,8 @@ export async function compressImage(file: File, maxSizeMB = 1): Promise<File> {
       const img = new Image();
 
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
         if (!ctx) {
           resolve(file);
@@ -73,15 +73,15 @@ export async function compressImage(file: File, maxSizeMB = 1): Promise<File> {
             }
           },
           file.type,
-          IMAGE.COMPRESSION_QUALITY
+          IMAGE.COMPRESSION_QUALITY,
         );
       };
 
-      img.onerror = () => reject(new Error('Failed to load image'));
+      img.onerror = () => reject(new Error("Failed to load image"));
       img.src = e.target?.result as string;
     };
 
-    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.onerror = () => reject(new Error("Failed to read file"));
     reader.readAsDataURL(file);
   });
 }
@@ -89,9 +89,12 @@ export async function compressImage(file: File, maxSizeMB = 1): Promise<File> {
 /**
  * Generate thumbnail for image
  */
-export async function generateThumbnail(file: File, maxSize = 200): Promise<string> {
-  if (!file.type.startsWith('image/')) {
-    return '';
+export async function generateThumbnail(
+  file: File,
+  maxSize = 200,
+): Promise<string> {
+  if (!file.type.startsWith("image/")) {
+    return "";
   }
 
   return new Promise((resolve, reject) => {
@@ -101,11 +104,11 @@ export async function generateThumbnail(file: File, maxSize = 200): Promise<stri
       const img = new Image();
 
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
         if (!ctx) {
-          resolve('');
+          resolve("");
           return;
         }
 
@@ -129,11 +132,11 @@ export async function generateThumbnail(file: File, maxSize = 200): Promise<stri
         resolve(canvas.toDataURL(file.type, 0.7));
       };
 
-      img.onerror = () => resolve('');
+      img.onerror = () => resolve("");
       img.src = e.target?.result as string;
     };
 
-    reader.onerror = () => resolve('');
+    reader.onerror = () => resolve("");
     reader.readAsDataURL(file);
   });
 }

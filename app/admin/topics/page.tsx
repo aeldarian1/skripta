@@ -1,22 +1,22 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { TopicModerationClient } from './topic-moderation-client';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { TopicModerationClient } from "./topic-moderation-client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Server page that fetches topics with author/category data for moderation
 export default async function TopicsPage() {
   const supabase = await createServerSupabaseClient();
 
   const { data: topics } = await supabase
-    .from('topics')
+    .from("topics")
     .select(
       `
       *,
       author:profiles!topics_author_id_fkey(username, full_name, avatar_url),
       category:categories(name, color)
-    `
+    `,
     )
-    .order('created_at', { ascending: false });
+    .order("created_at", { ascending: false });
 
   return (
     <div className="space-y-4 sm:space-y-6">

@@ -1,16 +1,28 @@
-'use client';
+"use client";
 
-import { useState, useRef, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Paperclip, X, Upload, Image as ImageIcon, Check, Loader2 } from 'lucide-react';
-import { formatFileSize, getFileIcon, ALLOWED_FILE_TYPES, MAX_FILE_SIZE } from '@/lib/attachments';
-import { compressImage, generateThumbnail } from '@/lib/image-compression';
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Paperclip,
+  X,
+  Upload,
+  Image as ImageIcon,
+  Check,
+  Loader2,
+} from "lucide-react";
+import {
+  formatFileSize,
+  getFileIcon,
+  ALLOWED_FILE_TYPES,
+  MAX_FILE_SIZE,
+} from "@/lib/attachments";
+import { compressImage, generateThumbnail } from "@/lib/image-compression";
 
 interface FileWithPreview {
   file: File;
   preview?: string;
   progress: number;
-  status: 'pending' | 'uploading' | 'complete' | 'error';
+  status: "pending" | "uploading" | "complete" | "error";
   id: string;
 }
 
@@ -28,37 +40,16 @@ export function AdvancedFileUpload({
   acceptImages = true,
 }: AdvancedFileUploadProps) {
   const [selectedFiles, setSelectedFiles] = useState<FileWithPreview[]>([]);
-  const [error, setError] = useState<string>('');
+  const [error, setError] = useState<string>("");
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
-  // Handle paste from clipboard
-  useEffect(() => {
-    const handlePaste = async (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
+  // Handle files processing (hoisted so event handlers can call it)
+  
 
-      const files: File[] = [];
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.startsWith('image/')) {
-          const file = items[i].getAsFile();
-          if (file) {
-            files.push(file);
-          }
-        }
-      }
-
-      if (files.length > 0) {
-        e.preventDefault();
-        await handleFiles(files);
-      }
-    };
-
-    document.addEventListener('paste', handlePaste);
-    return () => document.removeEventListener('paste', handlePaste);
-  }, [selectedFiles]);
+  
 
   const validateFile = (file: File): string | null => {
     // Check file type
@@ -79,21 +70,21 @@ export function AdvancedFileUpload({
 
     // Compress image if needed
     let processedFile = file;
-    if (file.type.startsWith('image/')) {
+    if (file.type.startsWith("image/")) {
       try {
         processedFile = await compressImage(file, 2);
       } catch (err) {
-        console.error('Image compression failed:', err);
+        console.error("Image compression failed:", err);
       }
     }
 
     // Generate preview for images
     let preview: string | undefined;
-    if (file.type.startsWith('image/')) {
+    if (file.type.startsWith("image/")) {
       try {
         preview = await generateThumbnail(file);
       } catch (err) {
-        console.error('Thumbnail generation failed:', err);
+        console.error("Thumbnail generation failed:", err);
       }
     }
 
@@ -101,13 +92,13 @@ export function AdvancedFileUpload({
       file: processedFile,
       preview,
       progress: 0,
-      status: 'pending',
+      status: "pending",
       id,
     };
   };
 
-  const handleFiles = async (files: File[]) => {
-    setError('');
+  async function handleFiles(files: File[]) {
+    setError("");
 
     // Check total number of files
     if (selectedFiles.length + files.length > maxFiles) {
@@ -139,10 +130,37 @@ export function AdvancedFileUpload({
 
     // Reset input
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
-  };
+  }
 
+  // Handle paste from clipboard
+   
+  useEffect(() => {
+    const handlePaste = async (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      const files: File[] = [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith("image/")) {
+          const file = items[i].getAsFile();
+          if (file) {
+            files.push(file);
+          }
+        }
+      }
+
+      if (files.length > 0) {
+        e.preventDefault();
+        await handleFiles(files);
+      }
+    };
+
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedFiles]);
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     await handleFiles(files);
@@ -152,19 +170,22 @@ export function AdvancedFileUpload({
     const newFiles = selectedFiles.filter((f) => f.id !== id);
     setSelectedFiles(newFiles);
     onFilesChange(newFiles.map((f) => f.file));
-    setError('');
+    setError("");
   };
 
-  const moveFile = (id: string, direction: 'up' | 'down') => {
+  const moveFile = (id: string, direction: "up" | "down") => {
     const index = selectedFiles.findIndex((f) => f.id === id);
     if (index === -1) return;
 
     const newFiles = [...selectedFiles];
-    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    const newIndex = direction === "up" ? index - 1 : index + 1;
 
     if (newIndex < 0 || newIndex >= newFiles.length) return;
 
-    [newFiles[index], newFiles[newIndex]] = [newFiles[newIndex], newFiles[index]];
+    [newFiles[index], newFiles[newIndex]] = [
+      newFiles[newIndex],
+      newFiles[index],
+    ];
     setSelectedFiles(newFiles);
     onFilesChange(newFiles.map((f) => f.file));
   };
@@ -203,14 +224,14 @@ export function AdvancedFileUpload({
   // Group files by type
   const groupedFiles = selectedFiles.reduce(
     (acc, file) => {
-      if (file.file.type.startsWith('image/')) {
+      if (file.file.type.startsWith("image/")) {
         acc.images.push(file);
       } else {
         acc.others.push(file);
       }
       return acc;
     },
-    { images: [] as FileWithPreview[], others: [] as FileWithPreview[] }
+    { images: [] as FileWithPreview[], others: [] as FileWithPreview[] },
   );
 
   return (
@@ -224,9 +245,9 @@ export function AdvancedFileUpload({
         onDrop={handleDrop}
         className={`border-2 border-dashed rounded-lg p-6 transition-all ${
           isDragging
-            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-            : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
-        } ${isProcessing ? 'opacity-50 cursor-wait' : 'cursor-pointer'}`}
+            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+            : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+        } ${isProcessing ? "opacity-50 cursor-wait" : "cursor-pointer"}`}
         onClick={() => !isProcessing && fileInputRef.current?.click()}
       >
         <input
@@ -234,7 +255,7 @@ export function AdvancedFileUpload({
           type="file"
           onChange={handleFileSelect}
           multiple
-          accept={Object.values(ALLOWED_FILE_TYPES).join(',')}
+          accept={Object.values(ALLOWED_FILE_TYPES).join(",")}
           className="hidden"
           disabled={isProcessing || selectedFiles.length >= maxFiles}
         />
@@ -264,7 +285,8 @@ export function AdvancedFileUpload({
                 Ili pritisni Ctrl+V za paste iz clipboard-a
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Max {maxFiles} datoteka, do {MAX_FILE_SIZE / (1024 * 1024)}MB svaka
+                Max {maxFiles} datoteka, do {MAX_FILE_SIZE / (1024 * 1024)}MB
+                svaka
               </p>
             </>
           )}
@@ -291,6 +313,7 @@ export function AdvancedFileUpload({
                 className="relative group aspect-square bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700"
               >
                 {fileItem.preview && (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={fileItem.preview}
                     alt={fileItem.file.name}
@@ -306,7 +329,7 @@ export function AdvancedFileUpload({
                       className="opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={(e) => {
                         e.stopPropagation();
-                        moveFile(fileItem.id, 'up');
+                        moveFile(fileItem.id, "up");
                       }}
                     >
                       ←
@@ -320,7 +343,7 @@ export function AdvancedFileUpload({
                       className="opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={(e) => {
                         e.stopPropagation();
-                        moveFile(fileItem.id, 'down');
+                        moveFile(fileItem.id, "down");
                       }}
                     >
                       →
@@ -354,7 +377,9 @@ export function AdvancedFileUpload({
       {/* Other Files */}
       {groupedFiles.others.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm font-medium">Dokumenti ({groupedFiles.others.length})</p>
+          <p className="text-sm font-medium">
+            Dokumenti ({groupedFiles.others.length})
+          </p>
           <div className="space-y-2">
             {groupedFiles.others.map((fileItem) => (
               <div
@@ -362,10 +387,16 @@ export function AdvancedFileUpload({
                 className="flex items-center justify-between bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-3 hover:border-blue-300 dark:hover:border-blue-600 transition-colors"
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <span className="text-2xl">{getFileIcon(fileItem.file.type)}</span>
+                  <span className="text-2xl">
+                    {getFileIcon(fileItem.file.type)}
+                  </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{fileItem.file.name}</p>
-                    <p className="text-xs text-gray-500">{formatFileSize(fileItem.file.size)}</p>
+                    <p className="text-sm font-medium truncate">
+                      {fileItem.file.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {formatFileSize(fileItem.file.size)}
+                    </p>
                   </div>
                 </div>
                 <Button

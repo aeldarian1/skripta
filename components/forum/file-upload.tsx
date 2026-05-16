@@ -1,9 +1,14 @@
-'use client';
+"use client";
 
-import { useState, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { Paperclip, X, Upload } from 'lucide-react';
-import { formatFileSize, getFileIcon, ALLOWED_FILE_TYPES, MAX_FILE_SIZE } from '@/lib/attachments';
+import { useState, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Paperclip, X, Upload } from "lucide-react";
+import {
+  formatFileSize,
+  getFileIcon,
+  ALLOWED_FILE_TYPES,
+  MAX_FILE_SIZE,
+} from "@/lib/attachments";
 
 interface FileUploadProps {
   onFilesChange: (files: File[]) => void;
@@ -12,12 +17,12 @@ interface FileUploadProps {
 
 export function FileUpload({ onFilesChange, maxFiles = 5 }: FileUploadProps) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [error, setError] = useState<string>('');
+  const [error, setError] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    setError('');
+    setError("");
 
     // Check total number of files
     if (selectedFiles.length + files.length > maxFiles) {
@@ -36,7 +41,9 @@ export function FileUpload({ onFilesChange, maxFiles = 5 }: FileUploadProps) {
 
       // Check file size
       if (file.size > MAX_FILE_SIZE) {
-        setError(`${file.name}: Datoteka je prevelika (max ${MAX_FILE_SIZE / (1024 * 1024)}MB)`);
+        setError(
+          `${file.name}: Datoteka je prevelika (max ${MAX_FILE_SIZE / (1024 * 1024)}MB)`,
+        );
         continue;
       }
 
@@ -51,7 +58,7 @@ export function FileUpload({ onFilesChange, maxFiles = 5 }: FileUploadProps) {
 
     // Reset input
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -59,7 +66,7 @@ export function FileUpload({ onFilesChange, maxFiles = 5 }: FileUploadProps) {
     const newFiles = selectedFiles.filter((_, i) => i !== index);
     setSelectedFiles(newFiles);
     onFilesChange(newFiles);
-    setError('');
+    setError("");
   };
 
   return (
@@ -70,7 +77,7 @@ export function FileUpload({ onFilesChange, maxFiles = 5 }: FileUploadProps) {
           type="file"
           onChange={handleFileSelect}
           multiple
-          accept={Object.values(ALLOWED_FILE_TYPES).join(',')}
+          accept={Object.values(ALLOWED_FILE_TYPES).join(",")}
           className="hidden"
           id="file-upload"
         />
@@ -111,7 +118,9 @@ export function FileUpload({ onFilesChange, maxFiles = 5 }: FileUploadProps) {
                   <span className="text-xl">{getFileIcon(file.type)}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{file.name}</p>
-                    <p className="text-xs text-gray-500">{formatFileSize(file.size)}</p>
+                    <p className="text-xs text-gray-500">
+                      {formatFileSize(file.size)}
+                    </p>
                   </div>
                 </div>
                 <Button

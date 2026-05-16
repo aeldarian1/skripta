@@ -1,6 +1,6 @@
 // Custom event system for bookmark notifications
 
-export const BOOKMARK_EVENT = 'bookmark-toggled';
+export const BOOKMARK_EVENT = "bookmark-toggled";
 
 export interface BookmarkEventDetail {
   topicId: string;
@@ -8,16 +8,16 @@ export interface BookmarkEventDetail {
 }
 
 export function emitBookmarkEvent(detail: BookmarkEventDetail) {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== "undefined") {
     const event = new CustomEvent(BOOKMARK_EVENT, { detail });
     window.dispatchEvent(event);
   }
 }
 
 export function onBookmarkEvent(
-  callback: (detail: BookmarkEventDetail) => void
+  callback: (detail: BookmarkEventDetail) => void,
 ): () => void {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return () => {};
   }
 

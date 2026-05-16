@@ -1,24 +1,24 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { UserPlus, UserMinus, Loader2 } from 'lucide-react';
-import { followUser, unfollowUser } from '@/app/forum/user/actions';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { UserPlus, UserMinus, Loader2 } from "lucide-react";
+import { followUser, unfollowUser } from "@/app/forum/user/actions";
+import { toast } from "sonner";
 
 interface FollowButtonProps {
   targetUserId: string;
   initialIsFollowing: boolean;
-  variant?: 'default' | 'outline' | 'ghost' | 'gradient';
-  size?: 'default' | 'sm' | 'lg' | 'icon';
+  variant?: "default" | "outline" | "ghost" | "gradient";
+  size?: "default" | "sm" | "lg" | "icon";
   onFollowChange?: (isFollowing: boolean) => void;
 }
 
 export function FollowButton({
   targetUserId,
   initialIsFollowing,
-  variant = 'outline',
-  size = 'lg',
+  variant = "outline",
+  size = "lg",
   onFollowChange,
 }: FollowButtonProps) {
   // Tracks whether the user is following the target user
@@ -35,18 +35,18 @@ export function FollowButton({
       if (success) {
         setIsFollowing(false);
         onFollowChange?.(false);
-        toast.success('Vise ne pratite ovog korisnika');
+        toast.success("Vise ne pratite ovog korisnika");
       } else {
-        toast.error(error || 'Greska');
+        toast.error(error || "Greska");
       }
     } else {
       const { success, error } = await followUser(targetUserId);
       if (success) {
         setIsFollowing(true);
         onFollowChange?.(true);
-        toast.success('Sada pratite ovog korisnika');
+        toast.success("Sada pratite ovog korisnika");
       } else {
-        toast.error(error || 'Greska');
+        toast.error(error || "Greska");
       }
     }
 
@@ -55,7 +55,7 @@ export function FollowButton({
 
   return (
     <Button
-      variant={isFollowing ? 'outline' : 'gradient'}
+      variant={isFollowing ? "outline" : "gradient"}
       size={size}
       onClick={handleClick}
       disabled={isLoading}
@@ -68,7 +68,7 @@ export function FollowButton({
       ) : (
         <UserPlus className="w-4 h-4 mr-2" />
       )}
-      {isFollowing ? 'Otprati' : 'Prati'}
+      {isFollowing ? "Otprati" : "Prati"}
     </Button>
   );
 }

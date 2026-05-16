@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { EnhancedMarkdownEditor } from '@/components/forum/new/enhanced-markdown-editor';
-import { editReply } from '@/app/forum/reply/actions';
-import { toast } from 'sonner';
-import { X, Save, Eye, Edit3, Lightbulb } from 'lucide-react';
-import { MarkdownRenderer } from '@/components/forum/markdown-renderer';
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { EnhancedMarkdownEditor } from "@/components/forum/new/enhanced-markdown-editor";
+import { editReply } from "@/app/forum/reply/actions";
+import { toast } from "sonner";
+import { X, Save, Eye, Edit3, Lightbulb } from "lucide-react";
+import { MarkdownRenderer } from "@/components/forum/markdown-renderer";
 
 interface EditReplyFormProps {
   replyId: string;
@@ -31,28 +31,28 @@ export function EditReplyForm({
     e.preventDefault();
 
     if (!content.trim()) {
-      toast.error('Sadržaj je obavezan');
+      toast.error("Sadržaj je obavezan");
       return;
     }
 
     setIsSubmitting(true);
-    const loadingToast = toast.loading('Ažuriram odgovor...');
+    const loadingToast = toast.loading("Ažuriram odgovor...");
 
     try {
       const formData = new FormData();
-      formData.append('replyId', replyId);
-      formData.append('content', content.trim());
+      formData.append("replyId", replyId);
+      formData.append("content", content.trim());
 
       const result = await editReply(formData);
 
       if (result.success) {
-        toast.success('Odgovor uspješno ažuriran!', { id: loadingToast });
+        toast.success("Odgovor uspješno ažuriran!", { id: loadingToast });
         onSuccess();
       } else {
-        toast.error(result.error || 'Došlo je do greške', { id: loadingToast });
+        toast.error(result.error || "Došlo je do greške", { id: loadingToast });
       }
     } catch (error) {
-      toast.error('Došlo je do greške pri ažuriranju', { id: loadingToast });
+      toast.error("Došlo je do greške pri ažuriranju", { id: loadingToast });
     } finally {
       setIsSubmitting(false);
     }
@@ -62,25 +62,25 @@ export function EditReplyForm({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ctrl+S or Cmd+S to save
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
         if (!isSubmitting && content.trim()) {
-          const form = document.querySelector('form');
+          const form = document.querySelector("form");
           if (form) {
             form.requestSubmit();
           }
         } else {
-          toast.error('Sadržaj ne može biti prazan');
+          toast.error("Sadržaj ne može biti prazan");
         }
       }
       // Escape to cancel
-      if (e.key === 'Escape' && !isSubmitting) {
+      if (e.key === "Escape" && !isSubmitting) {
         onCancel();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [content, isSubmitting, onCancel]);
 
   return (
@@ -141,8 +141,8 @@ export function EditReplyForm({
                 onClick={() => setIsPreviewMode(false)}
                 className={`px-2 py-1 text-xs flex items-center gap-1 transition-colors ${
                   !isPreviewMode
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    ? "bg-blue-500 text-white"
+                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                 }`}
               >
                 <Edit3 className="w-3 h-3" />
@@ -153,8 +153,8 @@ export function EditReplyForm({
                 onClick={() => setIsPreviewMode(true)}
                 className={`px-2 py-1 text-xs flex items-center gap-1 transition-colors ${
                   isPreviewMode
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    ? "bg-blue-500 text-white"
+                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                 }`}
               >
                 <Eye className="w-3 h-3" />
@@ -195,7 +195,7 @@ export function EditReplyForm({
         </Button>
         <Button type="submit" disabled={isSubmitting}>
           <Save className="w-4 h-4 mr-2" />
-          {isSubmitting ? 'Spremam...' : 'Spremi promjene'}
+          {isSubmitting ? "Spremam..." : "Spremi promjene"}
         </Button>
       </div>
     </form>

@@ -1,23 +1,23 @@
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Avatar } from '@/components/ui/avatar';
-import { TopicContent } from '@/components/forum/topic-content';
-import { TopicControlMenu } from '@/components/forum/topic-control-menu';
-import { EditableTopic } from '@/components/forum/editable-topic';
-import { AdvancedAttachmentList } from '@/components/forum/advanced-attachment-list';
-import { BookmarkButton } from '@/components/forum/bookmark-button';
-import { TopicActions } from '@/components/forum/topic-actions';
-import { recordTopicView } from '../actions';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
-import { MessageSquare, CheckCircle } from 'lucide-react';
-import { ReactionPicker } from '@/components/forum/reaction-picker';
-import { PollWidget } from '@/components/forum/poll-widget';
-import { PollCreator } from '@/components/forum/poll-creator';
-import { TypingIndicator } from '@/components/forum/typing-indicator';
-import { getPollDetails } from '@/app/forum/polls/actions';
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { TopicContent } from "@/components/forum/topic-content";
+import { TopicControlMenu } from "@/components/forum/topic-control-menu";
+import { EditableTopic } from "@/components/forum/editable-topic";
+import { AdvancedAttachmentList } from "@/components/forum/advanced-attachment-list";
+import { BookmarkButton } from "@/components/forum/bookmark-button";
+import { TopicActions } from "@/components/forum/topic-actions";
+import { recordTopicView } from "../actions";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
+import { MessageSquare, CheckCircle } from "lucide-react";
+import { ReactionPicker } from "@/components/forum/reaction-picker";
+import { PollWidget } from "@/components/forum/poll-widget";
+import { PollCreator } from "@/components/forum/poll-creator";
+import { TypingIndicator } from "@/components/forum/typing-indicator";
+import { getPollDetails } from "@/app/forum/polls/actions";
 
 // Revalidate every 2 minutes for better cache performance
 export const revalidate = 120;
@@ -32,19 +32,21 @@ export async function generateMetadata({
   const supabase = await createServerSupabaseClient();
 
   const { data: topic } = await supabase
-    .from('topics')
-    .select('title, content')
-    .eq('slug', slug)
+    .from("topics")
+    .select("title, content")
+    .eq("slug", slug)
     .single();
 
   if (!topic) {
     return {
-      title: 'Tema nije pronađena',
+      title: "Tema nije pronađena",
     };
   }
 
   const topicData = topic as any;
-  const description = topicData.content?.substring(0, 160) || 'Pogledajte ovu temu na Skripta forumu';
+  const description =
+    topicData.content?.substring(0, 160) ||
+    "Pogledajte ovu temu na Skripta forumu";
 
   return {
     title: `${topicData.title} | Skripta Forum`,
@@ -52,7 +54,7 @@ export async function generateMetadata({
     openGraph: {
       title: topicData.title,
       description,
-      type: 'article',
+      type: "article",
     },
   };
 }
@@ -70,21 +72,24 @@ export default async function TopicPage({
   } = await supabase.auth.getUser();
 
   // Get topic with all related data in ONE query (without tags for now)
-  const { data: topic, error: topicError }: { data: any; error: any } = await supabase
-    .from('topics')
-    .select(`
+  const { data: topic, error: topicError }: { data: any; error: any } =
+    await supabase
+      .from("topics")
+      .select(
+        `
       *,
       author:profiles!topics_author_id_fkey(username, avatar_url, reputation),
       category:categories!topics_category_id_fkey(name, slug, color, icon)
-    `)
-    .eq('slug', slug)
-    .maybeSingle();
+    `,
+      )
+      .eq("slug", slug)
+      .maybeSingle();
 
   // Only return 404 if topic doesn't exist, not on query errors
   if (!topic) {
-    console.error('Topic not found for slug:', slug);
+    console.error("Topic not found for slug:", slug);
     if (topicError) {
-      console.error('Topic fetch error:', topicError);
+      console.error("Topic fetch error:", topicError);
     }
     notFound();
   }
@@ -92,38 +97,42 @@ export default async function TopicPage({
   // PARALLEL QUERIES: Fetch replies, tags, categories, reactions, and poll all at once
   const results = await Promise.all([
     supabase
-      .from('replies')
-      .select(`
+      .from("replies")
+      .select(
+        `
         *,
         author:profiles!replies_author_id_fkey(id, username, avatar_url, reputation)
-      `)
-      .eq('topic_id', topic.id)
-      .order('is_solution', { ascending: false })
-      .order('created_at', { ascending: true })
+      `,
+      )
+      .eq("topic_id", topic.id)
+      .order("is_solution", { ascending: false })
+      .order("created_at", { ascending: true })
       .limit(50),
     supabase
-      .from('topic_tags')
-      .select('tags(id, name, slug, color)')
-      .eq('topic_id', topic.id),
+      .from("topic_tags")
+      .select("tags(id, name, slug, color)")
+      .eq("topic_id", topic.id),
     supabase
-      .from('categories')
-      .select('id, name, slug, color, icon, order_index')
-      .order('order_index', { ascending: true }),
+      .from("categories")
+      .select("id, name, slug, color, icon, order_index")
+      .order("order_index", { ascending: true }),
     // Reactions query - with error handling for when table doesn't exist
     (supabase as any)
-      .from('reactions')
-      .select('id, emoji, user_id, created_at')
-      .eq('topic_id', topic.id)
+      .from("reactions")
+      .select("id, emoji, user_id, created_at")
+      .eq("topic_id", topic.id)
       .then((res: any) => res)
       .catch((err: any) => ({ data: null, error: err })),
     // Poll query - with error handling for when table doesn't exist
     (supabase as any)
-      .from('polls')
-      .select('id, topic_id, question, allow_multiple_choices, expires_at, created_at')
-      .eq('topic_id', topic.id)
+      .from("polls")
+      .select(
+        "id, topic_id, question, allow_multiple_choices, expires_at, created_at",
+      )
+      .eq("topic_id", topic.id)
       .maybeSingle()
       .then((res: any) => res)
-      .catch((err: any) => ({ data: null, error: err }))
+      .catch((err: any) => ({ data: null, error: err })),
   ]);
 
   // Extract data from results
@@ -141,43 +150,48 @@ export default async function TopicPage({
     const replyIds = replies.map((r: any) => r.id);
     const [replyReactionsResult, attachmentsResult] = await Promise.all([
       (supabase as any)
-        .from('reactions')
-        .select('id, emoji, user_id, created_at, reply_id')
-        .not('reply_id', 'is', null)
-        .in('reply_id', replyIds)
+        .from("reactions")
+        .select("id, emoji, user_id, created_at, reply_id")
+        .not("reply_id", "is", null)
+        .in("reply_id", replyIds)
         .then((res: any) => res)
         .catch((err: any) => ({ data: null, error: err })),
       supabase
-        .from('attachments')
-        .select('*')
-        .or(`topic_id.eq.${topic.id},reply_id.in.(${replyIds.join(',')})`)
+        .from("attachments")
+        .select("*")
+        .or(`topic_id.eq.${topic.id},reply_id.in.(${replyIds.join(",")})`),
     ]);
     replyReactionsData = replyReactionsResult.data;
     allAttachments = attachmentsResult.data;
   } else {
     // No replies - only fetch topic attachments
     const { data } = await supabase
-      .from('attachments')
-      .select('*')
-      .eq('topic_id', topic.id);
+      .from("attachments")
+      .select("*")
+      .eq("topic_id", topic.id);
     allAttachments = data;
   }
 
   // Attach tags to topic
   topic.topic_tags = topicTags || [];
 
-  const topicAttachments = allAttachments?.filter((a: any) => a.topic_id === topic.id) || [];
+  const topicAttachments =
+    allAttachments?.filter((a: any) => a.topic_id === topic.id) || [];
   const replyAttachments = allAttachments?.filter((a: any) => a.reply_id) || [];
 
   // Record unique view (only counts once per user/session)
   // Non-blocking: page should load even if view tracking fails
-  recordTopicView(topic.id).catch(err => console.error('View tracking failed:', err));
+  recordTopicView(topic.id).catch((err) =>
+    console.error("View tracking failed:", err),
+  );
 
   // Map attachments and reactions to replies
   const repliesWithAttachments = (replies || []).map((reply: any) => ({
     ...reply,
-    attachments: replyAttachments?.filter((att: any) => att.reply_id === reply.id) || [],
-    reactions: replyReactionsData?.filter((r: any) => r.reply_id === reply.id) || [],
+    attachments:
+      replyAttachments?.filter((att: any) => att.reply_id === reply.id) || [],
+    reactions:
+      replyReactionsData?.filter((r: any) => r.reply_id === reply.id) || [],
   }));
 
   // Get poll details if poll exists
@@ -189,7 +203,7 @@ export default async function TopicPage({
         pollDetails = details;
       }
     } catch (err) {
-      console.error('Failed to fetch poll details:', err);
+      console.error("Failed to fetch poll details:", err);
       pollDetails = null;
     }
   }
@@ -200,30 +214,26 @@ export default async function TopicPage({
   let userProfile: any = null;
 
   if (user) {
-    const [
-      { data: profile },
-      { data: votes },
-      { data: bookmark }
-    ] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single(),
-      replies && replies.length > 0
-        ? supabase
-            .from('votes')
-            .select('reply_id, vote_type')
-            .eq('user_id', user.id)
-            .in('reply_id', replies.map((r: any) => r.id))
-        : Promise.resolve({ data: null }),
-      supabase
-        .from('bookmarks')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('topic_id', topic.id)
-        .maybeSingle()
-    ]);
+    const [{ data: profile }, { data: votes }, { data: bookmark }] =
+      await Promise.all([
+        supabase.from("profiles").select("role").eq("id", user.id).single(),
+        replies && replies.length > 0
+          ? supabase
+              .from("votes")
+              .select("reply_id, vote_type")
+              .eq("user_id", user.id)
+              .in(
+                "reply_id",
+                replies.map((r: any) => r.id),
+              )
+          : Promise.resolve({ data: null }),
+        supabase
+          .from("bookmarks")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("topic_id", topic.id)
+          .maybeSingle(),
+      ]);
 
     userProfile = profile;
     isBookmarked = !!bookmark;
@@ -234,7 +244,7 @@ export default async function TopicPage({
   }
 
   const isAuthor = user?.id === topic.author_id;
-  const isAdmin = userProfile?.role === 'admin';
+  const isAdmin = userProfile?.role === "admin";
 
   // Check if topic has a solution
   const hasSolution = replies?.some((r: any) => r.is_solution);
@@ -245,8 +255,11 @@ export default async function TopicPage({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Breadcrumb
           items={[
-            { label: 'Forum', href: '/forum' },
-            { label: topic.category?.name || 'Category', href: `/forum/category/${topic.category?.slug}` },
+            { label: "Forum", href: "/forum" },
+            {
+              label: topic.category?.name || "Category",
+              href: `/forum/category/${topic.category?.slug}`,
+            },
             { label: topic.title },
           ]}
         />
@@ -270,7 +283,7 @@ export default async function TopicPage({
               <span
                 className="px-4 py-1.5 text-sm font-bold rounded-full shadow-sm ring-1 ring-black/5 dark:ring-white/10 transition-transform hover:scale-105"
                 style={{
-                  backgroundColor: topic.category?.color + '25',
+                  backgroundColor: topic.category?.color + "25",
                   color: topic.category?.color,
                 }}
               >
@@ -282,8 +295,10 @@ export default async function TopicPage({
                   key={topicTag.tags.id}
                   className="px-3 py-1 text-xs font-semibold rounded-full shadow-sm ring-1 ring-black/5 dark:ring-white/10 transition-transform hover:scale-105"
                   style={{
-                    backgroundColor: topicTag.tags.color ? topicTag.tags.color + '20' : '#e5e7eb',
-                    color: topicTag.tags.color || '#6b7280',
+                    backgroundColor: topicTag.tags.color
+                      ? topicTag.tags.color + "20"
+                      : "#e5e7eb",
+                    color: topicTag.tags.color || "#6b7280",
                   }}
                 >
                   {topicTag.tags.name}
@@ -315,21 +330,28 @@ export default async function TopicPage({
             />
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-6 bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent leading-tight break-words">{topic.title}</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-6 bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent leading-tight break-words">
+            {topic.title}
+          </h1>
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-gradient-to-r from-gray-50 to-gray-100/50 dark:from-gray-800/50 dark:to-gray-900/30 rounded-xl border border-gray-200 dark:border-gray-700 mb-6">
             <div className="flex items-center gap-4">
-              <Link href={`/forum/user/${topic.author?.username}`} className="flex-shrink-0 transition-transform hover:scale-110">
+              <Link
+                href={`/forum/user/${topic.author?.username}`}
+                className="flex-shrink-0 transition-transform hover:scale-110"
+              >
                 <Avatar
                   src={topic.author?.avatar_url}
-                  alt={topic.author?.username || 'User'}
+                  alt={topic.author?.username || "User"}
                   username={topic.author?.username}
                   size="md"
                 />
               </Link>
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-gray-600 dark:text-gray-400">Autor:</span>
+                  <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                    Autor:
+                  </span>
                   <Link
                     href={`/forum/user/${topic.author?.username}`}
                     className="font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -343,15 +365,25 @@ export default async function TopicPage({
                   )}
                 </div>
                 <span className="text-xs text-gray-600 dark:text-gray-400 flex items-center gap-1">
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg
+                    className="w-3 h-3"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  {new Date(topic.created_at).toLocaleDateString('hr-HR', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
+                  {new Date(topic.created_at).toLocaleDateString("hr-HR", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
                   })}
                 </span>
               </div>
@@ -359,16 +391,39 @@ export default async function TopicPage({
             <div className="flex items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
                 <MessageSquare className="w-4 h-4 text-blue-500" />
-                <span className="font-semibold text-gray-900 dark:text-white">{topic.reply_count}</span>
-                <span className="text-xs text-gray-600 dark:text-gray-400">odgovora</span>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  {topic.reply_count}
+                </span>
+                <span className="text-xs text-gray-600 dark:text-gray-400">
+                  odgovora
+                </span>
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                <svg className="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <svg
+                  className="w-4 h-4 text-purple-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
                 </svg>
-                <span className="font-semibold text-gray-900 dark:text-white">{topic.view_count}</span>
-                <span className="text-xs text-gray-600 dark:text-gray-400">pregleda</span>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  {topic.view_count}
+                </span>
+                <span className="text-xs text-gray-600 dark:text-gray-400">
+                  pregleda
+                </span>
               </div>
             </div>
           </div>
@@ -384,7 +439,7 @@ export default async function TopicPage({
             createdAt={topic.created_at}
           />
           <AdvancedAttachmentList attachments={topicAttachments || []} />
-          
+
           {/* Topic Reactions */}
           <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
             <ReactionPicker

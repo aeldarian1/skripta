@@ -1,7 +1,7 @@
-import { notFound, redirect } from 'next/navigation';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ProfileEditForm } from './profile-edit-form';
+import { notFound, redirect } from "next/navigation";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProfileEditForm } from "./profile-edit-form";
 
 export default async function EditProfilePage({
   params,
@@ -17,14 +17,14 @@ export default async function EditProfilePage({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect("/auth/login");
   }
 
   // Get profile being edited
   const { data: profile }: { data: any } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('username', username)
+    .from("profiles")
+    .select("*")
+    .eq("username", username)
     .single();
 
   if (!profile) {
@@ -38,19 +38,19 @@ export default async function EditProfilePage({
 
   // Fetch universities, faculties, and study programs for dropdowns
   const { data: universities } = await supabase
-    .from('universities')
-    .select('*')
-    .order('order_index', { ascending: true });
+    .from("universities")
+    .select("*")
+    .order("order_index", { ascending: true });
 
   const { data: faculties } = await supabase
-    .from('faculties')
-    .select('*')
-    .order('order_index', { ascending: true });
+    .from("faculties")
+    .select("*")
+    .order("order_index", { ascending: true });
 
   const { data: studyPrograms } = await supabase
-    .from('study_programs')
-    .select('*')
-    .order('order_index', { ascending: true });
+    .from("study_programs")
+    .select("*")
+    .order("order_index", { ascending: true });
 
   return (
     <div className="max-w-2xl mx-auto py-4 sm:py-6 md:py-8 px-3 sm:px-4">

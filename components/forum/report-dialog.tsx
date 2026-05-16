@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Flag, X } from 'lucide-react';
-import { submitReport } from '@/app/forum/report/actions';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Flag, X } from "lucide-react";
+import { submitReport } from "@/app/forum/report/actions";
+import { toast } from "sonner";
 
 interface ReportDialogProps {
   topicId?: string;
@@ -14,23 +14,39 @@ interface ReportDialogProps {
 }
 
 const REPORT_TYPES = [
-  { value: 'spam', label: 'Spam', description: 'Nezeljena reklama ili ponavljajuci sadrzaj' },
-  { value: 'harassment', label: 'Uznemiravanje', description: 'Uvrede, prijetnje ili zlostavljanje' },
-  { value: 'inappropriate', label: 'Neprikladan sadrzaj', description: 'Eksplicitan ili uvredljiv sadrzaj' },
-  { value: 'misinformation', label: 'Dezinformacije', description: 'Lazne ili obmanjujuce informacije' },
-  { value: 'other', label: 'Ostalo', description: 'Drugi razlog' },
+  {
+    value: "spam",
+    label: "Spam",
+    description: "Nezeljena reklama ili ponavljajuci sadrzaj",
+  },
+  {
+    value: "harassment",
+    label: "Uznemiravanje",
+    description: "Uvrede, prijetnje ili zlostavljanje",
+  },
+  {
+    value: "inappropriate",
+    label: "Neprikladan sadrzaj",
+    description: "Eksplicitan ili uvredljiv sadrzaj",
+  },
+  {
+    value: "misinformation",
+    label: "Dezinformacije",
+    description: "Lazne ili obmanjujuce informacije",
+  },
+  { value: "other", label: "Ostalo", description: "Drugi razlog" },
 ];
 
 export function ReportDialog({ topicId, replyId, onClose }: ReportDialogProps) {
-  const [selectedType, setSelectedType] = useState<string>('');
-  const [description, setDescription] = useState('');
+  const [selectedType, setSelectedType] = useState<string>("");
+  const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     if (!selectedType) {
-      toast.error('Odaberite razlog prijave');
+      toast.error("Odaberite razlog prijave");
       return;
     }
 
@@ -38,21 +54,21 @@ export function ReportDialog({ topicId, replyId, onClose }: ReportDialogProps) {
 
     try {
       const formData = new FormData();
-      if (topicId) formData.append('topicId', topicId);
-      if (replyId) formData.append('replyId', replyId);
-      formData.append('reportType', selectedType);
-      if (description) formData.append('description', description);
+      if (topicId) formData.append("topicId", topicId);
+      if (replyId) formData.append("replyId", replyId);
+      formData.append("reportType", selectedType);
+      if (description) formData.append("description", description);
 
       const result = await submitReport(formData);
 
       if (result.success) {
-        toast.success('Prijava uspjesno poslana. Hvala vam!');
+        toast.success("Prijava uspjesno poslana. Hvala vam!");
         onClose();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch {
-      toast.error('Doslo je do greske');
+      toast.error("Doslo je do greske");
     } finally {
       setIsSubmitting(false);
     }
@@ -66,7 +82,12 @@ export function ReportDialog({ topicId, replyId, onClose }: ReportDialogProps) {
             <Flag className="w-5 h-5 text-red-500" />
             Prijavi sadrzaj
           </CardTitle>
-          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            className="h-8 w-8 p-0"
+          >
             <X className="w-4 h-4" />
           </Button>
         </CardHeader>
@@ -82,8 +103,8 @@ export function ReportDialog({ topicId, replyId, onClose }: ReportDialogProps) {
                     key={type.value}
                     className={`flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
                       selectedType === type.value
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
                     }`}
                   >
                     <input
@@ -96,7 +117,9 @@ export function ReportDialog({ topicId, replyId, onClose }: ReportDialogProps) {
                     />
                     <div>
                       <div className="font-medium text-sm">{type.label}</div>
-                      <div className="text-xs text-gray-500">{type.description}</div>
+                      <div className="text-xs text-gray-500">
+                        {type.description}
+                      </div>
                     </div>
                   </label>
                 ))}
@@ -121,11 +144,16 @@ export function ReportDialog({ topicId, replyId, onClose }: ReportDialogProps) {
             </div>
 
             <div className="flex gap-2 justify-end">
-              <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
                 Odustani
               </Button>
               <Button type="submit" disabled={isSubmitting || !selectedType}>
-                {isSubmitting ? 'Slanje...' : 'Posalji prijavu'}
+                {isSubmitting ? "Slanje..." : "Posalji prijavu"}
               </Button>
             </div>
           </form>

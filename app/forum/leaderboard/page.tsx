@@ -1,13 +1,13 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar } from '@/components/ui/avatar';
-import { Trophy, TrendingUp, Star, Flame, Award } from 'lucide-react';
-import Link from 'next/link';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/avatar";
+import { Trophy, TrendingUp, Star, Flame, Award } from "lucide-react";
+import Link from "next/link";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
 
 export const metadata = {
-  title: 'Ljestvica | Skripta',
-  description: 'Najbolji doprinositelji zajednice',
+  title: "Ljestvica | Skripta",
+  description: "Najbolji doprinositelji zajednice",
 };
 
 export const revalidate = 300; // Revalidate every 5 minutes
@@ -24,23 +24,30 @@ export default async function LeaderboardPage() {
   const [
     { data: topAllTimeData },
     { data: activityThisMonth },
-    { data: recentActivity }
+    { data: recentActivity },
   ] = await Promise.all([
     supabase
-      .from('profiles')
-      .select('id, username, avatar_url, reputation')
-      .order('reputation', { ascending: false })
+      .from("profiles")
+      .select("id, username, avatar_url, reputation")
+      .order("reputation", { ascending: false })
       .limit(10),
     supabase
-      .from('user_activity')
-      .select('user_id, topics_count, replies_count')
-      .gte('activity_date', firstDayOfMonth.toISOString().split('T')[0]),
+      .from("user_activity")
+      .select("user_id, topics_count, replies_count")
+      .gte("activity_date", firstDayOfMonth.toISOString().split("T")[0]),
     // Only get last 90 days of activity for streak calculation (not ALL activity)
     supabase
-      .from('user_activity')
-      .select('user_id, activity_date')
-      .gte('activity_date', new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0])
-      .order('activity_date', { ascending: false })
+      .from("user_activity")
+      .select("user_id, activity_date")
+      .gte(
+        "activity_date",
+        (() => {
+          const d = new Date();
+          d.setDate(d.getDate() - 90);
+          return d.toISOString().split("T")[0];
+        })(),
+      )
+      .order("activity_date", { ascending: false }),
   ]);
 
   const topAllTime: any[] = topAllTimeData || [];
@@ -49,7 +56,10 @@ export default async function LeaderboardPage() {
   const userActivityMap = new Map<string, number>();
   activityThisMonth?.forEach((activity: any) => {
     const current = userActivityMap.get(activity.user_id) || 0;
-    userActivityMap.set(activity.user_id, current + activity.topics_count + activity.replies_count);
+    userActivityMap.set(
+      activity.user_id,
+      current + activity.topics_count + activity.replies_count,
+    );
   });
 
   // Get profiles for top active users
@@ -58,17 +68,20 @@ export default async function LeaderboardPage() {
     .slice(0, 10)
     .map(([userId]) => userId);
 
-  const { data: topActiveProfiles } = topActiveUserIds.length > 0
-    ? await supabase
-        .from('profiles')
-        .select('id, username, avatar_url, reputation')
-        .in('id', topActiveUserIds)
-    : { data: [] as any[] };
+  const { data: topActiveProfiles } =
+    topActiveUserIds.length > 0
+      ? await supabase
+          .from("profiles")
+          .select("id, username, avatar_url, reputation")
+          .in("id", topActiveUserIds)
+      : { data: [] as any[] };
 
-  const topActive = (topActiveProfiles || []).map((profile: any) => ({
-    ...profile,
-    activityCount: userActivityMap.get(profile.id) || 0,
-  })).sort((a, b) => b.activityCount - a.activityCount);
+  const topActive = (topActiveProfiles || [])
+    .map((profile: any) => ({
+      ...profile,
+      activityCount: userActivityMap.get(profile.id) || 0,
+    }))
+    .sort((a, b) => b.activityCount - a.activityCount);
 
   // Calculate streaks (using only last 90 days instead of all activity)
   const streakMap = new Map<string, number>();
@@ -92,7 +105,7 @@ export default async function LeaderboardPage() {
     for (let i = 0; i < sortedDates.length; i++) {
       const expectedDate = new Date(today);
       expectedDate.setDate(expectedDate.getDate() - i);
-      const expectedDateStr = expectedDate.toISOString().split('T')[0];
+      const expectedDateStr = expectedDate.toISOString().split("T")[0];
 
       if (sortedDates[i] === expectedDateStr) {
         streak++;
@@ -111,25 +124,25 @@ export default async function LeaderboardPage() {
     .slice(0, 10)
     .map(([userId]) => userId);
 
-  const { data: topStreakProfiles } = topStreakUserIds.length > 0
-    ? await supabase
-        .from('profiles')
-        .select('id, username, avatar_url, reputation')
-        .in('id', topStreakUserIds)
-    : { data: [] as any[] };
+  const { data: topStreakProfiles } =
+    topStreakUserIds.length > 0
+      ? await supabase
+          .from("profiles")
+          .select("id, username, avatar_url, reputation")
+          .in("id", topStreakUserIds)
+      : { data: [] as any[] };
 
-  const topStreaks = (topStreakProfiles || []).map((profile: any) => ({
-    ...profile,
-    streak: streakMap.get(profile.id) || 0,
-  })).sort((a, b) => b.streak - a.streak);
+  const topStreaks = (topStreakProfiles || [])
+    .map((profile: any) => ({
+      ...profile,
+      streak: streakMap.get(profile.id) || 0,
+    }))
+    .sort((a, b) => b.streak - a.streak);
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 px-3 sm:px-4 pb-8">
       <Breadcrumb
-        items={[
-          { label: 'Forum', href: '/forum' },
-          { label: 'Ljestvica' },
-        ]}
+        items={[{ label: "Forum", href: "/forum" }, { label: "Ljestvica" }]}
       />
 
       <div>
@@ -156,12 +169,17 @@ export default async function LeaderboardPage() {
                   href={`/forum/user/${user.username}`}
                   className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                 >
-                  <div className={`text-lg font-bold w-6 ${
-                    index === 0 ? 'text-yellow-500' :
-                    index === 1 ? 'text-gray-400' :
-                    index === 2 ? 'text-orange-600' :
-                    'text-gray-500'
-                  }`}>
+                  <div
+                    className={`text-lg font-bold w-6 ${
+                      index === 0
+                        ? "text-yellow-500"
+                        : index === 1
+                          ? "text-gray-400"
+                          : index === 2
+                            ? "text-orange-600"
+                            : "text-gray-500"
+                    }`}
+                  >
                     {index + 1}
                   </div>
                   <Avatar
@@ -171,15 +189,23 @@ export default async function LeaderboardPage() {
                     size="sm"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold truncate">{user.username}</div>
-                    <div className="text-sm text-gray-500">{user.reputation} RP</div>
+                    <div className="font-semibold truncate">
+                      {user.username}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {user.reputation} RP
+                    </div>
                   </div>
                   {index < 3 && (
-                    <Award className={`w-5 h-5 ${
-                      index === 0 ? 'text-yellow-500' :
-                      index === 1 ? 'text-gray-400' :
-                      'text-orange-600'
-                    }`} />
+                    <Award
+                      className={`w-5 h-5 ${
+                        index === 0
+                          ? "text-yellow-500"
+                          : index === 1
+                            ? "text-gray-400"
+                            : "text-orange-600"
+                      }`}
+                    />
                   )}
                 </Link>
               ))}
@@ -213,8 +239,12 @@ export default async function LeaderboardPage() {
                     size="sm"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold truncate">{user.username}</div>
-                    <div className="text-sm text-gray-500">{user.activityCount} aktivnosti</div>
+                    <div className="font-semibold truncate">
+                      {user.username}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {user.activityCount} aktivnosti
+                    </div>
                   </div>
                   {index === 0 && <Star className="w-5 h-5 text-blue-600" />}
                 </Link>
@@ -249,8 +279,12 @@ export default async function LeaderboardPage() {
                     size="sm"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold truncate">{user.username}</div>
-                    <div className="text-sm text-gray-500">{user.streak} dana</div>
+                    <div className="font-semibold truncate">
+                      {user.username}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {user.streak} dana
+                    </div>
                   </div>
                   {index === 0 && <Flame className="w-5 h-5 text-orange-600" />}
                 </Link>

@@ -6,7 +6,7 @@
 export interface SpamCheckResult {
   isSpam: boolean;
   reason?: string;
-  confidence: 'low' | 'medium' | 'high';
+  confidence: "low" | "medium" | "high";
 }
 
 /**
@@ -20,8 +20,8 @@ export function detectSpam(content: string): SpamCheckResult {
   if (linkCount > 5) {
     return {
       isSpam: true,
-      reason: 'Previše linkova u sadržaju',
-      confidence: 'high',
+      reason: "Previše linkova u sadržaju",
+      confidence: "high",
     };
   }
 
@@ -30,8 +30,8 @@ export function detectSpam(content: string): SpamCheckResult {
   if (upperCaseRatio > 0.7 && trimmedContent.length > 20) {
     return {
       isSpam: true,
-      reason: 'Previše velikih slova',
-      confidence: 'medium',
+      reason: "Previše velikih slova",
+      confidence: "medium",
     };
   }
 
@@ -39,38 +39,38 @@ export function detectSpam(content: string): SpamCheckResult {
   if (/(.)\1{9,}/.test(trimmedContent)) {
     return {
       isSpam: true,
-      reason: 'Ponavljanje istih znakova',
-      confidence: 'high',
+      reason: "Ponavljanje istih znakova",
+      confidence: "high",
     };
   }
 
   // Check 4: Common spam keywords
   const spamKeywords = [
-    'buy now',
-    'click here',
-    'earn money fast',
-    'work from home',
-    'limited time offer',
-    'act now',
-    'free money',
-    'winner',
-    'congratulations you won',
-    'viagra',
-    'cialis',
-    'casino',
-    'lottery',
+    "buy now",
+    "click here",
+    "earn money fast",
+    "work from home",
+    "limited time offer",
+    "act now",
+    "free money",
+    "winner",
+    "congratulations you won",
+    "viagra",
+    "cialis",
+    "casino",
+    "lottery",
   ];
 
   const lowerContent = trimmedContent.toLowerCase();
-  const spamKeywordCount = spamKeywords.filter(keyword =>
-    lowerContent.includes(keyword)
+  const spamKeywordCount = spamKeywords.filter((keyword) =>
+    lowerContent.includes(keyword),
   ).length;
 
   if (spamKeywordCount >= 2) {
     return {
       isSpam: true,
-      reason: 'Detektirane spam ključne riječi',
-      confidence: 'high',
+      reason: "Detektirane spam ključne riječi",
+      confidence: "high",
     };
   }
 
@@ -79,8 +79,8 @@ export function detectSpam(content: string): SpamCheckResult {
   if (emojiRatio > 0.3 && trimmedContent.length > 20) {
     return {
       isSpam: true,
-      reason: 'Previše emoji simbola',
-      confidence: 'low',
+      reason: "Previše emoji simbola",
+      confidence: "low",
     };
   }
 
@@ -88,14 +88,14 @@ export function detectSpam(content: string): SpamCheckResult {
   if (trimmedContent.length < 10 && /^(.+)\1{2,}$/.test(trimmedContent)) {
     return {
       isSpam: true,
-      reason: 'Ponavljajući kratak sadržaj',
-      confidence: 'medium',
+      reason: "Ponavljajući kratak sadržaj",
+      confidence: "medium",
     };
   }
 
   return {
     isSpam: false,
-    confidence: 'low',
+    confidence: "low",
   };
 }
 
@@ -128,8 +128,8 @@ export function detectDuplicate({
       if (post.content.trim() === content.trim()) {
         return {
           isSpam: true,
-          reason: 'Isti sadržaj već objavljen',
-          confidence: 'high',
+          reason: "Isti sadržaj već objavljen",
+          confidence: "high",
         };
       }
 
@@ -138,8 +138,8 @@ export function detectDuplicate({
       if (similarity > 0.9) {
         return {
           isSpam: true,
-          reason: 'Vrlo sličan sadržaj već objavljen',
-          confidence: 'high',
+          reason: "Vrlo sličan sadržaj već objavljen",
+          confidence: "high",
         };
       }
     }
@@ -147,7 +147,7 @@ export function detectDuplicate({
 
   return {
     isSpam: false,
-    confidence: 'low',
+    confidence: "low",
   };
 }
 
@@ -168,7 +168,7 @@ export function detectRapidPosting({
   const now = new Date();
   const oneMinuteAgo = new Date(now.getTime() - 60 * 1000);
 
-  const recentCount = recentPosts.filter(post => {
+  const recentCount = recentPosts.filter((post) => {
     const postTime = new Date(post.created_at);
     return postTime > oneMinuteAgo;
   }).length;
@@ -177,13 +177,13 @@ export function detectRapidPosting({
     return {
       isSpam: true,
       reason: `Previše objava u kratkom vremenu (${recentCount} objava u 1 minuti)`,
-      confidence: 'high',
+      confidence: "high",
     };
   }
 
   return {
     isSpam: false,
-    confidence: 'low',
+    confidence: "low",
   };
 }
 
@@ -215,23 +215,24 @@ export async function comprehensiveSpamCheck(params: {
 
   return {
     isSpam: false,
-    confidence: 'low',
+    confidence: "low",
   };
 }
 
 // Helper functions
 
 function calculateUpperCaseRatio(text: string): number {
-  const letters = text.replace(/[^a-zA-Z]/g, '');
+  const letters = text.replace(/[^a-zA-Z]/g, "");
   if (letters.length === 0) return 0;
 
-  const upperCase = text.replace(/[^A-Z]/g, '');
+  const upperCase = text.replace(/[^A-Z]/g, "");
   return upperCase.length / letters.length;
 }
 
 function calculateEmojiRatio(text: string): number {
   // Simple emoji detection (Unicode ranges)
-  const emojiRegex = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu;
+  const emojiRegex =
+    /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu;
 
   const emojis = text.match(emojiRegex) || [];
   if (text.length === 0) return 0;
@@ -269,7 +270,7 @@ function levenshteinDistance(str1: string, str2: string): number {
         matrix[i][j] = Math.min(
           matrix[i - 1][j - 1] + 1,
           matrix[i][j - 1] + 1,
-          matrix[i - 1][j] + 1
+          matrix[i - 1][j] + 1,
         );
       }
     }

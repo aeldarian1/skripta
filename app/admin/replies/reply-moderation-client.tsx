@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Trash2, Search, ThumbsUp, ThumbsDown } from 'lucide-react';
-import Link from 'next/link';
-import { deleteReply } from '../actions';
-import { Avatar } from '@/components/ui/avatar';
+import { useState } from "react";
+import { Trash2, Search, ThumbsUp, ThumbsDown } from "lucide-react";
+import Link from "next/link";
+import { deleteReply } from "../actions";
+import { Avatar } from "@/components/ui/avatar";
 
 // Client component for moderating replies with search filtering and delete functionality
 
@@ -26,20 +26,20 @@ type Reply = {
 };
 
 export function ReplyModerationClient({ replies }: { replies: Reply[] }) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState<string | null>(null);
 
   const filteredReplies = replies.filter(
     (reply) =>
       reply.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
       reply.author?.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      reply.topic?.title.toLowerCase().includes(searchTerm.toLowerCase())
+      reply.topic?.title.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleDelete = async (replyId: string) => {
     if (
       !confirm(
-        'Are you sure you want to delete this reply? This action cannot be undone.'
+        "Are you sure you want to delete this reply? This action cannot be undone.",
       )
     ) {
       return;
@@ -87,7 +87,7 @@ export function ReplyModerationClient({ replies }: { replies: Reply[] }) {
                   <div className="flex items-center gap-2 mb-2">
                     <Avatar
                       src={reply.author?.avatar_url}
-                      alt={reply.author?.username || 'User'}
+                      alt={reply.author?.username || "User"}
                       username={reply.author?.username}
                       size="sm"
                     />
@@ -117,7 +117,9 @@ export function ReplyModerationClient({ replies }: { replies: Reply[] }) {
                         href={`/forum/topic/${reply.topic.slug}`}
                         className="text-blue-600 dark:text-blue-400 hover:underline line-clamp-1"
                       >
-                        <span className="hidden sm:inline">Pogledaj temu: </span>
+                        <span className="hidden sm:inline">
+                          Pogledaj temu:{" "}
+                        </span>
                         {reply.topic.title}
                       </Link>
                     )}

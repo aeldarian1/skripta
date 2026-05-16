@@ -27,7 +27,12 @@ export function TurnstileCaptcha({ onToken, resetKey }: TurnstileCaptchaProps) {
     if (!siteKey) {
       const msg = "NEXT_PUBLIC_TURNSTILE_SITE_KEY is not set";
       console.error(msg);
-      setError("Turnstile nije konfiguriran. Dodajte site key u env i restartajte app.");
+      // Defer setError to avoid synchronous setState in effect
+      setTimeout(() =>
+        setError(
+          "Turnstile nije konfiguriran. Dodajte site key u env i restartajte app.",
+        ),
+      0);
       return;
     }
 
@@ -45,7 +50,9 @@ export function TurnstileCaptcha({ onToken, resetKey }: TurnstileCaptchaProps) {
         sitekey: siteKey,
         callback: (token: string) => onToken(token),
         "error-callback": () => {
-          setError("Turnstile nije uspio. Pokušajte ponovno ili se javite administratoru.");
+          setError(
+            "Turnstile nije uspio. Pokušajte ponovno ili se javite administratoru.",
+          );
           onToken("");
         },
         "expired-callback": () => onToken(""),
@@ -55,7 +62,7 @@ export function TurnstileCaptcha({ onToken, resetKey }: TurnstileCaptchaProps) {
     const ensureScript = () => {
       // Checks if Turnstile script is already loaded, otherwise adds it to DOM
       const existingScript = document.querySelector(
-        'script[src="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+        'script[src="https://challenges.cloudflare.com/turnstile/v0/api.js"]',
       ) as HTMLScriptElement | null;
 
       if (existingScript && window.turnstile) {
@@ -69,7 +76,8 @@ export function TurnstileCaptcha({ onToken, resetKey }: TurnstileCaptchaProps) {
       }
 
       const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad";
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad";
       script.async = true;
       script.defer = true;
       window.onTurnstileLoad = () => renderWidget();

@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart3, Eye, ThumbsUp, Target } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BarChart3, Eye, ThumbsUp, Target } from "lucide-react";
 
 interface StatsData {
   totalViews: number;
@@ -10,7 +10,10 @@ interface StatsData {
 
 export function StatsDashboard({ stats }: { stats: StatsData }) {
   // Calculates the maximum count for percentage calculations in category bars
-  const maxCategoryCount = Math.max(...stats.topicsByCategory.map(c => c.count), 1);
+  const maxCategoryCount = Math.max(
+    ...stats.topicsByCategory.map((c) => c.count),
+    1,
+  );
 
   return (
     <Card>
@@ -26,19 +29,25 @@ export function StatsDashboard({ stats }: { stats: StatsData }) {
           <div className="text-center p-4 rounded-lg bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20">
             <Eye className="w-6 h-6 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
             <div className="text-2xl font-bold">{stats.totalViews}</div>
-            <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">Pregledi</div>
+            <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+              Pregledi
+            </div>
           </div>
 
           <div className="text-center p-4 rounded-lg bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20">
             <ThumbsUp className="w-6 h-6 mx-auto mb-2 text-orange-600 dark:text-orange-400" />
             <div className="text-2xl font-bold">{stats.totalUpvotes}</div>
-            <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">Upvotes</div>
+            <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+              Upvotes
+            </div>
           </div>
 
           <div className="text-center p-4 rounded-lg bg-gradient-to-br from-teal-50 to-teal-100 dark:from-teal-900/20 dark:to-teal-800/20">
             <Target className="w-6 h-6 mx-auto mb-2 text-teal-600 dark:text-teal-400" />
             <div className="text-2xl font-bold">{stats.solutionsMarked}</div>
-            <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">Rješenja</div>
+            <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+              Rješenja
+            </div>
           </div>
         </div>
 
@@ -55,7 +64,9 @@ export function StatsDashboard({ stats }: { stats: StatsData }) {
                 return (
                   <div key={idx} className="space-y-1">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 dark:text-gray-400">{cat.category}</span>
+                      <span className="text-gray-600 dark:text-gray-400">
+                        {cat.category}
+                      </span>
                       <span className="font-semibold">{cat.count}</span>
                     </div>
                     <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
@@ -63,7 +74,7 @@ export function StatsDashboard({ stats }: { stats: StatsData }) {
                         className="h-full transition-all duration-500"
                         style={{
                           width: `${percentage}%`,
-                          backgroundColor: cat.color || '#3B82F6',
+                          backgroundColor: cat.color || "#3B82F6",
                         }}
                       />
                     </div>

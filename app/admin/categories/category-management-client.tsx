@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Edit, Trash2, Plus } from 'lucide-react';
-import { createCategory, updateCategory, deleteCategory } from '../actions';
+import { useState } from "react";
+import { Edit, Trash2, Plus } from "lucide-react";
+import { createCategory, updateCategory, deleteCategory } from "../actions";
 
 // Client component for managing forum categories: create, edit, delete with form handling
 
@@ -33,11 +33,11 @@ export function CategoryManagementClient({
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<CategoryFormData>({
-    name: '',
-    slug: '',
-    description: '',
-    icon: '💬',
-    color: '#3B82F6',
+    name: "",
+    slug: "",
+    description: "",
+    icon: "💬",
+    color: "#3B82F6",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,11 +54,11 @@ export function CategoryManagementClient({
       setShowForm(false);
       setEditingCategory(null);
       setFormData({
-        name: '',
-        slug: '',
-        description: '',
-        icon: '💬',
-        color: '#3B82F6',
+        name: "",
+        slug: "",
+        description: "",
+        icon: "💬",
+        color: "#3B82F6",
       });
     } else {
       alert(`Error: ${result.error}`);
@@ -70,9 +70,9 @@ export function CategoryManagementClient({
     setFormData({
       name: category.name,
       slug: category.slug,
-      description: category.description || '',
-      icon: category.icon || '💬',
-      color: category.color || '#3B82F6',
+      description: category.description || "",
+      icon: category.icon || "💬",
+      color: category.color || "#3B82F6",
     });
     setShowForm(true);
   };
@@ -80,7 +80,7 @@ export function CategoryManagementClient({
   const handleDelete = async (categoryId: string, name: string) => {
     if (
       !confirm(
-        `Are you sure you want to delete "${name}"? This will also delete all topics in this category. This action cannot be undone.`
+        `Are you sure you want to delete "${name}"? This will also delete all topics in this category. This action cannot be undone.`,
       )
     ) {
       return;
@@ -99,11 +99,11 @@ export function CategoryManagementClient({
     setShowForm(false);
     setEditingCategory(null);
     setFormData({
-      name: '',
-      slug: '',
-      description: '',
-      icon: '💬',
-      color: '#3B82F6',
+      name: "",
+      slug: "",
+      description: "",
+      icon: "💬",
+      color: "#3B82F6",
     });
   };
 
@@ -124,7 +124,7 @@ export function CategoryManagementClient({
       {showForm && (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
           <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">
-            {editingCategory ? 'Uredi Kategoriju' : 'Kreiraj Kategoriju'}
+            {editingCategory ? "Uredi Kategoriju" : "Kreiraj Kategoriju"}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
@@ -135,7 +135,9 @@ export function CategoryManagementClient({
                 <input
                   type="text"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                   required
                   className="w-full px-3 py-2 h-11 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
                 />
@@ -148,7 +150,9 @@ export function CategoryManagementClient({
                 <input
                   type="text"
                   value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, slug: e.target.value })
+                  }
                   required
                   className="w-full px-3 py-2 h-11 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
                 />
@@ -161,7 +165,9 @@ export function CategoryManagementClient({
                 <input
                   type="text"
                   value={formData.icon}
-                  onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, icon: e.target.value })
+                  }
                   maxLength={2}
                   className="w-full px-3 py-2 h-11 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white text-xl sm:text-2xl text-center"
                 />
@@ -212,7 +218,11 @@ export function CategoryManagementClient({
                 disabled={loading}
                 className="px-4 py-2 text-sm sm:text-base bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Spremanje...' : editingCategory ? 'Ažuriraj' : 'Kreiraj'}
+                {loading
+                  ? "Spremanje..."
+                  : editingCategory
+                    ? "Ažuriraj"
+                    : "Kreiraj"}
               </button>
               <button
                 type="button"
@@ -244,7 +254,9 @@ export function CategoryManagementClient({
                   <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
                     <div
                       className="text-3xl sm:text-4xl flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-lg"
-                      style={{ backgroundColor: (category.color || '#3B82F6') + '20' }}
+                      style={{
+                        backgroundColor: (category.color || "#3B82F6") + "20",
+                      }}
                     >
                       {category.icon}
                     </div>
@@ -256,8 +268,9 @@ export function CategoryManagementClient({
                         <span
                           className="px-2 py-0.5 text-xs rounded"
                           style={{
-                            backgroundColor: (category.color || '#3B82F6') + '20',
-                            color: category.color || '#3B82F6',
+                            backgroundColor:
+                              (category.color || "#3B82F6") + "20",
+                            color: category.color || "#3B82F6",
                           }}
                         >
                           /{category.slug}

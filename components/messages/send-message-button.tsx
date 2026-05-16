@@ -1,24 +1,24 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Mail } from 'lucide-react';
-import { getOrCreateConversation } from '@/app/messages/actions';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Mail } from "lucide-react";
+import { getOrCreateConversation } from "@/app/messages/actions";
+import { toast } from "sonner";
 
 interface SendMessageButtonProps {
   targetUserId: string;
   targetUsername: string;
-  variant?: 'default' | 'outline' | 'ghost' | 'gradient';
-  size?: 'default' | 'sm' | 'lg' | 'icon';
+  variant?: "default" | "outline" | "ghost" | "gradient";
+  size?: "default" | "sm" | "lg" | "icon";
 }
 
 export function SendMessageButton({
   targetUserId,
   targetUsername,
-  variant = 'outline',
-  size = 'lg',
+  variant = "outline",
+  size = "lg",
 }: SendMessageButtonProps) {
   // Loading state while creating conversation
   const [isLoading, setIsLoading] = useState(false);
@@ -28,7 +28,8 @@ export function SendMessageButton({
   const handleClick = async () => {
     setIsLoading(true);
 
-    const { conversationId, error } = await getOrCreateConversation(targetUserId);
+    const { conversationId, error } =
+      await getOrCreateConversation(targetUserId);
 
     if (error) {
       toast.error(error);
@@ -49,7 +50,7 @@ export function SendMessageButton({
       className="w-full sm:w-auto shadow-lg hover:shadow-xl transition-all"
     >
       <Mail className="w-4 h-4 mr-2" />
-      {isLoading ? 'Ucitavanje...' : 'Posalji poruku'}
+      {isLoading ? "Ucitavanje..." : "Posalji poruku"}
     </Button>
   );
 }

@@ -1,15 +1,21 @@
-import Link from 'next/link';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent } from '@/components/ui/card';
-import { MessageSquare, Flame, Clock, ChevronLeft } from 'lucide-react';
-import { notFound } from 'next/navigation';
-import type { Category, Topic, Profile, University, Faculty } from '@/types/database';
-import { Button } from '@/components/ui/button';
-import { TopicListClient } from '@/components/forum/topic-list-client';
+import Link from "next/link";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent } from "@/components/ui/card";
+import { MessageSquare, Flame, Clock, ChevronLeft } from "lucide-react";
+import { notFound } from "next/navigation";
+import type {
+  Category,
+  Topic,
+  Profile,
+  University,
+  Faculty,
+} from "@/types/database";
+import { Button } from "@/components/ui/button";
+import { TopicListClient } from "@/components/forum/topic-list-client";
 
 interface TopicWithCategoryAndAuthor extends Topic {
-  category: Pick<Category, 'name' | 'slug' | 'color'> | null;
-  author: Pick<Profile, 'username' | 'avatar_url'> | null;
+  category: Pick<Category, "name" | "slug" | "color"> | null;
+  author: Pick<Profile, "username" | "avatar_url"> | null;
 }
 
 interface LatestTopicData {
@@ -18,7 +24,7 @@ interface LatestTopicData {
   slug: string;
   created_at: string;
   category_id: string;
-  author: Pick<Profile, 'username'> | null;
+  author: Pick<Profile, "username"> | null;
 }
 
 interface CategoryWithStats extends Category {
@@ -48,33 +54,36 @@ export async function generateMetadata({ params }: PageProps) {
   };
 }
 
-export default async function FacultyForumPage({ params, searchParams }: PageProps) {
+export default async function FacultyForumPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { university: universitySlug, faculty: facultySlug } = await params;
   const { page, filter } = await searchParams;
-  const currentPage = parseInt(page || '1', 10);
-  const currentFilter = filter || 'all';
+  const currentPage = parseInt(page || "1", 10);
+  const currentFilter = filter || "all";
   const offset = (currentPage - 1) * TOPICS_PER_PAGE;
 
   const supabase = await createServerSupabaseClient();
 
   // Get university
-  const { data: university } = await supabase
-    .from('universities')
-    .select('*')
-    .eq('slug', universitySlug)
-    .single() as { data: University | null };
+  const { data: university } = (await supabase
+    .from("universities")
+    .select("*")
+    .eq("slug", universitySlug)
+    .single()) as { data: University | null };
 
   if (!university) {
     notFound();
   }
 
   // Get faculty
-  const { data: faculty } = await supabase
-    .from('faculties')
-    .select('*')
-    .eq('university_id', university.id)
-    .eq('slug', facultySlug)
-    .single() as { data: Faculty | null };
+  const { data: faculty } = (await supabase
+    .from("faculties")
+    .select("*")
+    .eq("university_id", university.id)
+    .eq("slug", facultySlug)
+    .single()) as { data: Faculty | null };
 
   if (!faculty) {
     notFound();
@@ -87,19 +96,22 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
   const [
     { data: categories },
     { data: trendingTopics },
-    { data: recentTopics, count: totalTopics }
+    { data: recentTopics, count: totalTopics },
   ] = await Promise.all([
     // Get categories for this faculty
     supabase
-      .from('categories')
-      .select('id, name, slug, description, icon, color, order_index, faculty_id')
-      .eq('faculty_id', faculty.id)
-      .order('order_index', { ascending: true }),
+      .from("categories")
+      .select(
+        "id, name, slug, description, icon, color, order_index, faculty_id",
+      )
+      .eq("faculty_id", faculty.id)
+      .order("order_index", { ascending: true }),
 
     // Get trending topics for this faculty
     supabase
-      .from('topics')
-      .select(`
+      .from("topics")
+      .select(
+        `
         id,
         title,
         slug,
@@ -108,16 +120,18 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
         created_at,
         author:profiles!topics_author_id_fkey(username, avatar_url),
         category:categories(name, slug, color)
-      `)
-      .eq('faculty_id', faculty.id)
-      .gte('created_at', sevenDaysAgo.toISOString())
-      .order('view_count', { ascending: false })
+      `,
+      )
+      .eq("faculty_id", faculty.id)
+      .gte("created_at", sevenDaysAgo.toISOString())
+      .order("view_count", { ascending: false })
       .limit(5),
 
     // Get recent topics for this faculty
     supabase
-      .from('topics')
-      .select(`
+      .from("topics")
+      .select(
+        `
         id,
         title,
         slug,
@@ -131,19 +145,21 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
         faculty_id,
         author:profiles!topics_author_id_fkey(username, avatar_url),
         category:categories(name, slug, color, icon)
-      `, { count: 'exact' })
-      .eq('faculty_id', faculty.id)
-      .order('is_pinned', { ascending: false })
-      .order('created_at', { ascending: false })
-      .range(offset, offset + TOPICS_PER_PAGE - 1)
+      `,
+        { count: "exact" },
+      )
+      .eq("faculty_id", faculty.id)
+      .order("is_pinned", { ascending: false })
+      .order("created_at", { ascending: false })
+      .range(offset, offset + TOPICS_PER_PAGE - 1),
   ]);
 
   // Get category stats
   const { data: categoryTopicCounts } = await supabase
-    .from('topics')
-    .select('category_id')
-    .eq('faculty_id', faculty.id)
-    .order('created_at', { ascending: false });
+    .from("topics")
+    .select("category_id")
+    .eq("faculty_id", faculty.id)
+    .order("created_at", { ascending: false });
 
   // Build maps for efficient lookup
   const topicCountByCategory = new Map<string, number>();
@@ -153,7 +169,7 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
   categoryTopicCounts?.forEach((topic: { category_id: string }) => {
     topicCountByCategory.set(
       topic.category_id,
-      (topicCountByCategory.get(topic.category_id) || 0) + 1
+      (topicCountByCategory.get(topic.category_id) || 0) + 1,
     );
   });
 
@@ -166,20 +182,24 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
         slug: topic.slug,
         created_at: topic.created_at,
         category_id: topic.category_id,
-        author: topic.author
+        author: topic.author,
       });
     }
   });
 
   // Combine category data with counts
-  const categoryData: CategoryWithStats[] = (categories as Category[] || []).map((category) => ({
+  const categoryData: CategoryWithStats[] = (
+    (categories as Category[]) || []
+  ).map((category) => ({
     ...category,
     topic_count: topicCountByCategory.get(category.id) || 0,
     latest_topic: latestTopicByCategory.get(category.id) || null,
   }));
 
-  const solvedCount = recentTopics?.filter((t: any) => t.has_solution === true).length || 0;
-  const unsolvedCount = recentTopics?.filter((t: any) => !t.has_solution).length || 0;
+  const solvedCount =
+    recentTopics?.filter((t: any) => t.has_solution === true).length || 0;
+  const unsolvedCount =
+    recentTopics?.filter((t: any) => !t.has_solution).length || 0;
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -221,24 +241,30 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
           <Card className="border-gray-200 dark:border-gray-700">
             <CardContent className="p-6 text-center">
               <p className="text-gray-500">
-                Nema dostupnih kategorija za ovaj fakultet. Molimo kontaktirajte administratora.
+                Nema dostupnih kategorija za ovaj fakultet. Molimo kontaktirajte
+                administratora.
               </p>
             </CardContent>
           </Card>
         ) : (
           categoryData.map((category) => (
-            <Card key={category.id} className="hover-lift cursor-pointer border-gray-200 dark:border-gray-700">
+            <Card
+              key={category.id}
+              className="hover-lift cursor-pointer border-gray-200 dark:border-gray-700"
+            >
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-start gap-3 sm:gap-4">
                   <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
                     <div
                       className="text-3xl sm:text-4xl flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-lg flex-shrink-0"
-                      style={{ backgroundColor: category.color + '20' }}
+                      style={{ backgroundColor: category.color + "20" }}
                     >
                       {category.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <Link href={`/forum/${universitySlug}/${facultySlug}/category/${category.slug}`}>
+                      <Link
+                        href={`/forum/${universitySlug}/${facultySlug}/category/${category.slug}`}
+                      >
                         <h3 className="text-lg sm:text-xl font-bold hover:text-primary transition-colors truncate text-gray-900 dark:text-white">
                           {category.name}
                         </h3>
@@ -248,7 +274,7 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
                       </p>
                       {category.latest_topic && (
                         <div className="mt-2 sm:mt-3 text-xs sm:text-sm text-gray-500 line-clamp-1">
-                          Zadnja:{' '}
+                          Zadnja:{" "}
                           <Link
                             href={`/forum/${universitySlug}/${facultySlug}/topic/${category.latest_topic.slug}`}
                             className="text-primary hover:underline font-medium"
@@ -256,7 +282,8 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
                             {category.latest_topic.title}
                           </Link>
                           <span className="hidden sm:inline">
-                            {' od '}{category.latest_topic.author?.username}
+                            {" od "}
+                            {category.latest_topic.author?.username}
                           </span>
                         </div>
                       )}
@@ -280,31 +307,40 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
         <div className="mt-8 sm:mt-12">
           <div className="flex items-center gap-2 mb-4 sm:mb-6">
             <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500" />
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Popularno</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+              Popularno
+            </h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(trendingTopics as unknown as TopicWithCategoryAndAuthor[])?.slice(0, 3).map((topic, index) => (
-              <Card key={topic.id} className="hover-lift cursor-pointer border-gray-200 dark:border-gray-700 bg-gradient-to-br from-orange-50 to-white dark:from-orange-900/10 dark:to-gray-800">
-                <CardContent className="p-3 sm:p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="text-2xl font-bold text-orange-500/50">#{index + 1}</div>
-                    <div className="flex-1 min-w-0">
-                      <Link
-                        href={`/forum/${universitySlug}/${facultySlug}/topic/${topic.slug}`}
-                        className="text-sm sm:text-base font-bold hover:text-primary transition-colors block line-clamp-2 text-gray-900 dark:text-white"
-                      >
-                        {topic.title}
-                      </Link>
-                      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
-                        <span>{topic.view_count} pregleda</span>
-                        <span>•</span>
-                        <span>{topic.reply_count} odgovora</span>
+            {(trendingTopics as unknown as TopicWithCategoryAndAuthor[])
+              ?.slice(0, 3)
+              .map((topic, index) => (
+                <Card
+                  key={topic.id}
+                  className="hover-lift cursor-pointer border-gray-200 dark:border-gray-700 bg-gradient-to-br from-orange-50 to-white dark:from-orange-900/10 dark:to-gray-800"
+                >
+                  <CardContent className="p-3 sm:p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="text-2xl font-bold text-orange-500/50">
+                        #{index + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <Link
+                          href={`/forum/${universitySlug}/${facultySlug}/topic/${topic.slug}`}
+                          className="text-sm sm:text-base font-bold hover:text-primary transition-colors block line-clamp-2 text-gray-900 dark:text-white"
+                        >
+                          {topic.title}
+                        </Link>
+                        <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                          <span>{topic.view_count} pregleda</span>
+                          <span>•</span>
+                          <span>{topic.reply_count} odgovora</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              ))}
           </div>
         </div>
       )}
@@ -314,7 +350,9 @@ export default async function FacultyForumPage({ params, searchParams }: PagePro
         <div className="mt-8 sm:mt-12">
           <div className="flex items-center gap-2 mb-6">
             <Clock className="w-5 h-5 text-primary" />
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Sve Teme</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Sve Teme
+            </h2>
           </div>
 
           <TopicListClient

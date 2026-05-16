@@ -5,8 +5,8 @@
  * @returns Sanitized string
  */
 export function sanitizeInput(input: string, maxLength: number = 500): string {
-  if (!input || typeof input !== 'string') {
-    return '';
+  if (!input || typeof input !== "string") {
+    return "";
   }
 
   // Trim whitespace
@@ -16,10 +16,10 @@ export function sanitizeInput(input: string, maxLength: number = 500): string {
   sanitized = sanitized.slice(0, maxLength);
 
   // Remove null bytes
-  sanitized = sanitized.replace(/\0/g, '');
+  sanitized = sanitized.replace(/\0/g, "");
 
   // Remove control characters (except newlines and tabs for content fields)
-  sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+  sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
 
   return sanitized;
 }
@@ -30,12 +30,15 @@ export function sanitizeInput(input: string, maxLength: number = 500): string {
  * @param maxLength - Maximum allowed length (default: 200)
  * @returns Sanitized search query
  */
-export function sanitizeSearchQuery(query: string, maxLength: number = 200): string {
+export function sanitizeSearchQuery(
+  query: string,
+  maxLength: number = 200,
+): string {
   let sanitized = sanitizeInput(query, maxLength);
 
   // Remove SQL wildcards that could be abused
   // Note: Supabase handles escaping, but we limit potential abuse
-  sanitized = sanitized.replace(/[%;]/g, '');
+  sanitized = sanitized.replace(/[%;]/g, "");
 
   return sanitized;
 }

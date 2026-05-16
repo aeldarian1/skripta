@@ -1,36 +1,35 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-type ViewType = 'card' | 'table';
+type ViewType = "card" | "table";
 
-const STORAGE_KEY = 'forum-view-preference';
+const STORAGE_KEY = "forum-view-preference";
 
-export function useViewPreference(defaultView: ViewType = 'card'): [ViewType, (view: ViewType) => void] {
-  const [view, setView] = useState<ViewType>(defaultView);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // Load preference from localStorage on mount
-  useEffect(() => {
+export function useViewPreference(
+  defaultView: ViewType = "card",
+): [ViewType, (view: ViewType) => void] {
+  const [view, setView] = useState<ViewType>(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === 'card' || stored === 'table') {
-        setView(stored);
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored === "card" || stored === "table") return stored as ViewType;
       }
     } catch (error) {
-      // Silently fail if localStorage is not available
-      console.warn('Failed to load view preference:', error);
+      // ignore
     }
-    setIsLoaded(true);
-  }, []);
+    return defaultView;
+  });
 
   // Save preference to localStorage when it changes
   const updateView = (newView: ViewType) => {
     setView(newView);
     try {
-      localStorage.setItem(STORAGE_KEY, newView);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_KEY, newView);
+      }
     } catch (error) {
-      console.warn('Failed to save view preference:', error);
+      console.warn("Failed to save view preference:", error);
     }
   };
 

@@ -1,10 +1,10 @@
-import Link from 'next/link';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent } from '@/components/ui/card';
-import { Building2, ArrowRight, ChevronLeft } from 'lucide-react';
-import { notFound } from 'next/navigation';
-import type { Faculty, University } from '@/types/database';
-import { Button } from '@/components/ui/button';
+import Link from "next/link";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent } from "@/components/ui/card";
+import { Building2, ArrowRight, ChevronLeft } from "lucide-react";
+import { notFound } from "next/navigation";
+import type { Faculty, University } from "@/types/database";
+import { Button } from "@/components/ui/button";
 
 // Cache this page for 1 hour
 export const revalidate = 3600;
@@ -29,22 +29,22 @@ export default async function SelectFacultyPage({ params }: PageProps) {
   const supabase = await createServerSupabaseClient();
 
   // Get university
-  const { data: university } = await supabase
-    .from('universities')
-    .select('*')
-    .eq('slug', universitySlug)
-    .single() as { data: University | null };
+  const { data: university } = (await supabase
+    .from("universities")
+    .select("*")
+    .eq("slug", universitySlug)
+    .single()) as { data: University | null };
 
   if (!university) {
     notFound();
   }
 
   // Get faculties for this university
-  const { data: faculties } = await supabase
-    .from('faculties')
-    .select('*')
-    .eq('university_id', university.id)
-    .order('order_index', { ascending: true }) as { data: Faculty[] | null };
+  const { data: faculties } = (await supabase
+    .from("faculties")
+    .select("*")
+    .eq("university_id", university.id)
+    .order("order_index", { ascending: true })) as { data: Faculty[] | null };
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">

@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import type { University, Faculty } from '@/types/database';
+import { useState } from "react";
+import Link from "next/link";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import type { University, Faculty } from "@/types/database";
 
 interface ForumDropdownProps {
   universities: (University & { faculties: Faculty[] })[];
@@ -12,7 +12,9 @@ interface ForumDropdownProps {
 export function ForumDropdown({ universities }: ForumDropdownProps) {
   // Manages dropdown open/close and expanded university state
   const [isOpen, setIsOpen] = useState(false);
-  const [expandedUniversity, setExpandedUniversity] = useState<string | null>(null);
+  const [expandedUniversity, setExpandedUniversity] = useState<string | null>(
+    null,
+  );
 
   // Closes the dropdown menu
   const handleClose = () => {
@@ -21,17 +23,16 @@ export function ForumDropdown({ universities }: ForumDropdownProps) {
   };
 
   return (
-    <div
-      className="relative"
-      onMouseLeave={handleClose}
-    >
+    <div className="relative" onMouseLeave={handleClose}>
       <button
         onMouseEnter={() => setIsOpen(true)}
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-1 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors py-2"
       >
         Forum
-        <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
       </button>
 
       {isOpen && (
@@ -80,7 +81,9 @@ export function ForumDropdown({ universities }: ForumDropdownProps) {
                           className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md mx-1"
                           onClick={handleClose}
                         >
-                          <div className="font-medium">{faculty.abbreviation}</div>
+                          <div className="font-medium">
+                            {faculty.abbreviation}
+                          </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
                             {faculty.name}
                           </div>

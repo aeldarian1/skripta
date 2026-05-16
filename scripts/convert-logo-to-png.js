@@ -5,8 +5,8 @@
  * Run: node scripts/convert-logo-to-png.js
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 // SVG content from components/branding/skripta-logo.tsx
 const svgContent = `
@@ -40,24 +40,30 @@ const svgContent = `
 `.trim();
 
 // Save SVG file temporarily
-const svgPath = path.join(__dirname, '..', 'public', 'logo-email.svg');
-const pngPath = path.join(__dirname, '..', 'public', 'logo-email.png');
+const svgPath = path.join(__dirname, "..", "public", "logo-email.svg");
+const pngPath = path.join(__dirname, "..", "public", "logo-email.png");
 
 fs.writeFileSync(svgPath, svgContent);
 
-console.log('✅ SVG file created at:', svgPath);
-console.log('\n📝 To convert to PNG, you have two options:\n');
+console.log("✅ SVG file created at:", svgPath);
+console.log("\n📝 To convert to PNG, you have two options:\n");
 
-console.log('Option 1 - Use sharp (recommended):');
-console.log('  npm install sharp');
-console.log('  node -e "const sharp = require(\'sharp\'); sharp(\'public/logo-email.svg\').resize(128, 128).png().toFile(\'public/logo-email.png\').then(() => console.log(\'✅ PNG created!\'));"');
+console.log("Option 1 - Use sharp (recommended):");
+console.log("  npm install sharp");
+console.log(
+  "  node -e \"const sharp = require('sharp'); sharp('public/logo-email.svg').resize(128, 128).png().toFile('public/logo-email.png').then(() => console.log('✅ PNG created!'));\"",
+);
 
-console.log('\nOption 2 - Online converter:');
-console.log('  1. Upload public/logo-email.svg to https://cloudconvert.com/svg-to-png');
-console.log('  2. Set size to 128x128');
-console.log('  3. Download as public/logo-email.png');
+console.log("\nOption 2 - Online converter:");
+console.log(
+  "  1. Upload public/logo-email.svg to https://cloudconvert.com/svg-to-png",
+);
+console.log("  2. Set size to 128x128");
+console.log("  3. Download as public/logo-email.png");
 
-console.log('\nOption 3 - Command line (if you have ImageMagick):');
-console.log('  convert public/logo-email.svg -resize 128x128 public/logo-email.png');
+console.log("\nOption 3 - Command line (if you have ImageMagick):");
+console.log(
+  "  convert public/logo-email.svg -resize 128x128 public/logo-email.png",
+);
 
-console.log('\n🎯 Target file: public/logo-email.png (128x128px)\n');
+console.log("\n🎯 Target file: public/logo-email.png (128x128px)\n");

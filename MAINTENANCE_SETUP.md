@@ -11,11 +11,13 @@ This guide shows you how to set up automated maintenance for your Supabase datab
    - Navigate to: Database > Extensions
 
 2. **Enable pg_cron extension**:
+
    ```sql
    CREATE EXTENSION IF NOT EXISTS pg_cron;
    ```
 
 3. **Schedule User Stats Refresh** (Every 15 minutes):
+
    ```sql
    SELECT cron.schedule(
      'refresh-user-stats-15min',
@@ -25,6 +27,7 @@ This guide shows you how to set up automated maintenance for your Supabase datab
    ```
 
 4. **Schedule Weekly Maintenance** (Sundays at 3 AM):
+
    ```sql
    SELECT cron.schedule(
      'weekly-maintenance',
@@ -34,13 +37,14 @@ This guide shows you how to set up automated maintenance for your Supabase datab
    ```
 
 5. **Check Scheduled Jobs**:
+
    ```sql
    SELECT * FROM cron.job;
    ```
 
 6. **View Job Run History**:
    ```sql
-   SELECT 
+   SELECT
      jobid,
      runid,
      job_pid,
@@ -66,34 +70,34 @@ If your app is on Vercel, you can use Vercel Cron:
 **File**: `app/api/cron/maintenance/route.ts`
 
 ```typescript
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { NextResponse } from 'next/server';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
 
-export const runtime = 'edge';
+export const runtime = "edge";
 
 export async function GET(request: Request) {
   // Verify cron secret
-  const authHeader = request.headers.get('authorization');
+  const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return new NextResponse('Unauthorized', { status: 401 });
+    return new NextResponse("Unauthorized", { status: 401 });
   }
 
   const supabase = await createServerSupabaseClient();
 
   try {
     // Refresh user stats
-    const { error: refreshError } = await supabase.rpc('refresh_user_stats');
+    const { error: refreshError } = await supabase.rpc("refresh_user_stats");
     if (refreshError) throw refreshError;
 
-    return NextResponse.json({ 
-      success: true, 
-      message: 'User stats refreshed',
-      timestamp: new Date().toISOString()
+    return NextResponse.json({
+      success: true,
+      message: "User stats refreshed",
+      timestamp: new Date().toISOString(),
     });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -102,33 +106,33 @@ export async function GET(request: Request) {
 **File**: `app/api/cron/weekly-maintenance/route.ts`
 
 ```typescript
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { NextResponse } from 'next/server';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
 
-export const runtime = 'edge';
+export const runtime = "edge";
 
 export async function GET(request: Request) {
   // Verify cron secret
-  const authHeader = request.headers.get('authorization');
+  const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return new NextResponse('Unauthorized', { status: 401 });
+    return new NextResponse("Unauthorized", { status: 401 });
   }
 
   const supabase = await createServerSupabaseClient();
 
   try {
-    const { data, error } = await supabase.rpc('perform_maintenance_advanced');
+    const { data, error } = await supabase.rpc("perform_maintenance_advanced");
     if (error) throw error;
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       results: data,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -170,9 +174,9 @@ name: Database Maintenance
 on:
   schedule:
     # Every 15 minutes
-    - cron: '*/15 * * * *'
+    - cron: "*/15 * * * *"
     # Weekly on Sunday at 3 AM
-    - cron: '0 3 * * 0'
+    - cron: "0 3 * * 0"
   workflow_dispatch: # Allow manual triggers
 
 jobs:
@@ -248,7 +252,7 @@ CREATE TABLE IF NOT EXISTS maintenance_logs (
 );
 
 -- Index for quick lookups
-CREATE INDEX idx_maintenance_logs_started 
+CREATE INDEX idx_maintenance_logs_started
   ON maintenance_logs(started_at DESC);
 ```
 
@@ -268,7 +272,7 @@ BEGIN
   INSERT INTO maintenance_logs (job_type, success, details, error_message, completed_at)
   VALUES (p_job_type, p_success, p_details, p_error, NOW())
   RETURNING id INTO v_log_id;
-  
+
   RETURN v_log_id;
 END;
 $$ LANGUAGE plpgsql;
@@ -285,7 +289,7 @@ $$ LANGUAGE plpgsql;
 SELECT * FROM cron.job;
 
 -- View recent job runs
-SELECT 
+SELECT
   j.jobname,
   r.status,
   r.start_time,
@@ -300,7 +304,7 @@ LIMIT 10;
 ### Check materialized view freshness:
 
 ```sql
-SELECT 
+SELECT
   COUNT(*) as total_users,
   MAX(last_activity) as latest_activity
 FROM user_stats_mv;
@@ -352,13 +356,13 @@ LEFT JOIN topics t ON t.author_id = p.id AND t.created_at > NOW() - INTERVAL '90
 
 ## Recommended Schedule
 
-| Task | Frequency | Best Time | Why |
-|------|-----------|-----------|-----|
-| Refresh user stats | Every 15 min | N/A | Keep stats fresh |
-| Clean old notifications | Daily | 2 AM | Low traffic time |
-| Clean old views | Weekly | Sunday 3 AM | Low traffic day |
-| Full maintenance | Weekly | Sunday 3 AM | Comprehensive cleanup |
-| REINDEX | Monthly | 1st Sunday 4 AM | Reduce index bloat |
+| Task                    | Frequency    | Best Time       | Why                   |
+| ----------------------- | ------------ | --------------- | --------------------- |
+| Refresh user stats      | Every 15 min | N/A             | Keep stats fresh      |
+| Clean old notifications | Daily        | 2 AM            | Low traffic time      |
+| Clean old views         | Weekly       | Sunday 3 AM     | Low traffic day       |
+| Full maintenance        | Weekly       | Sunday 3 AM     | Comprehensive cleanup |
+| REINDEX                 | Monthly      | 1st Sunday 4 AM | Reduce index bloat    |
 
 ---
 

@@ -1,9 +1,9 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Users, MessageSquare, MessagesSquare, TrendingUp } from 'lucide-react';
-import Link from 'next/link';
-import { Avatar } from '@/components/ui/avatar';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Users, MessageSquare, MessagesSquare, TrendingUp } from "lucide-react";
+import Link from "next/link";
+import { Avatar } from "@/components/ui/avatar";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Fetches admin dashboard statistics from database
 async function getAdminStats() {
@@ -19,33 +19,28 @@ async function getAdminStats() {
     { count: totalReplies },
     { count: newUsers },
     { data: recentTopics },
-    { data: activeUsers }
+    { data: activeUsers },
   ] = await Promise.all([
     // Get total users
-    supabase
-      .from('profiles')
-      .select('*', { count: 'exact', head: true }),
+    supabase.from("profiles").select("*", { count: "exact", head: true }),
 
     // Get total topics
-    supabase
-      .from('topics')
-      .select('*', { count: 'exact', head: true }),
+    supabase.from("topics").select("*", { count: "exact", head: true }),
 
     // Get total replies
-    supabase
-      .from('replies')
-      .select('*', { count: 'exact', head: true }),
+    supabase.from("replies").select("*", { count: "exact", head: true }),
 
     // Get users registered in last 7 days
     supabase
-      .from('profiles')
-      .select('*', { count: 'exact', head: true })
-      .gte('created_at', sevenDaysAgo.toISOString()),
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", sevenDaysAgo.toISOString()),
 
     // Get recent topics with selective fields
     supabase
-      .from('topics')
-      .select(`
+      .from("topics")
+      .select(
+        `
         id,
         title,
         slug,
@@ -53,16 +48,17 @@ async function getAdminStats() {
         created_at,
         author:profiles!topics_author_id_fkey(username, full_name),
         category:categories(name, color)
-      `)
-      .order('created_at', { ascending: false })
+      `,
+      )
+      .order("created_at", { ascending: false })
       .limit(5),
 
     // Get most active users
     supabase
-      .from('profiles')
-      .select('id, username, full_name, reputation, avatar_url')
-      .order('reputation', { ascending: false })
-      .limit(5)
+      .from("profiles")
+      .select("id, username, full_name, reputation, avatar_url")
+      .order("reputation", { ascending: false })
+      .limit(5),
   ]);
 
   return {
@@ -82,31 +78,32 @@ export default async function AdminDashboard() {
   // Configure stat cards with titles, values, icons, and colors
   const statCards = [
     {
-      title: 'Ukupno Korisnika',
+      title: "Ukupno Korisnika",
       value: stats.totalUsers,
       icon: Users,
-      color: 'bg-blue-500',
+      color: "bg-blue-500",
       change: `+${stats.newUsers} ovaj tjedan`,
     },
     {
-      title: 'Ukupno Tema',
+      title: "Ukupno Tema",
       value: stats.totalTopics,
       icon: MessageSquare,
-      color: 'bg-green-500',
+      color: "bg-green-500",
     },
     {
-      title: 'Ukupno Odgovora',
+      title: "Ukupno Odgovora",
       value: stats.totalReplies,
       icon: MessagesSquare,
-      color: 'bg-purple-500',
+      color: "bg-purple-500",
     },
     {
-      title: 'Prosječno Odgovora/Temi',
-      value: stats.totalTopics > 0
-        ? (stats.totalReplies / stats.totalTopics).toFixed(1)
-        : '0',
+      title: "Prosječno Odgovora/Temi",
+      value:
+        stats.totalTopics > 0
+          ? (stats.totalReplies / stats.totalTopics).toFixed(1)
+          : "0",
       icon: TrendingUp,
-      color: 'bg-orange-500',
+      color: "bg-orange-500",
     },
   ];
 
@@ -118,7 +115,8 @@ export default async function AdminDashboard() {
           Administratorska Nadzorna Ploča
         </h1>
         <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-2">
-          Dobrodošli na administratorsku ploču. Upravljajte svojim forumom odavde.
+          Dobrodošli na administratorsku ploču. Upravljajte svojim forumom
+          odavde.
         </p>
       </div>
 
@@ -143,7 +141,9 @@ export default async function AdminDashboard() {
                   </p>
                 )}
               </div>
-              <div className={`${stat.color} p-2 sm:p-3 rounded-lg flex-shrink-0`}>
+              <div
+                className={`${stat.color} p-2 sm:p-3 rounded-lg flex-shrink-0`}
+              >
                 <stat.icon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
             </div>
@@ -179,7 +179,7 @@ export default async function AdminDashboard() {
                       <span
                         className="inline-block px-2 py-0.5 text-xs rounded"
                         style={{
-                          backgroundColor: topic.category?.color + '20',
+                          backgroundColor: topic.category?.color + "20",
                           color: topic.category?.color,
                         }}
                       >
@@ -256,7 +256,6 @@ export default async function AdminDashboard() {
           </Link>
         </div>
       </div>
-
     </div>
   );
 }

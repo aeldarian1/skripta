@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { MarkdownRenderer } from './markdown-renderer';
+import { MarkdownRenderer } from "./markdown-renderer";
 
 interface EditableTopicProps {
   topicId: string;
@@ -16,7 +16,7 @@ interface EditableTopicProps {
 export function EditableTopic({
   editedAt,
   content,
-  createdAt
+  createdAt,
 }: EditableTopicProps) {
   const wasEdited = editedAt && editedAt !== createdAt;
 
@@ -26,7 +26,7 @@ export function EditableTopic({
 
       {wasEdited && (
         <p className="text-xs text-gray-500 mt-4 italic">
-          Uređeno: {new Date(editedAt).toLocaleString('hr-HR')}
+          Uređeno: {new Date(editedAt).toLocaleString("hr-HR")}
         </p>
       )}
     </div>

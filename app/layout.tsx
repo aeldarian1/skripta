@@ -26,14 +26,27 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Skripta - Hrvatski Studentski Forum",
-  description: "Tvoja digitalna skripta - forum za studente svih sveučilišta u Hrvatskoj. Dijeli znanje, postavljaj pitanja, pronađi odgovore.",
-  keywords: ["skripta", "forum", "studenti", "hrvatska", "sveučilište", "obrazovanje", "kolega", "faks", "predavanja", "ispiti"],
+  description:
+    "Tvoja digitalna skripta - forum za studente svih sveučilišta u Hrvatskoj. Dijeli znanje, postavljaj pitanja, pronađi odgovore.",
+  keywords: [
+    "skripta",
+    "forum",
+    "studenti",
+    "hrvatska",
+    "sveučilište",
+    "obrazovanje",
+    "kolega",
+    "faks",
+    "predavanja",
+    "ispiti",
+  ],
   authors: [{ name: "Skripta Tim" }],
   applicationName: "Skripta",
   manifest: "/manifest.json",
   openGraph: {
     title: "Skripta - Hrvatski Studentski Forum",
-    description: "Tvoja digitalna skripta - forum za studente svih sveučilišta u Hrvatskoj",
+    description:
+      "Tvoja digitalna skripta - forum za studente svih sveučilišta u Hrvatskoj",
     type: "website",
     locale: "hr_HR",
     siteName: "Skripta",
@@ -41,7 +54,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Skripta - Hrvatski Studentski Forum",
-    description: "Tvoja digitalna skripta - forum za studente svih sveučilišta u Hrvatskoj",
+    description:
+      "Tvoja digitalna skripta - forum za studente svih sveučilišta u Hrvatskoj",
   },
   appleWebApp: {
     capable: true,
@@ -60,10 +74,20 @@ export default function RootLayout({
       <head>
         {/* Preconnect to external resources for faster loading */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
         {/* Preconnect to Supabase for faster API calls */}
-        <link rel="preconnect" href="https://fshdebfiyokhhrgqvnpz.supabase.co" />
-        <link rel="dns-prefetch" href="https://fshdebfiyokhhrgqvnpz.supabase.co" />
+        <link
+          rel="preconnect"
+          href="https://fshdebfiyokhhrgqvnpz.supabase.co"
+        />
+        <link
+          rel="dns-prefetch"
+          href="https://fshdebfiyokhhrgqvnpz.supabase.co"
+        />
       </head>
       <body className={inter.className} suppressHydrationWarning>
         <ThemeProvider

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Component, ReactNode } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Component, ReactNode } from "react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   children: ReactNode;
@@ -29,8 +29,8 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Log error to error reporting service (e.g., Sentry)
     // For now, we'll just log to console in development
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Error caught by boundary:', error, errorInfo);
+    if (process.env.NODE_ENV === "development") {
+      console.error("Error caught by boundary:", error, errorInfo);
     }
   }
 
@@ -57,7 +57,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
             </div>
 
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {process.env.NODE_ENV === "development" && this.state.error && (
               <div className="mb-4 p-3 bg-gray-100 dark:bg-gray-900 rounded text-xs font-mono text-gray-700 dark:text-gray-300 overflow-auto max-h-32">
                 {this.state.error.message}
               </div>
@@ -74,7 +74,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 Pokušaj ponovno
               </Button>
               <Button
-                onClick={() => window.location.href = '/forum'}
+                onClick={() => (window.location.href = "/forum")}
                 variant="default"
                 size="sm"
                 className="flex-1"

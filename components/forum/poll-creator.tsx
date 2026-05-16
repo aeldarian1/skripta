@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { X, Plus, BarChart3 } from 'lucide-react';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { X, Plus, BarChart3 } from "lucide-react";
+import { toast } from "sonner";
 
 interface PollCreatorProps {
   topicId: string;
@@ -14,9 +14,13 @@ interface PollCreatorProps {
   onCancel?: () => void;
 }
 
-export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorProps) {
-  const [question, setQuestion] = useState('');
-  const [options, setOptions] = useState(['', '']);
+export function PollCreator({
+  topicId,
+  onPollCreated,
+  onCancel,
+}: PollCreatorProps) {
+  const [question, setQuestion] = useState("");
+  const [options, setOptions] = useState(["", ""]);
   const [allowMultiple, setAllowMultiple] = useState(false);
   const [hasExpiration, setHasExpiration] = useState(false);
   const [expirationDays, setExpirationDays] = useState(7);
@@ -24,9 +28,9 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
 
   const addOption = () => {
     if (options.length < 10) {
-      setOptions([...options, '']);
+      setOptions([...options, ""]);
     } else {
-      toast.error('Maksimalno 10 opcija');
+      toast.error("Maksimalno 10 opcija");
     }
   };
 
@@ -34,7 +38,7 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
     if (options.length > 2) {
       setOptions(options.filter((_, i) => i !== index));
     } else {
-      toast.error('Potrebne su minimalno 2 opcije');
+      toast.error("Potrebne su minimalno 2 opcije");
     }
   };
 
@@ -49,13 +53,13 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
 
     // Validation
     if (!question.trim()) {
-      toast.error('Pitanje je obavezno');
+      toast.error("Pitanje je obavezno");
       return;
     }
 
     const validOptions = options.filter((opt) => opt.trim());
     if (validOptions.length < 2) {
-      toast.error('Potrebne su minimalno 2 opcije');
+      toast.error("Potrebne su minimalno 2 opcije");
       return;
     }
 
@@ -64,7 +68,7 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
       : undefined;
 
     // Import action dynamically to avoid bundling on every page
-    const { createPoll } = await import('@/app/forum/polls/actions');
+    const { createPoll } = await import("@/app/forum/polls/actions");
 
     const result = await createPoll({
       topicId,
@@ -77,7 +81,7 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
     if (result.error) {
       toast.error(result.error);
     } else {
-      toast.success('Anketa kreirana!');
+      toast.success("Anketa kreirana!");
       onPollCreated?.(result.pollId!);
     }
   };
@@ -174,7 +178,10 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
                 onChange={(e) => setAllowMultiple(e.target.checked)}
                 className="rounded"
               />
-              <Label htmlFor="allow-multiple" className="cursor-pointer font-normal">
+              <Label
+                htmlFor="allow-multiple"
+                className="cursor-pointer font-normal"
+              >
                 Dozvoli više odgovora
               </Label>
             </div>
@@ -187,7 +194,10 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
                 onChange={(e) => setHasExpiration(e.target.checked)}
                 className="rounded"
               />
-              <Label htmlFor="has-expiration" className="cursor-pointer font-normal">
+              <Label
+                htmlFor="has-expiration"
+                className="cursor-pointer font-normal"
+              >
                 Postavi rok isteka
               </Label>
             </div>
@@ -199,7 +209,9 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
                   min="1"
                   max="365"
                   value={expirationDays}
-                  onChange={(e) => setExpirationDays(parseInt(e.target.value) || 7)}
+                  onChange={(e) =>
+                    setExpirationDays(parseInt(e.target.value) || 7)
+                  }
                   className="w-20"
                 />
                 <Label className="font-normal">dana</Label>
@@ -212,9 +224,9 @@ export function PollCreator({ topicId, onPollCreated, onCancel }: PollCreatorPro
             <Button type="submit" className="flex-1">
               Kreiraj anketu
             </Button>
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={() => {
                 setIsOpen(false);
                 onCancel?.();

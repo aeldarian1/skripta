@@ -1,11 +1,14 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
-import { Button } from '@/components/ui/button';
-import { toggleReaction } from '@/app/forum/reactions/actions';
-import { REACTION_EMOJIS, type ReactionEmoji } from '@/app/forum/reactions/constants';
-import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { toggleReaction } from "@/app/forum/reactions/actions";
+import {
+  REACTION_EMOJIS,
+  type ReactionEmoji,
+} from "@/app/forum/reactions/constants";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 interface Reaction {
   id: string;
@@ -31,39 +34,47 @@ export function ReactionPicker({
 }: ReactionPickerProps) {
   const [showPicker, setShowPicker] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [optimisticReactions, setOptimisticReactions] = useState<Reaction[]>(reactions);
+  const [optimisticReactions, setOptimisticReactions] =
+    useState<Reaction[]>(reactions);
 
   // Group reactions by emoji
-  const groupedReactions = optimisticReactions.reduce((acc, reaction) => {
-    if (!acc[reaction.emoji]) {
-      acc[reaction.emoji] = [];
-    }
-    acc[reaction.emoji].push(reaction);
-    return acc;
-  }, {} as Record<string, Reaction[]>);
+  const groupedReactions = optimisticReactions.reduce(
+    (acc, reaction) => {
+      if (!acc[reaction.emoji]) {
+        acc[reaction.emoji] = [];
+      }
+      acc[reaction.emoji].push(reaction);
+      return acc;
+    },
+    {} as Record<string, Reaction[]>,
+  );
 
   const handleReaction = async (emoji: ReactionEmoji) => {
     if (!currentUserId) {
-      toast.error('Morate biti prijavljeni za reakciju');
+      toast.error("Morate biti prijavljeni za reakciju");
       return;
     }
 
     // Find any existing reaction by this user (not just same emoji)
     const existingReaction = optimisticReactions.find(
-      (r) => r.user_id === currentUserId
+      (r) => r.user_id === currentUserId,
     );
 
     // Check if user clicked the same emoji they already reacted with
-    const clickedSameEmoji = existingReaction && existingReaction.emoji === emoji;
+    const clickedSameEmoji =
+      existingReaction && existingReaction.emoji === emoji;
 
     if (clickedSameEmoji) {
       // Remove reaction optimistically (toggling off)
-      setOptimisticReactions(optimisticReactions.filter((r) => r.id !== existingReaction.id));
+      setOptimisticReactions(
+        optimisticReactions.filter((r) => r.id !== existingReaction.id),
+      );
     } else if (existingReaction) {
       // User is changing their reaction - replace the old one with new one
       setOptimisticReactions([
         ...optimisticReactions.filter((r) => r.id !== existingReaction.id),
         {
+          // eslint-disable-next-line react-hooks/purity
           id: `temp-${Date.now()}`,
           emoji,
           user_id: currentUserId,
@@ -75,6 +86,7 @@ export function ReactionPicker({
       setOptimisticReactions([
         ...optimisticReactions,
         {
+          // eslint-disable-next-line react-hooks/purity
           id: `temp-${Date.now()}`,
           emoji,
           user_id: currentUserId,
@@ -102,26 +114,32 @@ export function ReactionPicker({
     return (
       <div className="flex items-center gap-1 flex-wrap">
         {Object.entries(groupedReactions).map(([emoji, reactionList]) => {
-          const hasUserReacted = reactionList.some((r) => r.user_id === currentUserId);
+          const hasUserReacted = reactionList.some(
+            (r) => r.user_id === currentUserId,
+          );
           return (
             <button
               key={emoji}
-              onClick={() => currentUserId && handleReaction(emoji as ReactionEmoji)}
+              onClick={() =>
+                currentUserId && handleReaction(emoji as ReactionEmoji)
+              }
               disabled={isPending || !currentUserId}
               className={`
                 text-xs px-2 py-0.5 rounded-full transition-all
                 flex items-center gap-1
                 ${
                   hasUserReacted
-                    ? 'bg-blue-100 dark:bg-blue-900/30 ring-1 ring-blue-500/50'
-                    : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'
+                    ? "bg-blue-100 dark:bg-blue-900/30 ring-1 ring-blue-500/50"
+                    : "bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700"
                 }
-                ${!currentUserId ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}
+                ${!currentUserId ? "cursor-not-allowed opacity-60" : "cursor-pointer"}
               `}
-              title={reactionList.map((r) => r.user_id).join(', ')}
+              title={reactionList.map((r) => r.user_id).join(", ")}
             >
               <span>{emoji}</span>
-              <span className="text-gray-600 dark:text-gray-400">{reactionList.length}</span>
+              <span className="text-gray-600 dark:text-gray-400">
+                {reactionList.length}
+              </span>
             </button>
           );
         })}
@@ -133,7 +151,7 @@ export function ReactionPicker({
               className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
               disabled={isPending}
             >
-              {isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : '+'}
+              {isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "+"}
             </button>
 
             {showPicker && (
@@ -162,21 +180,25 @@ export function ReactionPicker({
       {Object.keys(groupedReactions).length > 0 && (
         <div className="flex items-center gap-2 flex-wrap">
           {Object.entries(groupedReactions).map(([emoji, reactionList]) => {
-            const hasUserReacted = reactionList.some((r) => r.user_id === currentUserId);
+            const hasUserReacted = reactionList.some(
+              (r) => r.user_id === currentUserId,
+            );
             return (
               <button
                 key={emoji}
-                onClick={() => currentUserId && handleReaction(emoji as ReactionEmoji)}
+                onClick={() =>
+                  currentUserId && handleReaction(emoji as ReactionEmoji)
+                }
                 disabled={isPending || !currentUserId}
                 className={`
                   px-3 py-1.5 rounded-full transition-all
                   flex items-center gap-2
                   ${
                     hasUserReacted
-                      ? 'bg-blue-100 dark:bg-blue-900/30 ring-2 ring-blue-500/50'
-                      : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'
+                      ? "bg-blue-100 dark:bg-blue-900/30 ring-2 ring-blue-500/50"
+                      : "bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700"
                   }
-                  ${!currentUserId ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}
+                  ${!currentUserId ? "cursor-not-allowed opacity-60" : "cursor-pointer"}
                 `}
                 title={`Reacted by ${reactionList.length} user(s)`}
               >

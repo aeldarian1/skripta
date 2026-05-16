@@ -16,14 +16,14 @@ export const FILE_UPLOAD = {
 
   /** Allowed file types for uploads */
   ALLOWED_TYPES: [
-    'image/jpeg',
-    'image/jpg',
-    'image/png',
-    'image/gif',
-    'image/webp',
-    'application/pdf',
-    'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ] as const,
 
   /** Maximum number of attachments per post */
@@ -150,12 +150,12 @@ export const NOTIFICATIONS = {
 
   /** Notification types */
   TYPES: {
-    REPLY: 'reply',
-    UPVOTE: 'upvote',
-    MENTION: 'mention',
-    TOPIC_PINNED: 'topic_pinned',
-    FOLLOW: 'follow',
-    MESSAGE: 'message',
+    REPLY: "reply",
+    UPVOTE: "upvote",
+    MENTION: "mention",
+    TOPIC_PINNED: "topic_pinned",
+    FOLLOW: "follow",
+    MESSAGE: "message",
   } as const,
 } as const;
 

@@ -1,13 +1,15 @@
-import nodemailer from 'nodemailer';
+import nodemailer from "nodemailer";
 
 // Create transporter lazily to ensure environment variables are loaded
 function getTransporter() {
   if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-    throw new Error('GMAIL_USER and GMAIL_APP_PASSWORD environment variables are required');
+    throw new Error(
+      "GMAIL_USER and GMAIL_APP_PASSWORD environment variables are required",
+    );
   }
 
   return nodemailer.createTransport({
-    service: 'gmail',
+    service: "gmail",
     auth: {
       user: process.env.GMAIL_USER,
       pass: process.env.GMAIL_APP_PASSWORD,
@@ -15,9 +17,13 @@ function getTransporter() {
   });
 }
 
-const fromName = 'Skripta';
+const fromName = "Skripta";
 
-export async function sendEmailVerification(email: string, verificationCode: string, username: string) {
+export async function sendEmailVerification(
+  email: string,
+  verificationCode: string,
+  username: string,
+) {
   try {
     const transporter = getTransporter();
     const fromEmail = process.env.GMAIL_USER;
@@ -25,7 +31,7 @@ export async function sendEmailVerification(email: string, verificationCode: str
     const result = await transporter.sendMail({
       from: `${fromName} <${fromEmail}>`,
       to: email,
-      subject: 'Potvrdite svoj email - Skripta',
+      subject: "Potvrdite svoj email - Skripta",
       html: `
         <!DOCTYPE html>
         <html lang="hr">
@@ -339,7 +345,7 @@ export async function sendPasswordResetEmail(email: string, resetCode: string) {
     const result = await transporter.sendMail({
       from: `${fromName} <${fromEmail}>`,
       to: email,
-      subject: 'Resetiranje lozinke - Skripta',
+      subject: "Resetiranje lozinke - Skripta",
       html: `
         <!DOCTYPE html>
         <html lang="hr">

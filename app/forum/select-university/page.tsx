@@ -1,24 +1,24 @@
-import Link from 'next/link';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent } from '@/components/ui/card';
-import { GraduationCap, ArrowRight } from 'lucide-react';
-import type { University } from '@/types/database';
+import Link from "next/link";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent } from "@/components/ui/card";
+import { GraduationCap, ArrowRight } from "lucide-react";
+import type { University } from "@/types/database";
 
 // Cache this page for 1 hour
 export const revalidate = 3600;
 
 export const metadata = {
-  title: 'Odaberi Sveučilište | Skripta',
-  description: 'Odaberi svoje sveučilište i pristupi forumu.',
+  title: "Odaberi Sveučilište | Skripta",
+  description: "Odaberi svoje sveučilište i pristupi forumu.",
 };
 
 export default async function SelectUniversityPage() {
   const supabase = await createServerSupabaseClient();
 
   const { data: universities } = await supabase
-    .from('universities')
-    .select('*')
-    .order('order_index', { ascending: true });
+    .from("universities")
+    .select("*")
+    .order("order_index", { ascending: true });
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
@@ -40,7 +40,7 @@ export default async function SelectUniversityPage() {
 
         {/* University Cards */}
         <div className="grid gap-4 sm:grid-cols-2">
-          {(universities as University[] || []).map((university) => (
+          {((universities as University[]) || []).map((university) => (
             <Link
               key={university.id}
               href={`/forum/select-university/${university.slug}`}

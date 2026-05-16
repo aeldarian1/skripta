@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Pin, Lock, Unlock, Trash2, Search, Eye } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { pinTopic, lockTopic, deleteTopic } from '../actions';
-import { Avatar } from '@/components/ui/avatar';
+import { useState } from "react";
+import { Pin, Lock, Unlock, Trash2, Search, Eye } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { pinTopic, lockTopic, deleteTopic } from "../actions";
+import { Avatar } from "@/components/ui/avatar";
 
 // Client component for moderating topics: pin, lock/unlock, delete with search and filtering
 
@@ -32,9 +32,11 @@ type Topic = {
 
 export function TopicModerationClient({ topics }: { topics: Topic[] }) {
   const router = useRouter();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState<string | null>(null);
-  const [filterStatus, setFilterStatus] = useState<'all' | 'pinned' | 'locked'>('all');
+  const [filterStatus, setFilterStatus] = useState<"all" | "pinned" | "locked">(
+    "all",
+  );
 
   const filteredTopics = topics.filter((topic) => {
     const matchesSearch =
@@ -42,9 +44,9 @@ export function TopicModerationClient({ topics }: { topics: Topic[] }) {
       topic.author?.username.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesFilter =
-      filterStatus === 'all' ||
-      (filterStatus === 'pinned' && topic.is_pinned) ||
-      (filterStatus === 'locked' && topic.is_locked);
+      filterStatus === "all" ||
+      (filterStatus === "pinned" && topic.is_pinned) ||
+      (filterStatus === "locked" && topic.is_locked);
 
     return matchesSearch && matchesFilter;
   });
@@ -76,7 +78,7 @@ export function TopicModerationClient({ topics }: { topics: Topic[] }) {
   const handleDelete = async (topicId: string, title: string) => {
     if (
       !confirm(
-        `Are you sure you want to delete "${title}"? This will also delete all replies. This action cannot be undone.`
+        `Are you sure you want to delete "${title}"? This will also delete all replies. This action cannot be undone.`,
       )
     ) {
       return;
@@ -111,31 +113,31 @@ export function TopicModerationClient({ topics }: { topics: Topic[] }) {
 
         <div className="flex gap-2">
           <button
-            onClick={() => setFilterStatus('all')}
+            onClick={() => setFilterStatus("all")}
             className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-              filterStatus === 'all'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              filterStatus === "all"
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
             }`}
           >
             Sve Teme
           </button>
           <button
-            onClick={() => setFilterStatus('pinned')}
+            onClick={() => setFilterStatus("pinned")}
             className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-              filterStatus === 'pinned'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              filterStatus === "pinned"
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
             }`}
           >
             Zakačene
           </button>
           <button
-            onClick={() => setFilterStatus('locked')}
+            onClick={() => setFilterStatus("locked")}
             className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-              filterStatus === 'locked'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              filterStatus === "locked"
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
             }`}
           >
             Zaključane
@@ -176,7 +178,7 @@ export function TopicModerationClient({ topics }: { topics: Topic[] }) {
                     <span
                       className="inline-block px-2 py-0.5 text-xs rounded"
                       style={{
-                        backgroundColor: topic.category?.color + '20',
+                        backgroundColor: topic.category?.color + "20",
                         color: topic.category?.color,
                       }}
                     >
@@ -185,19 +187,25 @@ export function TopicModerationClient({ topics }: { topics: Topic[] }) {
                     <div className="flex items-center gap-2">
                       <Avatar
                         src={topic.author?.avatar_url}
-                        alt={topic.author?.username || 'User'}
+                        alt={topic.author?.username || "User"}
                         username={topic.author?.username}
                         size="xs"
                       />
-                      <span className="hidden sm:inline">by {topic.author?.username}</span>
-                      <span className="sm:hidden">@{topic.author?.username}</span>
+                      <span className="hidden sm:inline">
+                        by {topic.author?.username}
+                      </span>
+                      <span className="sm:hidden">
+                        @{topic.author?.username}
+                      </span>
                     </div>
                     <span className="flex items-center gap-1">
                       <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       {topic.view_count}
                     </span>
                     <span>{topic.reply_count} odgovora</span>
-                    <span className="hidden sm:inline">{new Date(topic.created_at).toLocaleDateString()}</span>
+                    <span className="hidden sm:inline">
+                      {new Date(topic.created_at).toLocaleDateString()}
+                    </span>
                   </div>
                 </div>
 
@@ -207,10 +215,10 @@ export function TopicModerationClient({ topics }: { topics: Topic[] }) {
                     disabled={loading === topic.id}
                     className={`p-1.5 sm:p-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                       topic.is_pinned
-                        ? 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400'
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+                        ? "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400"
+                        : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600"
                     }`}
-                    title={topic.is_pinned ? 'Unpin' : 'Pin'}
+                    title={topic.is_pinned ? "Unpin" : "Pin"}
                   >
                     <Pin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </button>
@@ -220,10 +228,10 @@ export function TopicModerationClient({ topics }: { topics: Topic[] }) {
                     disabled={loading === topic.id}
                     className={`p-1.5 sm:p-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                       topic.is_locked
-                        ? 'bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400'
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+                        ? "bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400"
+                        : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600"
                     }`}
-                    title={topic.is_locked ? 'Unlock' : 'Lock'}
+                    title={topic.is_locked ? "Unlock" : "Lock"}
                   >
                     {topic.is_locked ? (
                       <Lock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

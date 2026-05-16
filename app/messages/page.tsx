@@ -1,15 +1,15 @@
-import { redirect } from 'next/navigation';
-import Link from 'next/link';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { getConversations } from './actions';
-import { MessagesClient } from './messages-client';
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getConversations } from "./actions";
+import { MessagesClient } from "./messages-client";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: 'Poruke | Skripta',
+  title: "Poruke | Skripta",
 };
 
 export default async function MessagesPage({
@@ -20,10 +20,12 @@ export default async function MessagesPage({
   const { conversation: conversationId } = await searchParams;
   const supabase = await createServerSupabaseClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect("/auth/login");
   }
 
   const { conversations } = await getConversations();

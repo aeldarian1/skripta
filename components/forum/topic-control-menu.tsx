@@ -1,11 +1,24 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { MoreVertical, Edit2, Trash2, Pin, Lock, Unlock, FolderOpen } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { deleteTopicAction, togglePinTopicAction, toggleLockTopicAction, moveTopicAction } from '@/app/forum/actions';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import {
+  MoreVertical,
+  Edit2,
+  Trash2,
+  Pin,
+  Lock,
+  Unlock,
+  FolderOpen,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import {
+  deleteTopicAction,
+  togglePinTopicAction,
+  toggleLockTopicAction,
+  moveTopicAction,
+} from "@/app/forum/actions";
 
 interface TopicControlMenuProps {
   topic: any;
@@ -14,9 +27,16 @@ interface TopicControlMenuProps {
   categories?: any[];
 }
 
-export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: TopicControlMenuProps) {
+export function TopicControlMenu({
+  topic,
+  isAuthor,
+  isAdmin,
+  categories = [],
+}: TopicControlMenuProps) {
   const [showActions, setShowActions] = useState(false);
-  const [openDialog, setOpenDialog] = useState<'delete' | 'pin' | 'lock' | 'move' | null>(null);
+  const [openDialog, setOpenDialog] = useState<
+    "delete" | "pin" | "lock" | "move" | null
+  >(null);
   const [selectedCategory, setSelectedCategory] = useState(topic.category_id);
   const [isProcessing, setIsProcessing] = useState(false);
   const router = useRouter();
@@ -33,7 +53,7 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
     const result = await deleteTopicAction(topic.id);
 
     if (result.success) {
-      router.push('/forum');
+      router.push("/forum");
       router.refresh();
     } else {
       alert(`Error: ${result.error}`);
@@ -118,33 +138,37 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
             {canPin && (
               <button
                 onClick={() => {
-                  setOpenDialog('pin');
+                  setOpenDialog("pin");
                   setShowActions(false);
                 }}
                 disabled={isProcessing}
                 className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2 text-blue-600"
               >
                 <Pin className="w-4 h-4" />
-                {topic.is_pinned ? 'Otkvači temu' : 'Prikvači temu'}
+                {topic.is_pinned ? "Otkvači temu" : "Prikvači temu"}
               </button>
             )}
             {canLock && (
               <button
                 onClick={() => {
-                  setOpenDialog('lock');
+                  setOpenDialog("lock");
                   setShowActions(false);
                 }}
                 disabled={isProcessing}
                 className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2 text-orange-600"
               >
-                {topic.is_locked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-                {topic.is_locked ? 'Otključaj temu' : 'Zaključaj temu'}
+                {topic.is_locked ? (
+                  <Unlock className="w-4 h-4" />
+                ) : (
+                  <Lock className="w-4 h-4" />
+                )}
+                {topic.is_locked ? "Otključaj temu" : "Zaključaj temu"}
               </button>
             )}
             {canMove && (
               <button
                 onClick={() => {
-                  setOpenDialog('move');
+                  setOpenDialog("move");
                   setShowActions(false);
                 }}
                 className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
@@ -158,7 +182,7 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
                 <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
                 <button
                   onClick={() => {
-                    setOpenDialog('delete');
+                    setOpenDialog("delete");
                     setShowActions(false);
                   }}
                   className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2 text-red-600"
@@ -172,13 +196,13 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
         </div>
       )}
 
-      {openDialog === 'delete' && (
+      {openDialog === "delete" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-semibold mb-3">Obriši temu</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-              Jeste li sigurni da želite obrisati ovu temu? Ova radnja će obrisati temu i sve odgovore.
-              Ovo se ne može poništiti.
+              Jeste li sigurni da želite obrisati ovu temu? Ova radnja će
+              obrisati temu i sve odgovore. Ovo se ne može poništiti.
             </p>
             <div className="flex gap-2 justify-end">
               <Button
@@ -193,19 +217,21 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
                 onClick={handleDelete}
                 disabled={isProcessing}
               >
-                {isProcessing ? 'Brisanje...' : 'Da, obriši'}
+                {isProcessing ? "Brisanje..." : "Da, obriši"}
               </Button>
             </div>
           </div>
         </div>
       )}
 
-      {openDialog === 'move' && (
+      {openDialog === "move" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-semibold mb-3">Premjesti temu</h3>
             <div className="mb-4">
-              <label className="block text-sm font-medium mb-2">Odaberi kategoriju:</label>
+              <label className="block text-sm font-medium mb-2">
+                Odaberi kategoriju:
+              </label>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
@@ -226,27 +252,24 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
               >
                 Odustani
               </Button>
-              <Button
-                onClick={handleMoveCategory}
-                disabled={isProcessing}
-              >
-                {isProcessing ? 'Premještanje...' : 'Premjesti'}
+              <Button onClick={handleMoveCategory} disabled={isProcessing}>
+                {isProcessing ? "Premještanje..." : "Premjesti"}
               </Button>
             </div>
           </div>
         </div>
       )}
 
-      {openDialog === 'pin' && (
+      {openDialog === "pin" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-semibold mb-3">
-              {topic.is_pinned ? 'Otkvači temu' : 'Prikvači temu'}
+              {topic.is_pinned ? "Otkvači temu" : "Prikvači temu"}
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               {topic.is_pinned
-                ? 'Jeste li sigurni da želite otkvačiti ovu temu? Tema će se prikazivati normalno u listi tema.'
-                : 'Jeste li sigurni da želite prikvačiti ovu temu? Prikvačene teme se prikazuju na vrhu liste tema.'}
+                ? "Jeste li sigurni da želite otkvačiti ovu temu? Tema će se prikazivati normalno u listi tema."
+                : "Jeste li sigurni da želite prikvačiti ovu temu? Prikvačene teme se prikazuju na vrhu liste tema."}
             </p>
             <div className="flex gap-2 justify-end">
               <Button
@@ -261,23 +284,27 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
                 disabled={isProcessing}
                 className="bg-blue-600 hover:bg-blue-700 text-white"
               >
-                {isProcessing ? 'Primjenjujem...' : topic.is_pinned ? 'Da, otkvači' : 'Da, prikvači'}
+                {isProcessing
+                  ? "Primjenjujem..."
+                  : topic.is_pinned
+                    ? "Da, otkvači"
+                    : "Da, prikvači"}
               </Button>
             </div>
           </div>
         </div>
       )}
 
-      {openDialog === 'lock' && (
+      {openDialog === "lock" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-semibold mb-3">
-              {topic.is_locked ? 'Otključaj temu' : 'Zaključaj temu'}
+              {topic.is_locked ? "Otključaj temu" : "Zaključaj temu"}
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               {topic.is_locked
-                ? 'Jeste li sigurni da želite otključati ovu temu? Korisnici će moći dodavati nove odgovore.'
-                : 'Jeste li sigurni da želite zaključati ovu temu? Korisnici neće moći dodavati nove odgovore.'}
+                ? "Jeste li sigurni da želite otključati ovu temu? Korisnici će moći dodavati nove odgovore."
+                : "Jeste li sigurni da želite zaključati ovu temu? Korisnici neće moći dodavati nove odgovore."}
             </p>
             <div className="flex gap-2 justify-end">
               <Button
@@ -292,7 +319,11 @@ export function TopicControlMenu({ topic, isAuthor, isAdmin, categories = [] }: 
                 disabled={isProcessing}
                 className="bg-orange-600 hover:bg-orange-700 text-white"
               >
-                {isProcessing ? 'Primjenjujem...' : topic.is_locked ? 'Da, otključaj' : 'Da, zaključaj'}
+                {isProcessing
+                  ? "Primjenjujem..."
+                  : topic.is_locked
+                    ? "Da, otključaj"
+                    : "Da, zaključaj"}
               </Button>
             </div>
           </div>

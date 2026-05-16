@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar, Flame } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Calendar, Flame } from "lucide-react";
 
 interface ActivityDay {
   date: string;
@@ -12,7 +12,11 @@ interface ActivityCalendarProps {
   longestStreak: number;
 }
 
-export function ActivityCalendar({ activity, currentStreak, longestStreak }: ActivityCalendarProps) {
+export function ActivityCalendar({
+  activity,
+  currentStreak,
+  longestStreak,
+}: ActivityCalendarProps) {
   // Generates an array of the last 365 days with activity counts
   const generateDays = () => {
     const days: Array<{ date: Date; count: number }> = [];
@@ -23,8 +27,8 @@ export function ActivityCalendar({ activity, currentStreak, longestStreak }: Act
       date.setDate(date.getDate() - i);
       date.setHours(0, 0, 0, 0);
 
-      const dateStr = date.toISOString().split('T')[0];
-      const activityDay = activity.find(a => a.date === dateStr);
+      const dateStr = date.toISOString().split("T")[0];
+      const activityDay = activity.find((a) => a.date === dateStr);
 
       days.push({
         date,
@@ -45,11 +49,11 @@ export function ActivityCalendar({ activity, currentStreak, longestStreak }: Act
 
   // Returns color class based on activity intensity
   const getColor = (count: number) => {
-    if (count === 0) return 'bg-gray-100 dark:bg-gray-800';
-    if (count < 3) return 'bg-green-200 dark:bg-green-900';
-    if (count < 6) return 'bg-green-400 dark:bg-green-700';
-    if (count < 10) return 'bg-green-600 dark:bg-green-500';
-    return 'bg-green-800 dark:bg-green-300';
+    if (count === 0) return "bg-gray-100 dark:bg-gray-800";
+    if (count < 3) return "bg-green-200 dark:bg-green-900";
+    if (count < 6) return "bg-green-400 dark:bg-green-700";
+    if (count < 10) return "bg-green-600 dark:bg-green-500";
+    return "bg-green-800 dark:bg-green-300";
   };
 
   const totalDays = activity.length;
@@ -90,7 +94,8 @@ export function ActivityCalendar({ activity, currentStreak, longestStreak }: Act
               {weeks.map((week, weekIndex) => (
                 <div key={weekIndex} className="flex flex-col gap-1">
                   {week.map((day, dayIndex) => {
-                    const isToday = day.date.toDateString() === new Date().toDateString();
+                    const isToday =
+                      day.date.toDateString() === new Date().toDateString();
 
                     return (
                       <div
@@ -98,9 +103,9 @@ export function ActivityCalendar({ activity, currentStreak, longestStreak }: Act
                         className={`
                           w-3 h-3 rounded-sm transition-all hover:scale-125 cursor-pointer
                           ${getColor(day.count)}
-                          ${isToday ? 'ring-2 ring-blue-500 ring-offset-1' : ''}
+                          ${isToday ? "ring-2 ring-blue-500 ring-offset-1" : ""}
                         `}
-                        title={`${day.date.toLocaleDateString('hr-HR')}: ${day.count} aktivnosti`}
+                        title={`${day.date.toLocaleDateString("hr-HR")}: ${day.count} aktivnosti`}
                       />
                     );
                   })}

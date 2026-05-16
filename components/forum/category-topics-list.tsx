@@ -1,11 +1,12 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
-import { ViewToggle } from '@/components/ui/view-toggle';
-import { TopicTable } from '@/components/forum/topic-table';
-import { MessageSquare, Pin, CheckCircle } from 'lucide-react';
-import { useViewPreference } from '@/hooks/use-view-preference';
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { ViewToggle } from "@/components/ui/view-toggle";
+import { TopicTable } from "@/components/forum/topic-table";
+import { MessageSquare, Pin, CheckCircle } from "lucide-react";
+import { useViewPreference } from "@/hooks/use-view-preference";
 
 interface Topic {
   id: string;
@@ -34,7 +35,16 @@ interface CategoryTopicsListProps {
 }
 
 export function CategoryTopicsList({ topics }: CategoryTopicsListProps) {
-  const [view, setView] = useViewPreference('card');
+  const [view, setView] = useViewPreference("card");
+
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    // Keep a client-side 'now' to avoid calling Date.now() during render
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <div className="space-y-4">
@@ -44,7 +54,7 @@ export function CategoryTopicsList({ topics }: CategoryTopicsListProps) {
       </div>
 
       {/* Card View */}
-      {view === 'card' && (
+      {view === "card" && (
         <div className="space-y-2 sm:space-y-3">
           {topics.map((topic) => (
             <Card key={topic.id} className="hover:shadow-sm transition-shadow">
@@ -56,7 +66,9 @@ export function CategoryTopicsList({ topics }: CategoryTopicsListProps) {
                         <Pin className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500 flex-shrink-0" />
                       )}
                       {topic.is_locked && (
-                        <span className="text-sm sm:text-base text-gray-400 dark:text-gray-500">🔒</span>
+                        <span className="text-sm sm:text-base text-gray-400 dark:text-gray-500">
+                          🔒
+                        </span>
                       )}
                       {topic.has_solution && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
@@ -79,24 +91,35 @@ export function CategoryTopicsList({ topics }: CategoryTopicsListProps) {
                         <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4" />
                         {topic.reply_count}
                       </span>
+                      { }
                       <span className="sm:hidden">
-                        {Math.floor((Date.now() - new Date(topic.created_at).getTime()) / (1000 * 60 * 60)) < 24
-                          ? `${Math.floor((Date.now() - new Date(topic.created_at).getTime()) / (1000 * 60 * 60))}h`
-                          : `${Math.floor((Date.now() - new Date(topic.created_at).getTime()) / (1000 * 60 * 60 * 24))}d`}
+                        {Math.floor(
+                          (now - new Date(topic.created_at).getTime()) /
+                            (1000 * 60 * 60),
+                        ) < 24
+                          ? `${Math.floor((now - new Date(topic.created_at).getTime()) / (1000 * 60 * 60))}h`
+                          : `${Math.floor((now - new Date(topic.created_at).getTime()) / (1000 * 60 * 60 * 24))}d`}
                       </span>
                       <span className="hidden sm:inline">
-                        {new Date(topic.created_at).toLocaleDateString('hr-HR')}
+                        {new Date(topic.created_at).toLocaleDateString("hr-HR")}
                       </span>
                       {topic.last_reply_at && (
                         <span className="hidden md:inline text-gray-400 dark:text-gray-500">
-                          zadnji: {new Date(topic.last_reply_at).toLocaleDateString('hr-HR')}
+                          zadnji:{" "}
+                          {new Date(topic.last_reply_at).toLocaleDateString(
+                            "hr-HR",
+                          )}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="text-center flex-shrink-0">
-                    <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">{topic.view_count}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">pregleda</div>
+                    <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                      {topic.view_count}
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                      pregleda
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -106,7 +129,7 @@ export function CategoryTopicsList({ topics }: CategoryTopicsListProps) {
       )}
 
       {/* Table View */}
-      {view === 'table' && <TopicTable topics={topics} />}
+      {view === "table" && <TopicTable topics={topics} />}
     </div>
   );
 }

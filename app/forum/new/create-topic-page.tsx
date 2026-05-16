@@ -1,74 +1,108 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
-import { ArrowLeft, Send, AlertCircle, Sparkles, Eye, Edit3, Lightbulb, Zap, X } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { uploadAttachment, saveAttachmentMetadata } from '@/lib/attachments';
-import { generateSlug } from '@/lib/utils';
-import { processMentions } from '@/app/forum/actions';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
-import { toast } from 'sonner';
-import Link from 'next/link';
-import { useButtonAnimation } from '@/hooks/use-button-animation';
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  ArrowLeft,
+  Send,
+  AlertCircle,
+  Sparkles,
+  Eye,
+  Edit3,
+  Lightbulb,
+  Zap,
+  X,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { uploadAttachment, saveAttachmentMetadata } from "@/lib/attachments";
+import { generateSlug } from "@/lib/utils";
+import { processMentions } from "@/app/forum/actions";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
+import { toast } from "sonner";
+import Link from "next/link";
+import { useButtonAnimation } from "@/hooks/use-button-animation";
 
 // Dynamic imports for heavy components - reduces initial bundle ~200KB
 const EnhancedMarkdownEditor = dynamic(
-  () => import('@/components/forum/new/enhanced-markdown-editor').then(mod => mod.EnhancedMarkdownEditor),
-  { ssr: false }
+  () =>
+    import("@/components/forum/new/enhanced-markdown-editor").then(
+      (mod) => mod.EnhancedMarkdownEditor,
+    ),
+  { ssr: false },
 );
 const EnhancedFileUpload = dynamic(
-  () => import('@/components/forum/new/enhanced-file-upload').then(mod => mod.EnhancedFileUpload),
-  { ssr: false }
+  () =>
+    import("@/components/forum/new/enhanced-file-upload").then(
+      (mod) => mod.EnhancedFileUpload,
+    ),
+  { ssr: false },
 );
 const MarkdownRenderer = dynamic(
-  () => import('@/components/forum/markdown-renderer').then(mod => mod.MarkdownRenderer),
-  { ssr: false }
+  () =>
+    import("@/components/forum/markdown-renderer").then(
+      (mod) => mod.MarkdownRenderer,
+    ),
+  { ssr: false },
 );
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_CONTENT_LENGTH = 10000;
-const STORAGE_KEY = 'topic_draft_temp';
+const STORAGE_KEY = "topic_draft_temp";
 
-export function CreateTopicPage({ categories, tags, initialDraft, universitySlug, facultySlug, facultyId, preSelectedCategoryId }: any) {
+export function CreateTopicPage({
+  categories,
+  tags,
+  initialDraft,
+  universitySlug,
+  facultySlug,
+  facultyId,
+  preSelectedCategoryId,
+}: any) {
   const router = useRouter();
-  const [title, setTitle] = useState(initialDraft?.title || '');
-  const [content, setContent] = useState(initialDraft?.content || '');
-  const [categoryId, setCategoryId] = useState(preSelectedCategoryId || initialDraft?.category_id || '');
-  const [selectedTags, setSelectedTags] = useState<string[]>(initialDraft?.tags || []);
+  const [title, setTitle] = useState(initialDraft?.title || "");
+  const [content, setContent] = useState(initialDraft?.content || "");
+  const [categoryId, setCategoryId] = useState(
+    preSelectedCategoryId || initialDraft?.category_id || "",
+  );
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    initialDraft?.tags || [],
+  );
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [showTips, setShowTips] = useState(true);
-  const { triggerAnimation: triggerSubmitAnimation, animationClasses: submitAnimation } = useButtonAnimation();
+  const {
+    triggerAnimation: triggerSubmitAnimation,
+    animationClasses: submitAnimation,
+  } = useButtonAnimation();
 
   // Load localStorage backup on mount
   useEffect(() => {
-    if (typeof window === 'undefined' || initialDraft) return;
+    if (typeof window === "undefined" || initialDraft) return;
 
     const backup = localStorage.getItem(STORAGE_KEY);
     if (backup) {
       try {
         const parsed = JSON.parse(backup);
-        setTitle(parsed.title || '');
-        setContent(parsed.content || '');
-        setCategoryId(parsed.categoryId || '');
+        setTitle(parsed.title || "");
+        setContent(parsed.content || "");
+        setCategoryId(parsed.categoryId || "");
         setSelectedTags(parsed.selectedTags || []);
       } catch (err) {
-        console.error('Error loading backup:', err);
+        console.error("Error loading backup:", err);
       }
     }
   }, [initialDraft]);
 
   // Save to localStorage on every change
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     if (!title && !content) {
       localStorage.removeItem(STORAGE_KEY);
@@ -91,59 +125,59 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (!isSubmitting && (title || content)) {
         e.preventDefault();
-        e.returnValue = '';
+        e.returnValue = "";
       }
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [title, content, isSubmitting]);
 
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ctrl+Enter or Cmd+Enter to submit
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
         if (title.trim() && content.trim() && categoryId && !isSubmitting) {
-          const form = document.querySelector('form');
+          const form = document.querySelector("form");
           if (form) {
             form.requestSubmit();
           }
         } else {
-          toast.error('Molimo ispunite sva obavezna polja');
+          toast.error("Molimo ispunite sva obavezna polja");
         }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [title, content, categoryId, isSubmitting]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!title.trim()) {
-      setError('Naslov je obavezan');
-      toast.error('Naslov je obavezan');
+      setError("Naslov je obavezan");
+      toast.error("Naslov je obavezan");
       return;
     }
 
     if (!content.trim()) {
-      setError('Sadržaj je obavezan');
-      toast.error('Sadržaj je obavezan');
+      setError("Sadržaj je obavezan");
+      toast.error("Sadržaj je obavezan");
       return;
     }
 
     if (!categoryId) {
-      setError('Molimo odaberite kategoriju');
-      toast.error('Molimo odaberite kategoriju');
+      setError("Molimo odaberite kategoriju");
+      toast.error("Molimo odaberite kategoriju");
       return;
     }
 
     setIsSubmitting(true);
-    const loadingToast = toast.loading('Objavljujem temu...');
+    const loadingToast = toast.loading("Objavljujem temu...");
 
     try {
       const supabase = createClient();
@@ -152,18 +186,27 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
       } = await supabase.auth.getUser();
 
       if (!user) {
-        throw new Error('Morate biti prijavljeni');
+        throw new Error("Morate biti prijavljeni");
       }
 
       // Check if user is timed out or banned
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('timeout_until, timeout_reason, is_banned')
-        .eq('id', user.id)
-        .single() as { data: { timeout_until: string | null; timeout_reason: string | null; is_banned: boolean } | null; error: any };
+      const { data: profile } = (await supabase
+        .from("profiles")
+        .select("timeout_until, timeout_reason, is_banned")
+        .eq("id", user.id)
+        .single()) as {
+        data: {
+          timeout_until: string | null;
+          timeout_reason: string | null;
+          is_banned: boolean;
+        } | null;
+        error: any;
+      };
 
       if (profile?.is_banned) {
-        toast.error('Vaš račun je baniran i ne možete objavljivati', { id: loadingToast });
+        toast.error("Vaš račun je baniran i ne možete objavljivati", {
+          id: loadingToast,
+        });
         setIsSubmitting(false);
         return;
       }
@@ -171,10 +214,12 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
       if (profile?.timeout_until) {
         const timeoutDate = new Date(profile.timeout_until);
         if (timeoutDate > new Date()) {
-          const remainingMinutes = Math.ceil((timeoutDate.getTime() - Date.now()) / (1000 * 60));
+          const remainingMinutes = Math.ceil(
+            (timeoutDate.getTime() - Date.now()) / (1000 * 60),
+          );
           toast.error(
-            `U timeoutu ste još ${remainingMinutes} min. Razlog: ${profile.timeout_reason || 'Nije naveden'}`,
-            { id: loadingToast }
+            `U timeoutu ste još ${remainingMinutes} min. Razlog: ${profile.timeout_reason || "Nije naveden"}`,
+            { id: loadingToast },
           );
           setIsSubmitting(false);
           return;
@@ -182,43 +227,51 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
       }
 
       // Spam detection - dynamically loaded only at submit time
-      const { detectSpam, detectDuplicate, detectRapidPosting } = await import('@/lib/spam-detection');
+      const { detectSpam, detectDuplicate, detectRapidPosting } =
+        await import("@/lib/spam-detection");
       const titleSpamCheck = detectSpam(title.trim());
       if (titleSpamCheck.isSpam) {
-        toast.error(`Naslov je označen kao spam: ${titleSpamCheck.reason}`, { id: loadingToast });
+        toast.error(`Naslov je označen kao spam: ${titleSpamCheck.reason}`, {
+          id: loadingToast,
+        });
         setIsSubmitting(false);
         return;
       }
 
       const contentSpamCheck = detectSpam(content.trim());
       if (contentSpamCheck.isSpam) {
-        toast.error(`Sadržaj je označen kao spam: ${contentSpamCheck.reason}`, { id: loadingToast });
+        toast.error(`Sadržaj je označen kao spam: ${contentSpamCheck.reason}`, {
+          id: loadingToast,
+        });
         setIsSubmitting(false);
         return;
       }
 
       // Fetch recent topics by this user for duplicate/rate limit checks
       const { data: recentTopics } = await (supabase as any)
-        .from('topics')
-        .select('title, content, created_at')
-        .eq('author_id', user.id)
-        .order('created_at', { ascending: false })
+        .from("topics")
+        .select("title, content, created_at")
+        .eq("author_id", user.id)
+        .order("created_at", { ascending: false })
         .limit(10);
 
       if (recentTopics && recentTopics.length > 0) {
         // Check for duplicate content
         const duplicateCheck = detectDuplicate({
-          content: title.trim() + ' ' + content.trim(),
+          content: title.trim() + " " + content.trim(),
           userId: user.id,
           recentPosts: recentTopics.map((t: any) => ({
-            content: t.title + ' ' + t.content,
+            content: t.title + " " + t.content,
             created_at: t.created_at,
           })),
           timeWindowMinutes: 10,
         });
 
         if (duplicateCheck.isSpam) {
-          toast.error(`${duplicateCheck.reason}. Molimo pričekajte prije ponovnog objavljivanja.`, { id: loadingToast });
+          toast.error(
+            `${duplicateCheck.reason}. Molimo pričekajte prije ponovnog objavljivanja.`,
+            { id: loadingToast },
+          );
           setIsSubmitting(false);
           return;
         }
@@ -231,23 +284,28 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
         });
 
         if (rateCheck.isSpam) {
-          toast.error(`${rateCheck.reason}. Molimo usporite.`, { id: loadingToast });
+          toast.error(`${rateCheck.reason}. Molimo usporite.`, {
+            id: loadingToast,
+          });
           setIsSubmitting(false);
           return;
         }
       }
 
       // Content moderation - dynamically loaded only at submit time
-      const { moderateContent } = await import('@/lib/content-moderation');
+      const { moderateContent } = await import("@/lib/content-moderation");
       const moderationResult = await moderateContent({
         content: content.trim(),
         title: title.trim(),
         userId: user.id,
-        contentType: 'topic',
+        contentType: "topic",
       });
 
       if (!moderationResult.approved) {
-        toast.error(moderationResult.reason || 'Sadržaj sadrži neprimjeren jezik', { id: loadingToast });
+        toast.error(
+          moderationResult.reason || "Sadržaj sadrži neprimjeren jezik",
+          { id: loadingToast },
+        );
         setIsSubmitting(false);
         return;
       }
@@ -258,7 +316,7 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
 
       // Create topic
       const { data: topic, error: topicError } = await (supabase as any)
-        .from('topics')
+        .from("topics")
         .insert({
           title: finalTitle,
           slug: generateSlug(finalTitle),
@@ -267,18 +325,21 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
           faculty_id: facultyId || null,
           author_id: user.id,
           auto_flagged: moderationResult.severity ? true : false,
-          moderation_status: moderationResult.severity && moderationResult.severity !== 'low' ? 'flagged' : 'approved',
+          moderation_status:
+            moderationResult.severity && moderationResult.severity !== "low"
+              ? "flagged"
+              : "approved",
         })
         .select()
         .single();
 
       if (topicError) {
-        console.error('Topic creation error:', topicError);
-        throw new Error(topicError.message || 'Greška pri kreiranju teme');
+        console.error("Topic creation error:", topicError);
+        throw new Error(topicError.message || "Greška pri kreiranju teme");
       }
 
       if (!topic) {
-        throw new Error('Tema nije kreirana. Pokušajte ponovno.');
+        throw new Error("Tema nije kreirana. Pokušajte ponovno.");
       }
 
       // Add tags
@@ -288,8 +349,10 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
           tag_id: tagId,
         }));
 
-        const { error: tagError } = await (supabase as any).from('topic_tags').insert(tagInserts);
-        if (tagError) console.error('Error adding tags:', tagError);
+        const { error: tagError } = await (supabase as any)
+          .from("topic_tags")
+          .insert(tagInserts);
+        if (tagError) console.error("Error adding tags:", tagError);
       }
 
       // Upload attachments
@@ -305,11 +368,11 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
                 file.type,
                 user.id,
                 topic.id,
-                'topic'
+                "topic",
               );
             }
           } catch (err) {
-            console.error('Error uploading file:', err);
+            console.error("Error uploading file:", err);
           }
         }
       }
@@ -318,13 +381,14 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
       await processMentions(content.trim(), user.id, topic.id);
 
       // Check and award achievements - dynamically loaded
-      const { checkAndAwardAchievements } = await import('@/app/forum/achievements/actions');
+      const { checkAndAwardAchievements } =
+        await import("@/app/forum/achievements/actions");
       const newAchievements = await checkAndAwardAchievements(user.id);
 
       // Show achievement notifications
       if (newAchievements && newAchievements.length > 0) {
-        const { ACHIEVEMENTS } = await import('@/lib/achievements-definitions');
-        newAchievements.forEach(achievementId => {
+        const { ACHIEVEMENTS } = await import("@/lib/achievements-definitions");
+        newAchievements.forEach((achievementId) => {
           const achievement = ACHIEVEMENTS[achievementId];
           if (achievement) {
             toast.success(`🏆 Novo postignuće: ${achievement.name}!`, {
@@ -336,21 +400,25 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
       }
 
       triggerSubmitAnimation();
-      toast.success('Tema uspješno objavljena!', { id: loadingToast });
+      toast.success("Tema uspješno objavljena!", { id: loadingToast });
 
       // Clear draft from localStorage after successful publish
       localStorage.removeItem(STORAGE_KEY);
 
       // Redirect to the correct path based on whether we have university/faculty context
       if (universitySlug && facultySlug) {
-        router.push(`/forum/${universitySlug}/${facultySlug}/topic/${topic.slug}`);
+        router.push(
+          `/forum/${universitySlug}/${facultySlug}/topic/${topic.slug}`,
+        );
       } else {
         router.push(`/forum/topic/${topic.slug}`);
       }
     } catch (err: any) {
-      console.error('Error creating topic:', err);
-      setError(err.message || 'Došlo je do greške');
-      toast.error(err.message || 'Došlo je do greške pri objavi teme', { id: loadingToast });
+      console.error("Error creating topic:", err);
+      setError(err.message || "Došlo je do greške");
+      toast.error(err.message || "Došlo je do greške pri objavi teme", {
+        id: loadingToast,
+      });
       setIsSubmitting(false);
     }
   };
@@ -362,7 +430,7 @@ export function CreateTopicPage({ categories, tags, initialDraft, universitySlug
     if (!selectedCategory) return null;
 
     const templates: Record<string, string> = {
-      'Pitanja': `## Problem
+      Pitanja: `## Problem
 Opiši što pokušavaš postići ili koji problem imaš...
 
 ## Što sam probao
@@ -375,7 +443,7 @@ Opiši što očekuješ da se dogodi...
 - Verzija sustava/biblioteke:
 - Poruke o greškama (ako ih ima): `,
 
-      'Diskusija': `## Tema rasprave
+      Diskusija: `## Tema rasprave
 Uvodna rečenica koja objašnjava o čemu želiš razgovarati...
 
 ## Moje mišljenje
@@ -385,7 +453,7 @@ Predstavi svoje stajalište ili razmišljanja...
 1. Što misliš o...?
 2. Je li ...?`,
 
-      'Tutorijali': `## Uvod
+      Tutorijali: `## Uvod
 Kratko opiši što će ljudi naučiti...
 
 ## Preduvjeti
@@ -398,7 +466,7 @@ Kratko opiši što će ljudi naučiti...
 ## Zaključak
 Sažmi što smo naučili...`,
 
-      'Resursi': `## Opis resursa
+      Resursi: `## Opis resursa
 O čemu se radi i zašto je koristan...
 
 ## Link
@@ -415,7 +483,7 @@ Tko bi imao koristi od ovog resursa...`,
     const template = getTemplateSuggestion();
     if (template) {
       setContent(template);
-      toast.success('Predložak primijenjen!');
+      toast.success("Predložak primijenjen!");
     }
   };
 
@@ -423,10 +491,7 @@ Tko bi imao koristi od ovog resursa...`,
     <div className="max-w-5xl mx-auto py-4 sm:py-8 px-3 sm:px-4">
       {/* Breadcrumb Navigation */}
       <Breadcrumb
-        items={[
-          { label: 'Forum', href: '/forum' },
-          { label: 'Nova tema' },
-        ]}
+        items={[{ label: "Forum", href: "/forum" }, { label: "Nova tema" }]}
       />
 
       {/* Header */}
@@ -476,19 +541,31 @@ Tko bi imao koristi od ovog resursa...`,
                   <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
                     <li className="flex items-start gap-2">
                       <span className="text-blue-500 mt-0.5">•</span>
-                      <span><strong>Budi konkretan:</strong> Jasno opiši problem ili temu o kojoj želiš razgovarati</span>
+                      <span>
+                        <strong>Budi konkretan:</strong> Jasno opiši problem ili
+                        temu o kojoj želiš razgovarati
+                      </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-blue-500 mt-0.5">•</span>
-                      <span><strong>Dodaj kontekst:</strong> Objasni što si već pokušao i što očekuješ</span>
+                      <span>
+                        <strong>Dodaj kontekst:</strong> Objasni što si već
+                        pokušao i što očekuješ
+                      </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-blue-500 mt-0.5">•</span>
-                      <span><strong>Formatiraj sadržaj:</strong> Koristi naslove, liste i isticanje za bolju čitljivost</span>
+                      <span>
+                        <strong>Formatiraj sadržaj:</strong> Koristi naslove,
+                        liste i isticanje za bolju čitljivost
+                      </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-blue-500 mt-0.5">•</span>
-                      <span><strong>Prečaci tipkovnice:</strong> Ctrl+S za spremanje, Ctrl+Enter za objavu</span>
+                      <span>
+                        <strong>Prečaci tipkovnice:</strong> Ctrl+S za
+                        spremanje, Ctrl+Enter za objavu
+                      </span>
                     </li>
                   </ul>
                 </div>
@@ -524,7 +601,13 @@ Tko bi imao koristi od ovog resursa...`,
               <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
                 <p>Budi jasan i konkretan</p>
                 <p>
-                  <span className={title.length > MAX_TITLE_LENGTH * 0.9 ? 'text-orange-500' : ''}>
+                  <span
+                    className={
+                      title.length > MAX_TITLE_LENGTH * 0.9
+                        ? "text-orange-500"
+                        : ""
+                    }
+                  >
                     {title.length}
                   </span>
                   /{MAX_TITLE_LENGTH}
@@ -556,13 +639,17 @@ Tko bi imao koristi od ovog resursa...`,
                 ))}
               </select>
               {selectedCategory && (
-                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{selectedCategory.description}</p>
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                  {selectedCategory.description}
+                </p>
               )}
             </div>
 
             {tags.length > 0 && (
               <div>
-                <Label className="text-base font-semibold mb-2 block">Oznake (opcionalno)</Label>
+                <Label className="text-base font-semibold mb-2 block">
+                  Oznake (opcionalno)
+                </Label>
                 <div className="flex flex-wrap gap-2">
                   {tags.map((tag: any) => (
                     <button
@@ -570,15 +657,17 @@ Tko bi imao koristi od ovog resursa...`,
                       type="button"
                       onClick={() => {
                         setSelectedTags((prev) =>
-                          prev.includes(tag.id) ? prev.filter((id) => id !== tag.id) : [...prev, tag.id]
+                          prev.includes(tag.id)
+                            ? prev.filter((id) => id !== tag.id)
+                            : [...prev, tag.id],
                         );
                       }}
                       className={`
                         px-3 py-1.5 rounded-full text-sm font-medium transition-all
                         ${
                           selectedTags.includes(tag.id)
-                            ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500'
-                            : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+                            ? "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500"
+                            : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
                         }
                       `}
                     >
@@ -617,8 +706,8 @@ Tko bi imao koristi od ovog resursa...`,
                     onClick={() => setIsPreviewMode(false)}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       !isPreviewMode
-                        ? 'bg-blue-500 text-white'
-                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        ? "bg-blue-500 text-white"
+                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                     }`}
                   >
                     <Edit3 className="w-3 h-3" />
@@ -629,8 +718,8 @@ Tko bi imao koristi od ovog resursa...`,
                     onClick={() => setIsPreviewMode(true)}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       isPreviewMode
-                        ? 'bg-blue-500 text-white'
-                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        ? "bg-blue-500 text-white"
+                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                     }`}
                   >
                     <Eye className="w-3 h-3" />
@@ -646,7 +735,8 @@ Tko bi imao koristi od ovog resursa...`,
                   <MarkdownRenderer content={content} />
                 ) : (
                   <p className="text-gray-500 dark:text-gray-400 text-center py-12">
-                    Nema sadržaja za prikaz. Pređi na način uređivanja da napišeš sadržaj.
+                    Nema sadržaja za prikaz. Pređi na način uređivanja da
+                    napišeš sadržaj.
                   </p>
                 )}
               </div>
@@ -664,8 +754,14 @@ Tko bi imao koristi od ovog resursa...`,
         {/* File Upload */}
         <Card>
           <CardContent className="p-4 sm:p-6">
-            <Label className="text-base font-semibold mb-3 block">Prilozi (opcionalno)</Label>
-            <EnhancedFileUpload files={selectedFiles} onChange={setSelectedFiles} maxFiles={5} />
+            <Label className="text-base font-semibold mb-3 block">
+              Prilozi (opcionalno)
+            </Label>
+            <EnhancedFileUpload
+              files={selectedFiles}
+              onChange={setSelectedFiles}
+              maxFiles={5}
+            />
           </CardContent>
         </Card>
 
@@ -674,7 +770,9 @@ Tko bi imao koristi od ovog resursa...`,
           <div className="flex flex-col sm:flex-row gap-3 flex-1 items-stretch sm:items-center">
             <Button
               type="submit"
-              disabled={isSubmitting || !title.trim() || !content.trim() || !categoryId}
+              disabled={
+                isSubmitting || !title.trim() || !content.trim() || !categoryId
+              }
               className={`flex-1 sm:flex-none h-11 sm:px-8 ${submitAnimation}`}
             >
               {isSubmitting ? (
@@ -691,7 +789,13 @@ Tko bi imao koristi od ovog resursa...`,
             </Button>
           </div>
 
-          <Button type="button" variant="ghost" onClick={() => router.back()} disabled={isSubmitting} className="sm:ml-auto h-11">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => router.back()}
+            disabled={isSubmitting}
+            className="sm:ml-auto h-11"
+          >
             Odustani
           </Button>
         </div>

@@ -1,9 +1,9 @@
-'use server';
+"use server";
 
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
-import { profileUpdateSchema } from '@/lib/validations/profile';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { profileUpdateSchema } from "@/lib/validations/profile";
 
 export async function updateProfile(formData: FormData) {
   const supabase: any = await createServerSupabaseClient();
@@ -14,51 +14,64 @@ export async function updateProfile(formData: FormData) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: 'Morate biti prijavljeni' };
+    return { success: false, error: "Morate biti prijavljeni" };
   }
 
   // Parse and validate form data
-  const full_name = formData.get('full_name') as string;
-  const bio = formData.get('bio') as string;
-  const university = formData.get('university') as string;
-  const study_program = formData.get('study_program') as string;
-  const github_url = formData.get('github_url') as string;
-  const linkedin_url = formData.get('linkedin_url') as string;
-  const website_url = formData.get('website_url') as string;
-  const twitter_url = formData.get('twitter_url') as string;
-  const year_of_study = formData.get('year_of_study') as string;
-  const graduation_year = formData.get('graduation_year') as string;
-  const academic_interests = formData.get('academic_interests') as string;
-  const skills = formData.get('skills') as string;
-  const profile_color = formData.get('profile_color') as string;
-  const avatar_url = formData.get('avatar_url') as string;
-  const profile_banner_url = formData.get('profile_banner_url') as string;
-  const university_id = formData.get('university_id') as string;
-  const faculty_id = formData.get('faculty_id') as string;
-  const study_program_id = formData.get('study_program_id') as string;
+  const full_name = formData.get("full_name") as string;
+  const bio = formData.get("bio") as string;
+  const university = formData.get("university") as string;
+  const study_program = formData.get("study_program") as string;
+  const github_url = formData.get("github_url") as string;
+  const linkedin_url = formData.get("linkedin_url") as string;
+  const website_url = formData.get("website_url") as string;
+  const twitter_url = formData.get("twitter_url") as string;
+  const year_of_study = formData.get("year_of_study") as string;
+  const graduation_year = formData.get("graduation_year") as string;
+  const academic_interests = formData.get("academic_interests") as string;
+  const skills = formData.get("skills") as string;
+  const profile_color = formData.get("profile_color") as string;
+  const avatar_url = formData.get("avatar_url") as string;
+  const profile_banner_url = formData.get("profile_banner_url") as string;
+  const university_id = formData.get("university_id") as string;
+  const faculty_id = formData.get("faculty_id") as string;
+  const study_program_id = formData.get("study_program_id") as string;
 
   const rawData = {
-    full_name: full_name || '',
-    bio: bio && bio.trim() !== '' ? bio : undefined,
-    university: university && university.trim() !== '' ? university : undefined,
-    study_program: study_program && study_program.trim() !== '' ? study_program : undefined,
-    github_url: github_url && github_url.trim() !== '' ? github_url : undefined,
-    linkedin_url: linkedin_url && linkedin_url.trim() !== '' ? linkedin_url : undefined,
-    website_url: website_url && website_url.trim() !== '' ? website_url : undefined,
-    twitter_url: twitter_url && twitter_url.trim() !== '' ? twitter_url : undefined,
-    year_of_study: year_of_study && year_of_study.trim() !== '' ? year_of_study : undefined,
-    graduation_year: graduation_year && graduation_year.trim() !== '' ? graduation_year : undefined,
-    academic_interests: academic_interests && academic_interests.trim() !== '' ? academic_interests : undefined,
-    skills: skills && skills.trim() !== '' ? skills : undefined,
-    profile_color: profile_color || '#3B82F6',
+    full_name: full_name || "",
+    bio: bio && bio.trim() !== "" ? bio : undefined,
+    university: university && university.trim() !== "" ? university : undefined,
+    study_program:
+      study_program && study_program.trim() !== "" ? study_program : undefined,
+    github_url: github_url && github_url.trim() !== "" ? github_url : undefined,
+    linkedin_url:
+      linkedin_url && linkedin_url.trim() !== "" ? linkedin_url : undefined,
+    website_url:
+      website_url && website_url.trim() !== "" ? website_url : undefined,
+    twitter_url:
+      twitter_url && twitter_url.trim() !== "" ? twitter_url : undefined,
+    year_of_study:
+      year_of_study && year_of_study.trim() !== "" ? year_of_study : undefined,
+    graduation_year:
+      graduation_year && graduation_year.trim() !== ""
+        ? graduation_year
+        : undefined,
+    academic_interests:
+      academic_interests && academic_interests.trim() !== ""
+        ? academic_interests
+        : undefined,
+    skills: skills && skills.trim() !== "" ? skills : undefined,
+    profile_color: profile_color || "#3B82F6",
   };
 
   const validationResult = profileUpdateSchema.safeParse(rawData);
 
   if (!validationResult.success) {
     const errors = validationResult.error.issues;
-    const errorMessage = errors.map(e => `${e.path.join('.')}: ${e.message}`).join('; ') || 'Nevažeći podaci';
-    console.error('Validation errors:', errors);
+    const errorMessage =
+      errors.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ") ||
+      "Nevažeći podaci";
+    console.error("Validation errors:", errors);
     return {
       success: false,
       error: errorMessage,
@@ -81,25 +94,30 @@ export async function updateProfile(formData: FormData) {
     graduation_year: data.graduation_year ? Number(data.graduation_year) : null,
     academic_interests: data.academic_interests ?? null,
     skills: data.skills ?? null,
-    profile_color: data.profile_color || '#3B82F6',
-    university_id: university_id && university_id.trim() !== '' ? university_id : null,
-    faculty_id: faculty_id && faculty_id.trim() !== '' ? faculty_id : null,
-    study_program_id: study_program_id && study_program_id.trim() !== '' ? study_program_id : null,
+    profile_color: data.profile_color || "#3B82F6",
+    university_id:
+      university_id && university_id.trim() !== "" ? university_id : null,
+    faculty_id: faculty_id && faculty_id.trim() !== "" ? faculty_id : null,
+    study_program_id:
+      study_program_id && study_program_id.trim() !== ""
+        ? study_program_id
+        : null,
   };
 
   // Handle image URLs - update if provided, set to null if explicitly empty string
   if (avatar_url !== undefined) {
-    updateData.avatar_url = avatar_url === '' ? null : avatar_url;
+    updateData.avatar_url = avatar_url === "" ? null : avatar_url;
   }
   if (profile_banner_url !== undefined) {
-    updateData.profile_banner_url = profile_banner_url === '' ? null : profile_banner_url;
+    updateData.profile_banner_url =
+      profile_banner_url === "" ? null : profile_banner_url;
   }
 
   // Update profile
   const { error } = await supabase
-    .from('profiles')
+    .from("profiles")
     .update(updateData)
-    .eq('id', user.id);
+    .eq("id", user.id);
 
   if (error) {
     return { success: false, error: error.message };
@@ -107,9 +125,9 @@ export async function updateProfile(formData: FormData) {
 
   // Get username for redirect
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('username')
-    .eq('id', user.id)
+    .from("profiles")
+    .select("username")
+    .eq("id", user.id)
     .single();
 
   revalidatePath(`/forum/user/${profile.username}`);
@@ -126,69 +144,77 @@ export async function uploadProfileImage(formData: FormData) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: 'Morate biti prijavljeni' };
+    return { success: false, error: "Morate biti prijavljeni" };
   }
 
-  const file = formData.get('file') as File;
-  const type = formData.get('type') as string; // 'avatar' or 'banner'
+  const file = formData.get("file") as File;
+  const type = formData.get("type") as string; // 'avatar' or 'banner'
 
   if (!file) {
-    return { success: false, error: 'Datoteka nije pronađena' };
+    return { success: false, error: "Datoteka nije pronađena" };
   }
 
   // Validate file type
-  if (!file.type.startsWith('image/')) {
-    return { success: false, error: 'Datoteka mora biti slika' };
+  if (!file.type.startsWith("image/")) {
+    return { success: false, error: "Datoteka mora biti slika" };
   }
 
   // Validate file size
-  const maxSize = type === 'avatar' ? 10 * 1024 * 1024 : 15 * 1024 * 1024; // 10MB for avatar, 15MB for banner
+  const maxSize = type === "avatar" ? 10 * 1024 * 1024 : 15 * 1024 * 1024; // 10MB for avatar, 15MB for banner
   if (file.size > maxSize) {
-    return { success: false, error: `Datoteka je prevelika. Maksimalno ${maxSize / (1024 * 1024)}MB` };
+    return {
+      success: false,
+      error: `Datoteka je prevelika. Maksimalno ${maxSize / (1024 * 1024)}MB`,
+    };
   }
 
   // Create unique filename
-  const fileExt = file.name.split('.').pop();
+  const fileExt = file.name.split(".").pop();
   const fileName = `${user.id}-${Date.now()}.${fileExt}`;
-  const folder = type === 'avatar' ? 'avatars' : 'banners';
+  const folder = type === "avatar" ? "avatars" : "banners";
   const filePath = `${folder}/${fileName}`;
 
   try {
     // Upload file to Supabase Storage
     const { error: uploadError } = await supabase.storage
-      .from('profile-images')
+      .from("profile-images")
       .upload(filePath, file, {
-        cacheControl: '3600',
+        cacheControl: "3600",
         upsert: true,
       });
 
     if (uploadError) {
-      console.error('Upload error:', uploadError);
+      console.error("Upload error:", uploadError);
       return { success: false, error: uploadError.message };
     }
 
     // Get public URL
     const {
       data: { publicUrl },
-    } = supabase.storage.from('profile-images').getPublicUrl(filePath);
+    } = supabase.storage.from("profile-images").getPublicUrl(filePath);
 
     // Immediately update the profile with the new image URL
-    const updateField = type === 'avatar' ? 'avatar_url' : 'profile_banner_url';
+    const updateField = type === "avatar" ? "avatar_url" : "profile_banner_url";
     const { error: updateError } = await supabase
-      .from('profiles')
+      .from("profiles")
       .update({ [updateField]: publicUrl })
-      .eq('id', user.id);
+      .eq("id", user.id);
 
     if (updateError) {
-      console.error('Profile update error:', updateError);
-      return { success: false, error: 'Slika je učitana ali nije spremljena u profil: ' + updateError.message };
+      console.error("Profile update error:", updateError);
+      return {
+        success: false,
+        error:
+          "Slika je učitana ali nije spremljena u profil: " +
+          updateError.message,
+      };
     }
 
     // Get username for cache revalidation
     const { data: profile } = await supabase
-      .from('profiles')
-      .select('username')
-      .eq('id', user.id)
+      .from("profiles")
+      .select("username")
+      .eq("id", user.id)
       .single();
 
     if (profile) {
@@ -198,7 +224,10 @@ export async function uploadProfileImage(formData: FormData) {
 
     return { success: true, url: publicUrl };
   } catch (error: any) {
-    console.error('Upload exception:', error);
-    return { success: false, error: error.message || 'Greška pri učitavanju slike' };
+    console.error("Upload exception:", error);
+    return {
+      success: false,
+      error: error.message || "Greška pri učitavanju slike",
+    };
   }
 }

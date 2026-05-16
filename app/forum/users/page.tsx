@@ -1,10 +1,25 @@
-import Link from 'next/link';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { UserSearch } from '@/components/forum/user-search';
-import { Avatar } from '@/components/ui/avatar';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
-import { Trophy, TrendingUp, Users, Star, Calendar, MessageSquare, FileText, Award } from 'lucide-react';
+import Link from "next/link";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { UserSearch } from "@/components/forum/user-search";
+import { Avatar } from "@/components/ui/avatar";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
+import {
+  Trophy,
+  TrendingUp,
+  Users,
+  Star,
+  Calendar,
+  MessageSquare,
+  FileText,
+  Award,
+} from "lucide-react";
 
 // Revalidate every 5 minutes for better performance
 export const revalidate = 300;
@@ -20,24 +35,28 @@ export default async function UsersPage() {
     { data: topByReputation },
     { data: recentUsers },
     { data: topicCounts },
-    { data: replyCounts }
+    { data: replyCounts },
   ] = await Promise.all([
-    supabase.from('profiles').select('*', { count: 'exact', head: true }),
-    supabase.from('topics').select('*', { count: 'exact', head: true }),
-    supabase.from('replies').select('*', { count: 'exact', head: true }),
+    supabase.from("profiles").select("*", { count: "exact", head: true }),
+    supabase.from("topics").select("*", { count: "exact", head: true }),
+    supabase.from("replies").select("*", { count: "exact", head: true }),
     supabase
-      .from('profiles')
-      .select('id, username, full_name, avatar_url, reputation, role, created_at')
-      .order('reputation', { ascending: false })
+      .from("profiles")
+      .select(
+        "id, username, full_name, avatar_url, reputation, role, created_at",
+      )
+      .order("reputation", { ascending: false })
       .limit(10),
     supabase
-      .from('profiles')
-      .select('id, username, full_name, avatar_url, reputation, role, created_at')
-      .order('created_at', { ascending: false })
+      .from("profiles")
+      .select(
+        "id, username, full_name, avatar_url, reputation, role, created_at",
+      )
+      .order("created_at", { ascending: false })
       .limit(50),
     // Only select author_id for counting - much lighter query
-    supabase.from('topics').select('author_id'),
-    supabase.from('replies').select('author_id')
+    supabase.from("topics").select("author_id"),
+    supabase.from("replies").select("author_id"),
   ]);
 
   // Aggregate counts per user
@@ -63,13 +82,13 @@ export default async function UsersPage() {
     }))
     .sort((a, b) => b.total - a.total)
     .slice(0, 20)
-    .map(a => a.userId);
+    .map((a) => a.userId);
 
   // Fetch full profile data for most active users
   const { data: activeUserProfiles } = await supabase
-    .from('profiles')
-    .select('id, username, full_name, avatar_url, reputation, role, created_at')
-    .in('id', topActivityIds);
+    .from("profiles")
+    .select("id, username, full_name, avatar_url, reputation, role, created_at")
+    .in("id", topActivityIds);
 
   // Combine profile data with activity counts
   const mostActive = (activeUserProfiles || [])
@@ -100,9 +119,9 @@ export default async function UsersPage() {
 
   // Fetch ALL users for the "All Users" search section
   const { data: allUserProfiles } = await supabase
-    .from('profiles')
-    .select('id, username, full_name, avatar_url, reputation, role, created_at')
-    .order('username', { ascending: true });
+    .from("profiles")
+    .select("id, username, full_name, avatar_url, reputation, role, created_at")
+    .order("username", { ascending: true });
 
   const usersWithActivity = (allUserProfiles || []).map((user: any) => {
     const activity = activityMap.get(user.id) || { topics: 0, replies: 0 };
@@ -118,10 +137,7 @@ export default async function UsersPage() {
     <div className="space-y-6 sm:space-y-8">
       {/* Breadcrumb Navigation */}
       <Breadcrumb
-        items={[
-          { label: 'Forum', href: '/forum' },
-          { label: 'Korisnici' },
-        ]}
+        items={[{ label: "Forum", href: "/forum" }, { label: "Korisnici" }]}
       />
 
       {/* Header */}
@@ -208,9 +224,15 @@ export default async function UsersPage() {
                   className="flex items-center gap-3 p-2 sm:p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                 >
                   <div className="flex-shrink-0 w-6 sm:w-8 text-center">
-                    {index === 0 && <span className="text-xl sm:text-2xl">🥇</span>}
-                    {index === 1 && <span className="text-xl sm:text-2xl">🥈</span>}
-                    {index === 2 && <span className="text-xl sm:text-2xl">🥉</span>}
+                    {index === 0 && (
+                      <span className="text-xl sm:text-2xl">🥇</span>
+                    )}
+                    {index === 1 && (
+                      <span className="text-xl sm:text-2xl">🥈</span>
+                    )}
+                    {index === 2 && (
+                      <span className="text-xl sm:text-2xl">🥉</span>
+                    )}
                     {index > 2 && (
                       <span className="text-sm sm:text-base font-semibold text-gray-400">
                         #{index + 1}
@@ -229,14 +251,16 @@ export default async function UsersPage() {
                       <p className="text-sm sm:text-base font-semibold truncate">
                         {user.username}
                       </p>
-                      {user.role === 'admin' && (
+                      {user.role === "admin" && (
                         <span className="text-xs px-1.5 py-0.5 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded">
                           Admin
                         </span>
                       )}
                     </div>
                     {user.full_name && (
-                      <p className="text-xs text-gray-500 truncate">{user.full_name}</p>
+                      <p className="text-xs text-gray-500 truncate">
+                        {user.full_name}
+                      </p>
                     )}
                   </div>
                   <div className="flex items-center gap-1 text-yellow-600 flex-shrink-0">
@@ -287,7 +311,7 @@ export default async function UsersPage() {
                       <p className="text-sm sm:text-base font-semibold truncate">
                         {user.username}
                       </p>
-                      {user.role === 'admin' && (
+                      {user.role === "admin" && (
                         <span className="text-xs px-1.5 py-0.5 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded">
                           Admin
                         </span>
@@ -339,15 +363,15 @@ export default async function UsersPage() {
                 <p className="text-sm sm:text-base font-semibold text-center truncate w-full">
                   {user.username}
                 </p>
-                {user.role === 'admin' && (
+                {user.role === "admin" && (
                   <span className="text-xs px-2 py-0.5 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded mt-1">
                     Admin
                   </span>
                 )}
                 <p className="text-xs text-gray-500 mt-1">
-                  {new Date(user.created_at).toLocaleDateString('hr-HR', {
-                    month: 'short',
-                    day: 'numeric',
+                  {new Date(user.created_at).toLocaleDateString("hr-HR", {
+                    month: "short",
+                    day: "numeric",
                   })}
                 </p>
               </Link>

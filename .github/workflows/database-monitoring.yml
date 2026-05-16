@@ -3,7 +3,7 @@ name: Database Monitoring & Alerts
 on:
   schedule:
     # Check health every hour
-    - cron: '0 * * * *'
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -20,10 +20,10 @@ jobs:
             "${SUPABASE_URL}/rest/v1/rpc/get_category_stats" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
-          
+
           HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
           BODY=$(echo "$RESPONSE" | head -n-1)
-          
+
           echo "http_code=$HTTP_CODE" >> $GITHUB_OUTPUT
           echo "response=$BODY" >> $GITHUB_OUTPUT
 

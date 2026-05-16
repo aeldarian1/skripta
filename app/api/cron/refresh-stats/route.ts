@@ -1,14 +1,14 @@
-import { createClient } from '@supabase/supabase-js';
-import { NextResponse } from 'next/server';
+import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
     // Verify cron secret for security
-    const authHeader = request.headers.get('authorization');
+    const authHeader = request.headers.get("authorization");
     if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-      return new NextResponse('Unauthorized', { status: 401 });
+      return new NextResponse("Unauthorized", { status: 401 });
     }
 
     // Use service role key for admin operations
@@ -20,38 +20,38 @@ export async function GET(request: Request) {
           autoRefreshToken: false,
           persistSession: false,
         },
-      }
+      },
     );
 
     // Refresh user statistics materialized view
-    const { data, error } = await supabase.rpc('refresh_user_stats');
+    const { data, error } = await supabase.rpc("refresh_user_stats");
 
     if (error) {
-      console.error('Error refreshing user stats:', error);
+      console.error("Error refreshing user stats:", error);
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: error.message,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
     return NextResponse.json({
       success: true,
-      message: 'User statistics refreshed successfully',
+      message: "User statistics refreshed successfully",
       timestamp: new Date().toISOString(),
     });
   } catch (error: any) {
-    console.error('Cron job error:', error);
+    console.error("Cron job error:", error);
     return NextResponse.json(
-      { 
-        success: false, 
+      {
+        success: false,
         error: error.message,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

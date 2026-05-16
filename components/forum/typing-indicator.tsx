@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import { Loader2 } from 'lucide-react';
-import { Avatar } from '@/components/ui/avatar';
+import { useState, useEffect, useCallback, useRef } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { Loader2 } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 
 interface TypingIndicatorProps {
   topicId: string;
@@ -18,9 +18,15 @@ interface TypingUser {
   updated_at: string;
 }
 
-export function TypingIndicator({ topicId, currentUserId, currentUsername }: TypingIndicatorProps) {
+export function TypingIndicator({
+  topicId,
+  currentUserId,
+  currentUsername,
+}: TypingIndicatorProps) {
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
-  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'connecting' | 'disconnected'>('connecting');
+  const [connectionStatus, setConnectionStatus] = useState<
+    "connected" | "connecting" | "disconnected"
+  >("connecting");
   const typingTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   const supabase = createClient();
 
@@ -29,28 +35,37 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
 
     // Batch profile fetch for initial typing users
     const fetchInitialTypingUsers = async () => {
-      const { data: indicators } = await supabase
-        .from('typing_indicators')
-        .select('user_id, updated_at')
-        .eq('topic_id', topicId)
-        .neq('user_id', currentUserId) as { data: Array<{ user_id: string; updated_at: string }> | null; error: any };
+      const { data: indicators } = (await supabase
+        .from("typing_indicators")
+        .select("user_id, updated_at")
+        .eq("topic_id", topicId)
+        .neq("user_id", currentUserId)) as {
+        data: Array<{ user_id: string; updated_at: string }> | null;
+        error: any;
+      };
 
       if (indicators && indicators.length > 0) {
         const userIds = indicators.map((i) => i.user_id);
-        
+
         // Batch fetch all profiles in one query
         const { data: profiles } = await supabase
-          .from('profiles')
-          .select('id, username, avatar_url')
-          .in('id', userIds);
+          .from("profiles")
+          .select("id, username, avatar_url")
+          .in("id", userIds);
 
         if (profiles) {
-          const typedProfiles = profiles as Array<{ id: string; username: string; avatar_url: string | null }>;
+          const typedProfiles = profiles as Array<{
+            id: string;
+            username: string;
+            avatar_url: string | null;
+          }>;
           const users: TypingUser[] = indicators.map((indicator) => {
-            const profile = typedProfiles.find((p) => p.id === indicator.user_id);
+            const profile = typedProfiles.find(
+              (p) => p.id === indicator.user_id,
+            );
             return {
               user_id: indicator.user_id,
-              username: profile?.username || '',
+              username: profile?.username || "",
               avatar_url: profile?.avatar_url || null,
               updated_at: indicator.updated_at,
             };
@@ -66,15 +81,18 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
     const channel = supabase
       .channel(`typing:${topicId}`)
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'typing_indicators',
+          event: "*",
+          schema: "public",
+          table: "typing_indicators",
           filter: `topic_id=eq.${topicId}`,
         },
         async (payload) => {
-          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+          if (
+            payload.eventType === "INSERT" ||
+            payload.eventType === "UPDATE"
+          ) {
             const typingUserId = (payload.new as any).user_id;
 
             // Don't show current user's typing indicator
@@ -88,7 +106,7 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
                 ...filtered,
                 {
                   user_id: typingUserId,
-                  username: '', // Will be updated shortly
+                  username: "", // Will be updated shortly
                   avatar_url: null,
                   updated_at: (payload.new as any).updated_at,
                 },
@@ -97,14 +115,17 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
 
             // Fetch profile data
             const { data: profile } = await supabase
-              .from('profiles')
-              .select('username, avatar_url')
-              .eq('id', typingUserId)
+              .from("profiles")
+              .select("username, avatar_url")
+              .eq("id", typingUserId)
               .single();
 
             if (profile) {
               setTypingUsers((prev) => {
-                const typedProfile = profile as { username: string; avatar_url: string | null };
+                const typedProfile = profile as {
+                  username: string;
+                  avatar_url: string | null;
+                };
                 return prev.map((u) =>
                   u.user_id === typingUserId
                     ? {
@@ -112,23 +133,25 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
                         username: typedProfile.username,
                         avatar_url: typedProfile.avatar_url,
                       }
-                    : u
+                    : u,
                 );
               });
             }
-          } else if (payload.eventType === 'DELETE') {
+          } else if (payload.eventType === "DELETE") {
             const typingUserId = (payload.old as any).user_id;
-            setTypingUsers((prev) => prev.filter((u) => u.user_id !== typingUserId));
+            setTypingUsers((prev) =>
+              prev.filter((u) => u.user_id !== typingUserId),
+            );
           }
-        }
+        },
       )
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          setConnectionStatus('connected');
-        } else if (status === 'CLOSED') {
-          setConnectionStatus('disconnected');
-        } else if (status === 'CHANNEL_ERROR') {
-          setConnectionStatus('disconnected');
+        if (status === "SUBSCRIBED") {
+          setConnectionStatus("connected");
+        } else if (status === "CLOSED") {
+          setConnectionStatus("disconnected");
+        } else if (status === "CHANNEL_ERROR") {
+          setConnectionStatus("disconnected");
         }
       });
 
@@ -140,7 +163,7 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
           const updatedAt = new Date(user.updated_at);
           const diff = now.getTime() - updatedAt.getTime();
           return diff < 6000; // Remove if older than 6 seconds (buffer for timeout)
-        })
+        }),
       );
     }, 5000);
 
@@ -153,18 +176,19 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
   // Filter out users without usernames (still loading)
   const validTypingUsers = typingUsers.filter((u) => u.username);
 
-  if (validTypingUsers.length === 0 && connectionStatus === 'connected') return null;
+  if (validTypingUsers.length === 0 && connectionStatus === "connected")
+    return null;
 
   const displayText =
     validTypingUsers.length === 1
       ? `${validTypingUsers[0].username} piše...`
       : validTypingUsers.length === 2
-      ? `${validTypingUsers[0].username} i ${validTypingUsers[1].username} pišu...`
-      : validTypingUsers.length > 0
-      ? `${validTypingUsers.length} korisnika piše...`
-      : connectionStatus === 'disconnected'
-      ? 'Povezivanje...'
-      : '';
+        ? `${validTypingUsers[0].username} i ${validTypingUsers[1].username} pišu...`
+        : validTypingUsers.length > 0
+          ? `${validTypingUsers.length} korisnika piše...`
+          : connectionStatus === "disconnected"
+            ? "Povezivanje..."
+            : "";
 
   if (!displayText) return null;
 
@@ -184,13 +208,15 @@ export function TypingIndicator({ topicId, currentUserId, currentUsername }: Typ
           ))}
         </div>
       )}
-      <Loader2 
+      <Loader2
         className={`w-4 h-4 animate-spin ${
-          connectionStatus === 'disconnected' ? 'text-orange-500' : 'text-purple-500'
-        }`} 
+          connectionStatus === "disconnected"
+            ? "text-orange-500"
+            : "text-purple-500"
+        }`}
       />
       <span className="font-medium">{displayText}</span>
-      {connectionStatus === 'disconnected' && (
+      {connectionStatus === "disconnected" && (
         <span className="text-xs text-orange-500">(reconnecting...)</span>
       )}
     </div>
@@ -223,15 +249,15 @@ export function useTypingIndicator(topicId: string, currentUserId?: string) {
         }
 
         // Upsert typing indicator
-        await (supabase as any).from('typing_indicators').upsert(
+        await (supabase as any).from("typing_indicators").upsert(
           {
             topic_id: topicId,
             user_id: currentUserId,
             updated_at: new Date().toISOString(),
           },
           {
-            onConflict: 'topic_id,user_id',
-          }
+            onConflict: "topic_id,user_id",
+          },
         );
 
         // Auto-remove after 5 seconds of inactivity (extended timeout)
@@ -239,16 +265,16 @@ export function useTypingIndicator(topicId: string, currentUserId?: string) {
           try {
             const supabase = createClient();
             await supabase
-              .from('typing_indicators')
+              .from("typing_indicators")
               .delete()
-              .eq('topic_id', topicId)
-              .eq('user_id', currentUserId);
+              .eq("topic_id", topicId)
+              .eq("user_id", currentUserId);
           } catch (err) {
             // Silently fail on cleanup - user session may have ended
           }
         }, 5000);
       } catch (err) {
-        console.error('Error broadcasting typing:', err);
+        console.error("Error broadcasting typing:", err);
         // Don't break the form if typing indicator fails
       }
     }, 300);
@@ -264,12 +290,12 @@ export function useTypingIndicator(topicId: string, currentUserId?: string) {
 
       const supabase = createClient();
       await supabase
-        .from('typing_indicators')
+        .from("typing_indicators")
         .delete()
-        .eq('topic_id', topicId)
-        .eq('user_id', currentUserId);
+        .eq("topic_id", topicId)
+        .eq("user_id", currentUserId);
     } catch (err) {
-      console.error('Error stopping typing:', err);
+      console.error("Error stopping typing:", err);
       // Don't break the form if typing indicator fails
     }
   }, [topicId, currentUserId]);

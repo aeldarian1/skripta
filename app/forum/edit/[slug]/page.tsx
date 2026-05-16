@@ -1,6 +1,6 @@
-import { notFound, redirect } from 'next/navigation';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { EditTopicClient } from './edit-topic-client';
+import { notFound, redirect } from "next/navigation";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { EditTopicClient } from "./edit-topic-client";
 
 export default async function EditTopicPage({
   params,
@@ -15,14 +15,14 @@ export default async function EditTopicPage({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect("/auth/login");
   }
 
   // Get topic
   const { data: topic }: { data: any } = await supabase
-    .from('topics')
-    .select('*, author:profiles!topics_author_id_fkey(username)')
-    .eq('slug', slug)
+    .from("topics")
+    .select("*, author:profiles!topics_author_id_fkey(username)")
+    .eq("slug", slug)
     .single();
 
   if (!topic) {
@@ -31,13 +31,13 @@ export default async function EditTopicPage({
 
   // Get user profile for permissions
   const { data: userProfile }: { data: any } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
     .single();
 
   const isAuthor = user.id === topic.author_id;
-  const isAdmin = userProfile?.role === 'admin';
+  const isAdmin = userProfile?.role === "admin";
 
   // Check permissions
   if (!isAuthor && !isAdmin) {
@@ -49,9 +49,5 @@ export default async function EditTopicPage({
     redirect(`/forum/topic/${slug}`);
   }
 
-  return (
-    <EditTopicClient
-      topic={topic}
-    />
-  );
+  return <EditTopicClient topic={topic} />;
 }

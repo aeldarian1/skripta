@@ -1,8 +1,8 @@
-'use server';
+"use server";
 
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { revalidatePath } from 'next/cache';
-import type { ReactionEmoji } from './constants';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
+import type { ReactionEmoji } from "./constants";
 
 /**
  * Add a reaction to a reply or topic
@@ -15,11 +15,11 @@ export async function addReaction(params: {
   const { emoji, replyId, topicId } = params;
 
   if (!replyId && !topicId) {
-    return { error: 'Must provide either replyId or topicId' };
+    return { error: "Must provide either replyId or topicId" };
   }
 
   if (replyId && topicId) {
-    return { error: 'Cannot react to both reply and topic' };
+    return { error: "Cannot react to both reply and topic" };
   }
 
   const supabase = await createServerSupabaseClient();
@@ -29,38 +29,35 @@ export async function addReaction(params: {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'Must be logged in to react' };
+    return { error: "Must be logged in to react" };
   }
 
   // Check if user already reacted with ANY emoji to this post/reply
   let existingQuery = (supabase as any)
-    .from('reactions')
-    .select('id, emoji')
-    .eq('user_id', user.id);
+    .from("reactions")
+    .select("id, emoji")
+    .eq("user_id", user.id);
 
   if (replyId) {
-    existingQuery = existingQuery.eq('reply_id', replyId);
+    existingQuery = existingQuery.eq("reply_id", replyId);
   } else if (topicId) {
-    existingQuery = existingQuery.eq('topic_id', topicId);
+    existingQuery = existingQuery.eq("topic_id", topicId);
   }
 
   const { data: existing } = await existingQuery.maybeSingle();
 
   // If user already reacted with the same emoji, don't do anything
   if (existing && existing.emoji === emoji) {
-    return { error: 'Already reacted with this emoji' };
+    return { error: "Already reacted with this emoji" };
   }
 
   // If user reacted with a different emoji, remove the old reaction first
   if (existing && existing.emoji !== emoji) {
-    await (supabase as any)
-      .from('reactions')
-      .delete()
-      .eq('id', existing.id);
+    await (supabase as any).from("reactions").delete().eq("id", existing.id);
   }
 
   // Add the new reaction
-  const { error } = await (supabase as any).from('reactions').insert({
+  const { error } = await (supabase as any).from("reactions").insert({
     user_id: user.id,
     emoji,
     reply_id: replyId || null,
@@ -68,8 +65,8 @@ export async function addReaction(params: {
   });
 
   if (error) {
-    console.error('Error adding reaction:', error);
-    return { error: 'Failed to add reaction' };
+    console.error("Error adding reaction:", error);
+    return { error: "Failed to add reaction" };
   }
 
   // Revalidate the topic page
@@ -99,28 +96,28 @@ export async function removeReaction(params: {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'Must be logged in' };
+    return { error: "Must be logged in" };
   }
 
   let query = (supabase as any)
-    .from('reactions')
+    .from("reactions")
     .delete()
-    .eq('user_id', user.id)
-    .eq('emoji', emoji);
+    .eq("user_id", user.id)
+    .eq("emoji", emoji);
 
   if (replyId) {
-    query = query.eq('reply_id', replyId);
+    query = query.eq("reply_id", replyId);
   } else if (topicId) {
-    query = query.eq('topic_id', topicId);
+    query = query.eq("topic_id", topicId);
   } else {
-    return { error: 'Must provide either replyId or topicId' };
+    return { error: "Must provide either replyId or topicId" };
   }
 
   const { error } = await query;
 
   if (error) {
-    console.error('Error removing reaction:', error);
-    return { error: 'Failed to remove reaction' };
+    console.error("Error removing reaction:", error);
+    return { error: "Failed to remove reaction" };
   }
 
   revalidatePath(`/forum/topic/*`);
@@ -134,13 +131,13 @@ export async function getReplyReactions(replyId: string) {
   const supabase = await createServerSupabaseClient();
 
   const { data: reactions, error } = await (supabase as any)
-    .from('reactions')
-    .select('id, emoji, user_id, created_at')
-    .eq('reply_id', replyId)
-    .order('created_at', { ascending: true });
+    .from("reactions")
+    .select("id, emoji, user_id, created_at")
+    .eq("reply_id", replyId)
+    .order("created_at", { ascending: true });
 
   if (error) {
-    console.error('Error fetching reactions:', error);
+    console.error("Error fetching reactions:", error);
     return { reactions: [] };
   }
 
@@ -154,13 +151,13 @@ export async function getTopicReactions(topicId: string) {
   const supabase = await createServerSupabaseClient();
 
   const { data: reactions, error } = await (supabase as any)
-    .from('reactions')
-    .select('id, emoji, user_id, created_at')
-    .eq('topic_id', topicId)
-    .order('created_at', { ascending: true});
+    .from("reactions")
+    .select("id, emoji, user_id, created_at")
+    .eq("topic_id", topicId)
+    .order("created_at", { ascending: true });
 
   if (error) {
-    console.error('Error fetching reactions:', error);
+    console.error("Error fetching reactions:", error);
     return { reactions: [] };
   }
 
@@ -185,19 +182,19 @@ export async function toggleReaction(params: {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'Must be logged in to react' };
+    return { error: "Must be logged in to react" };
   }
 
   // Check if user has ANY reaction (not just the same emoji)
   let query = (supabase as any)
-    .from('reactions')
-    .select('id, emoji')
-    .eq('user_id', user.id);
+    .from("reactions")
+    .select("id, emoji")
+    .eq("user_id", user.id);
 
   if (replyId) {
-    query = query.eq('reply_id', replyId);
+    query = query.eq("reply_id", replyId);
   } else if (topicId) {
-    query = query.eq('topic_id', topicId);
+    query = query.eq("topic_id", topicId);
   }
 
   const { data: existing } = await query.maybeSingle();

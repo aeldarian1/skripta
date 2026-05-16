@@ -1,7 +1,18 @@
-'use client';
+"use client";
 
-import { Button } from '@/components/ui/button';
-import { Bold, Italic, List, ListOrdered, Link2, Code, Quote, Heading1, Heading2, Image as ImageIcon } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import {
+  Bold,
+  Italic,
+  List,
+  ListOrdered,
+  Link2,
+  Code,
+  Quote,
+  Heading1,
+  Heading2,
+  Image as ImageIcon,
+} from "lucide-react";
 
 interface FormattingToolbarProps {
   onInsert: (before: string, after?: string) => void;
@@ -9,16 +20,16 @@ interface FormattingToolbarProps {
 
 export function FormattingToolbar({ onInsert }: FormattingToolbarProps) {
   const buttons = [
-    { icon: Bold, label: 'Bold', before: '**', after: '**' },
-    { icon: Italic, label: 'Italic', before: '_', after: '_' },
-    { icon: Heading1, label: 'Heading 1', before: '# ', after: '' },
-    { icon: Heading2, label: 'Heading 2', before: '## ', after: '' },
-    { icon: List, label: 'Bullet List', before: '- ', after: '' },
-    { icon: ListOrdered, label: 'Numbered List', before: '1. ', after: '' },
-    { icon: Link2, label: 'Link', before: '[', after: '](url)' },
-    { icon: ImageIcon, label: 'Image', before: '![alt text](', after: ')' },
-    { icon: Code, label: 'Code', before: '`', after: '`' },
-    { icon: Quote, label: 'Quote', before: '> ', after: '' },
+    { icon: Bold, label: "Bold", before: "**", after: "**" },
+    { icon: Italic, label: "Italic", before: "_", after: "_" },
+    { icon: Heading1, label: "Heading 1", before: "# ", after: "" },
+    { icon: Heading2, label: "Heading 2", before: "## ", after: "" },
+    { icon: List, label: "Bullet List", before: "- ", after: "" },
+    { icon: ListOrdered, label: "Numbered List", before: "1. ", after: "" },
+    { icon: Link2, label: "Link", before: "[", after: "](url)" },
+    { icon: ImageIcon, label: "Image", before: "![alt text](", after: ")" },
+    { icon: Code, label: "Code", before: "`", after: "`" },
+    { icon: Quote, label: "Quote", before: "> ", after: "" },
   ];
 
   return (

@@ -1,13 +1,13 @@
 export type NotificationType =
-  | 'reply_to_topic'
-  | 'reply_to_reply'
-  | 'upvote'
-  | 'topic_pinned'
-  | 'topic_locked'
-  | 'mention'
-  | 'follow'
-  | 'new_message'
-  | 'report';
+  | "reply_to_topic"
+  | "reply_to_reply"
+  | "upvote"
+  | "topic_pinned"
+  | "topic_locked"
+  | "mention"
+  | "follow"
+  | "new_message"
+  | "report";
 
 export interface Notification {
   id: string;

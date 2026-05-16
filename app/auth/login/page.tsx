@@ -1,17 +1,24 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useActionState, useState, useEffect } from 'react';
-import { useFormStatus } from 'react-dom';
-import { useSearchParams } from 'next/navigation';
-import { login } from '../actions';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { SkriptaLogo } from '@/components/branding/skripta-logo';
-import { LogIn, AlertCircle, Mail, CheckCircle } from 'lucide-react';
-import { PasswordInput } from '@/components/auth/password-input';
+import Link from "next/link";
+import { useActionState, useState, useEffect } from "react";
+import { useFormStatus } from "react-dom";
+import { useSearchParams } from "next/navigation";
+import { login } from "../actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { SkriptaLogo } from "@/components/branding/skripta-logo";
+import { LogIn, AlertCircle, Mail, CheckCircle } from "lucide-react";
+import { PasswordInput } from "@/components/auth/password-input";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -40,32 +47,32 @@ function SubmitButton() {
 
 export default function LoginPage() {
   const [state, formAction] = useActionState(login, undefined);
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const searchParams = useSearchParams();
+  const [showSuccessMessage, setShowSuccessMessage] = useState(() =>
+    searchParams.get("reset") === "success",
+  );
 
   useEffect(() => {
-    if (searchParams.get('reset') === 'success') {
-      setShowSuccessMessage(true);
-      // Auto-hide after 10 seconds
-      const timer = setTimeout(() => {
-        setShowSuccessMessage(false);
-      }, 10000);
-      return () => clearTimeout(timer);
-    }
-  }, [searchParams]);
+    if (!showSuccessMessage) return;
+    // Auto-hide after 10 seconds
+    const timer = setTimeout(() => {
+      setShowSuccessMessage(false);
+    }, 10000);
+    return () => clearTimeout(timer);
+  }, [showSuccessMessage]);
 
   const validateEmail = (value: string) => {
     if (!value) {
-      setEmailError('');
+      setEmailError("");
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setEmailError('Unesite valjanu email adresu');
+      setEmailError("Unesite valjanu email adresu");
     } else {
-      setEmailError('');
+      setEmailError("");
     }
   };
 
@@ -114,7 +121,9 @@ export default function LoginPage() {
               <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 animate-slide-up">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+                  <p className="text-sm text-red-600 dark:text-red-400">
+                    {state.error}
+                  </p>
                 </div>
               </div>
             )}
@@ -130,7 +139,7 @@ export default function LoginPage() {
                   name="email"
                   type="email"
                   placeholder="ime.prezime@student.hr"
-                  className={`h-11 text-base pl-10 ${emailError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                  className={`h-11 text-base pl-10 ${emailError ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                   autoComplete="email"
                   inputMode="email"
                   value={email}
@@ -140,12 +149,15 @@ export default function LoginPage() {
                   }}
                   onBlur={(e) => validateEmail(e.target.value)}
                   required
-                  aria-invalid={emailError ? 'true' : 'false'}
-                  aria-describedby={emailError ? 'email-error' : undefined}
+                  aria-invalid={emailError ? "true" : "false"}
+                  aria-describedby={emailError ? "email-error" : undefined}
                 />
               </div>
               {emailError && (
-                <p id="email-error" className="text-xs text-red-500 flex items-center gap-1 animate-slide-up">
+                <p
+                  id="email-error"
+                  className="text-xs text-red-500 flex items-center gap-1 animate-slide-up"
+                >
                   <AlertCircle className="w-3 h-3" />
                   {emailError}
                 </p>
@@ -206,7 +218,7 @@ export default function LoginPage() {
             </div>
 
             <div className="text-sm text-center text-muted-foreground">
-              Nemate račun?{' '}
+              Nemate račun?{" "}
               <Link
                 href="/auth/register"
                 className="text-primary hover:underline font-medium"

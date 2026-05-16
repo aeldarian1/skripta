@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useState, useRef, useEffect } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { ReplyForm } from '@/components/forum/reply-form';
-import { ReplyCard } from '@/components/forum/reply-card';
-import { MessageSquare } from 'lucide-react';
+import { useState, useRef, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { ReplyForm } from "@/components/forum/reply-form";
+import { ReplyCard } from "@/components/forum/reply-card";
+import { MessageSquare } from "lucide-react";
 
 interface TopicContentProps {
   topic: any;
@@ -13,7 +13,12 @@ interface TopicContentProps {
   currentUserId?: string;
 }
 
-export function TopicContent({ topic, replies, userVotes, currentUserId }: TopicContentProps) {
+export function TopicContent({
+  topic,
+  replies,
+  userVotes,
+  currentUserId,
+}: TopicContentProps) {
   const [quotedText, setQuotedText] = useState<string | undefined>();
   const [quotedAuthor, setQuotedAuthor] = useState<string | undefined>();
   const replyFormRef = useRef<HTMLDivElement>(null);
@@ -24,7 +29,10 @@ export function TopicContent({ topic, replies, userVotes, currentUserId }: Topic
 
     // Scroll to reply form
     setTimeout(() => {
-      replyFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      replyFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
     }, 100);
   };
 
@@ -42,7 +50,7 @@ export function TopicContent({ topic, replies, userVotes, currentUserId }: Topic
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [replies.length]); // Reset when replies change (new reply added)
+  }, [replies.length, quotedText]); // Reset when replies change (new reply added)
 
   const isTopicAuthor = currentUserId === topic.author_id;
 

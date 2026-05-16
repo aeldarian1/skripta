@@ -1,4 +1,5 @@
 # Complete Study Programs for Croatian Universities
+
 ## Academic Year 2025/2026
 
 This document contains all study programs researched from official faculty websites in December 2025.
@@ -8,13 +9,16 @@ This document contains all study programs researched from official faculty websi
 ## 🏛️ SVEUČILIŠTE U ZAGREBU (University of Zagreb)
 
 ### 1️⃣ FER - Fakultet elektrotehnike i računarstva
+
 **Faculty of Electrical Engineering and Computing**
 
 #### Preddiplomski (Undergraduate - 3 years, 180 ECTS)
+
 1. Elektrotehnika i informacijska tehnologija (EIT)
 2. Računarstvo (RČ)
 
 #### Diplomski (Graduate - 2 years, 120 ECTS)
+
 1. Elektrotehnika i informacijska tehnologija (EIT) - 5 profiles
 2. Informacijska i komunikacijska tehnologija (IKT) - 3 profiles
 3. Računarstvo (RČ) - 6 profiles
@@ -27,9 +31,11 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 2️⃣ PMF Zagreb - Prirodoslovno-matematički fakultet
+
 **Faculty of Science**
 
 #### Preddiplomski (Undergraduate)
+
 1. Matematika
 2. Fizika
 3. Kemija
@@ -39,6 +45,7 @@ This document contains all study programs researched from official faculty websi
 7. Geofizika
 
 #### Integrirani (Integrated 5-year programs, 300 ECTS)
+
 8. Matematika i fizika - nastavnički
 9. Matematika i informatika - nastavnički
 
@@ -49,9 +56,11 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 3️⃣ EFZG - Ekonomski fakultet Zagreb
+
 **Faculty of Economics Zagreb**
 
 #### Integrirani (Integrated 5-year programs, 300 ECTS)
+
 1. Poslovna ekonomija (PE) - **Most popular program**
 2. Ekonomija (EKO)
 
@@ -65,9 +74,11 @@ This document contains all study programs researched from official faculty websi
 ## 🏛️ SVEUČILIŠTE U SPLITU (University of Split)
 
 ### 4️⃣ PMF Split - Prirodoslovno-matematički fakultet u Splitu
+
 **Faculty of Natural Sciences and Mathematics in Split**
 
 #### Preddiplomski (11 programs total)
+
 1. Matematika
 2. Informatika
 3. Fizika
@@ -80,20 +91,24 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 5️⃣ FESB - Fakultet elektrotehnike, strojarstva i brodogradnje
+
 **Faculty of Electrical Engineering, Mechanical Engineering and Naval Architecture**
 
 #### Sveučilišni prijediplomski (University Undergraduate)
+
 1. Elektrotehnika i informacijska tehnologija (EIT)
 2. Strojarstvo (STR)
 3. Industrijsko inženjerstvo (II)
 
 #### Stručni prijediplomski (Professional Undergraduate)
+
 4. Brodogradnja - stručni
 5. Strojarstvo - stručni
 6. Računarstvo - stručni
 7. Elektrotehnika - stručni
 
 #### Diplomski (Graduate)
+
 8. Komunikacijske i informacijske tehnologije
 
 **Current Students:** Over 2,100 students
@@ -103,13 +118,16 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 6️⃣ EFST - Ekonomski fakultet Split
+
 **Faculty of Economics Split**
 
 #### Prijediplomski
+
 1. Poslovna ekonomija (sveučilišni)
 2. Poslovna ekonomija (stručni)
 
 #### Specijalistički
+
 3. Ekonomija - specijalistički
 4. Poslovna ekonomija - specijalistički
 
@@ -120,20 +138,24 @@ This document contains all study programs researched from official faculty websi
 ## 🏛️ SVEUČILIŠTE U RIJECI (University of Rijeka)
 
 ### 7️⃣ FIDIT - Fakultet informatike i digitalnih tehnologija
+
 **Faculty of Informatics and Digital Technologies**
 
 #### Prijediplomski (Undergraduate - 4 tracks)
+
 1. Informatika - Razvoj programske potpore (RPP)
 2. Informatika - Multimedijski sustavi (MS)
 3. Informatika - Informacijski sustavi (IS)
 4. Informatika - Komunikacijski sustavi (KS)
 
 #### Diplomski (Graduate)
+
 5. Informatika - Inteligentni i interaktivni sustavi (IIS)
 6. Informatika - Poslovna informatika (PI)
 7. Informatika - nastavnički smjer
 
 #### Doktorski
+
 8. Informatika (20 students enrolled 2025/2026)
 
 📚 **Source:** [FIDIT Programs](https://www.inf.uniri.hr/studiji)
@@ -141,15 +163,18 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 8️⃣ RITEH - Tehnički fakultet
+
 **Technical Faculty Rijeka**
 
 #### Prijediplomski
+
 1. Strojarstvo (STR)
 2. Brodogradnja (BRO)
 3. Elektrotehnika i računarsko inženjerstvo (ERI)
 4. Mehatronika i robotika (MR) - **NEW 2024/2025**
 
 #### Diplomski
+
 5. Strojarstvo
 
 **ERASMUS Partners:** 46 universities across Europe
@@ -159,12 +184,15 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 9️⃣ EFRI - Ekonomski fakultet Rijeka
+
 **Faculty of Economics Rijeka**
 
 #### Prijediplomski
+
 1. Poslovna ekonomija
 
 #### Diplomski (Regular)
+
 2. Financije (FIN)
 3. Marketing (MKT)
 4. Međunarodno poslovanje (MP)
@@ -174,6 +202,7 @@ This document contains all study programs researched from official faculty websi
 8. International Business (IB) - **English program**
 
 #### Diplomski (Online)
+
 9. Financije - online
 10. Menadžment - online
 11. Poduzetništvo - online
@@ -185,17 +214,21 @@ This document contains all study programs researched from official faculty websi
 ## 🏛️ SVEUČILIŠTE U OSIJEKU (University of Osijek)
 
 ### 🔟 FERIT - Fakultet elektrotehnike, računarstva i informacijskih tehnologija
+
 **Faculty of Electrical Engineering, Computer Science and Information Technology Osijek**
 
 #### Sveučilišni prijediplomski
+
 1. Elektrotehnika - Informacijske i komunikacijske tehnologije (IKT)
 2. Računarstvo (RČ)
 
 #### Stručni prijediplomski
+
 3. Elektrotehnika - stručni
 4. Računarstvo - stručni
 
 #### Diplomski
+
 5. Automobilsko računarstvo i komunikacije (ARK)
 
 **Start Date:** Classes begin October 1, 2025
@@ -206,12 +239,15 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 1️⃣1️⃣ EFOS - Ekonomski fakultet Osijek
+
 **Faculty of Economics Osijek**
 
 #### Prijediplomski
+
 1. Ekonomija i poslovna ekonomija (EPE) - 180 ECTS
 
 #### Diplomski
+
 2. Računovodstvo (RAČ)
 3. Trgovina (TRG)
 4. Poduzetništvo i inovacije (P&I)
@@ -224,16 +260,20 @@ This document contains all study programs researched from official faculty websi
 ---
 
 ### 1️⃣2️⃣ PRAVOS - Pravni fakultet Osijek
+
 **Faculty of Law Osijek**
 
 #### Integrirani (Integrated 5-year program)
+
 1. Pravo (LAW) - 300 ECTS
 
 #### Prijediplomski
+
 2. Socijalni rad (SR)
 3. Upravni studij - stručni (US)
 
 #### Diplomski
+
 4. Socijalni rad (SR)
 
 **Enrollment 2025:** July 17-18, 2025
@@ -246,12 +286,14 @@ This document contains all study programs researched from official faculty websi
 ## 📊 Summary Statistics
 
 ### By University
+
 - **Zagreb:** 3 faculties, ~30+ programs
 - **Split:** 3 faculties, ~20+ programs
 - **Rijeka:** 3 faculties, ~25+ programs
 - **Osijek:** 3 faculties, ~15+ programs
 
 ### By Degree Level
+
 - **Preddiplomski (Undergraduate):** 3 years, 180 ECTS
 - **Diplomski (Graduate):** 2 years, 120 ECTS
 - **Integrirani (Integrated):** 5 years, 300 ECTS
@@ -275,6 +317,7 @@ This document contains all study programs researched from official faculty websi
 ## 🔗 Official Sources
 
 All information sourced from:
+
 - [FER Zagreb](https://www.fer.unizg.hr/studiji)
 - [PMF Zagreb](https://www.pmf.unizg.hr/studiji)
 - [EFZG](https://www.efzg.unizg.hr/)

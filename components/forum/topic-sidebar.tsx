@@ -1,7 +1,7 @@
-import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { MessageSquare, Eye, TrendingUp, Folder, Users } from 'lucide-react';
-import { formatDistanceToNow } from '@/lib/utils';
+import Link from "next/link";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MessageSquare, Eye, TrendingUp, Folder, Users } from "lucide-react";
+import { formatDistanceToNow } from "@/lib/utils";
 
 interface TopicSidebarProps {
   category: {
@@ -27,7 +27,11 @@ interface TopicSidebarProps {
   };
 }
 
-export function TopicSidebar({ category, relatedTopics, stats }: TopicSidebarProps) {
+export function TopicSidebar({
+  category,
+  relatedTopics,
+  stats,
+}: TopicSidebarProps) {
   return (
     <aside className="hidden lg:block lg:w-80 xl:w-96 flex-shrink-0 space-y-4">
       {/* Category Info */}
@@ -46,7 +50,7 @@ export function TopicSidebar({ category, relatedTopics, stats }: TopicSidebarPro
             <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
               <div
                 className="text-2xl flex items-center justify-center w-12 h-12 rounded-lg flex-shrink-0 transition-transform group-hover:scale-110"
-                style={{ backgroundColor: category.color + '20' }}
+                style={{ backgroundColor: category.color + "20" }}
               >
                 {category.icon}
               </div>
@@ -69,19 +73,25 @@ export function TopicSidebar({ category, relatedTopics, stats }: TopicSidebarPro
                 <div className="text-lg font-bold text-gray-900 dark:text-white">
                   {stats.totalTopics}
                 </div>
-                <div className="text-xs text-gray-600 dark:text-gray-400">Tema</div>
+                <div className="text-xs text-gray-600 dark:text-gray-400">
+                  Tema
+                </div>
               </div>
               <div className="text-center">
                 <div className="text-lg font-bold text-gray-900 dark:text-white">
                   {stats.totalReplies}
                 </div>
-                <div className="text-xs text-gray-600 dark:text-gray-400">Odgovora</div>
+                <div className="text-xs text-gray-600 dark:text-gray-400">
+                  Odgovora
+                </div>
               </div>
               <div className="text-center">
                 <div className="text-lg font-bold text-gray-900 dark:text-white">
                   {stats.activeUsers}
                 </div>
-                <div className="text-xs text-gray-600 dark:text-gray-400">Korisnika</div>
+                <div className="text-xs text-gray-600 dark:text-gray-400">
+                  Korisnika
+                </div>
               </div>
             </div>
           )}

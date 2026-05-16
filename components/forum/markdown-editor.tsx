@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, forwardRef } from 'react';
-import { MarkdownRenderer } from './markdown-renderer';
-import { Button } from '@/components/ui/button';
-import { Eye, Edit, HelpCircle } from 'lucide-react';
+import { useState, forwardRef } from "react";
+import { MarkdownRenderer } from "./markdown-renderer";
+import { Button } from "@/components/ui/button";
+import { Eye, Edit, HelpCircle } from "lucide-react";
 
 interface MarkdownEditorProps {
   value: string;
@@ -14,17 +14,22 @@ interface MarkdownEditorProps {
   required?: boolean;
 }
 
-export const MarkdownEditor = forwardRef<HTMLTextAreaElement, MarkdownEditorProps>(
-  function MarkdownEditor({
+export const MarkdownEditor = forwardRef<
+  HTMLTextAreaElement,
+  MarkdownEditorProps
+>(function MarkdownEditor(
+  {
     value,
     onChange,
-    placeholder = 'Piši ovdje...',
+    placeholder = "Piši ovdje...",
     rows = 6,
     name,
     required = false,
-  }, ref) {
-    const [activeTab, setActiveTab] = useState<'write' | 'preview'>('write');
-    const [showHelp, setShowHelp] = useState(false);
+  },
+  ref,
+) {
+  const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
+  const [showHelp, setShowHelp] = useState(false);
 
   return (
     <div className="space-y-2">
@@ -33,11 +38,11 @@ export const MarkdownEditor = forwardRef<HTMLTextAreaElement, MarkdownEditorProp
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => setActiveTab('write')}
+            onClick={() => setActiveTab("write")}
             className={`px-4 py-2 font-medium text-sm transition-colors ${
-              activeTab === 'write'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+              activeTab === "write"
+                ? "text-blue-600 border-b-2 border-blue-600"
+                : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
             }`}
           >
             <Edit className="w-4 h-4 inline mr-1" />
@@ -45,11 +50,11 @@ export const MarkdownEditor = forwardRef<HTMLTextAreaElement, MarkdownEditorProp
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('preview')}
+            onClick={() => setActiveTab("preview")}
             className={`px-4 py-2 font-medium text-sm transition-colors ${
-              activeTab === 'preview'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+              activeTab === "preview"
+                ? "text-blue-600 border-b-2 border-blue-600"
+                : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
             }`}
           >
             <Eye className="w-4 h-4 inline mr-1" />
@@ -74,37 +79,53 @@ export const MarkdownEditor = forwardRef<HTMLTextAreaElement, MarkdownEditorProp
           </h4>
           <div className="grid grid-cols-2 gap-2 text-gray-700 dark:text-gray-300">
             <div>
-              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">**bold**</code> -{' '}
-              <strong>podebljano</strong>
+              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                **bold**
+              </code>{" "}
+              - <strong>podebljano</strong>
             </div>
             <div>
-              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">*italic*</code> -{' '}
-              <em>kurziv</em>
+              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                *italic*
+              </code>{" "}
+              - <em>kurziv</em>
             </div>
             <div>
-              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded"># Heading</code> -
-              Naslov
+              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                # Heading
+              </code>{" "}
+              - Naslov
             </div>
             <div>
-              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">- lista</code> - Lista
+              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                - lista
+              </code>{" "}
+              - Lista
             </div>
             <div>
-              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">[link](url)</code> -
-              Link
+              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                [link](url)
+              </code>{" "}
+              - Link
             </div>
             <div>
-              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">`code`</code> - Kod
+              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                `code`
+              </code>{" "}
+              - Kod
             </div>
             <div className="col-span-2">
-              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">```js code ```</code> -
-              Kod blok sa sintaksom
+              <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                ```js code ```
+              </code>{" "}
+              - Kod blok sa sintaksom
             </div>
           </div>
         </div>
       )}
 
       {/* Editor/Preview Area */}
-      {activeTab === 'write' ? (
+      {activeTab === "write" ? (
         <textarea
           ref={ref}
           name={name}

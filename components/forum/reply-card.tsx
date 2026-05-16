@@ -1,23 +1,33 @@
-'use client';
+"use client";
 
-import { useState, memo } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Avatar } from '@/components/ui/avatar';
-import { MarkdownRenderer } from '@/components/forum/markdown-renderer';
-import { MarkdownEditor } from '@/components/forum/markdown-editor';
-import { AdvancedAttachmentList } from '@/components/forum/advanced-attachment-list';
-import { ReactionPicker } from '@/components/forum/reaction-picker';
-import { ThumbsUp, ThumbsDown, MoreVertical, Edit2, Trash2, Quote, Link2, CheckCircle, Flag } from 'lucide-react';
-import { ReportDialog } from './report-dialog';
-import { createClient } from '@/lib/supabase/client';
-import { editReply } from '@/app/forum/reply/actions';
-import { deleteReplyAction, markSolutionAction } from '@/app/forum/actions';
-import { checkAndAwardAchievements } from '@/app/forum/achievements/actions';
-import { toast } from 'sonner';
-import { useButtonAnimation } from '@/hooks/use-button-animation';
+import { useState, memo } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { MarkdownRenderer } from "@/components/forum/markdown-renderer";
+import { MarkdownEditor } from "@/components/forum/markdown-editor";
+import { AdvancedAttachmentList } from "@/components/forum/advanced-attachment-list";
+import { ReactionPicker } from "@/components/forum/reaction-picker";
+import {
+  ThumbsUp,
+  ThumbsDown,
+  MoreVertical,
+  Edit2,
+  Trash2,
+  Quote,
+  Link2,
+  CheckCircle,
+  Flag,
+} from "lucide-react";
+import { ReportDialog } from "./report-dialog";
+import { createClient } from "@/lib/supabase/client";
+import { editReply } from "@/app/forum/reply/actions";
+import { deleteReplyAction, markSolutionAction } from "@/app/forum/actions";
+import { checkAndAwardAchievements } from "@/app/forum/achievements/actions";
+import { toast } from "sonner";
+import { useButtonAnimation } from "@/hooks/use-button-animation";
 
 interface ReplyCardProps {
   reply: any;
@@ -28,7 +38,14 @@ interface ReplyCardProps {
   onQuote?: (content: string, author: string) => void;
 }
 
-export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, currentUserId, isTopicAuthor, onQuote }: ReplyCardProps) {
+export const ReplyCard = memo(function ReplyCard({
+  reply,
+  userVote,
+  isLoggedIn,
+  currentUserId,
+  isTopicAuthor,
+  onQuote,
+}: ReplyCardProps) {
   const [currentVote, setCurrentVote] = useState(userVote);
   const [upvotes, setUpvotes] = useState(reply.upvotes);
   const [downvotes, setDownvotes] = useState(reply.downvotes);
@@ -42,8 +59,14 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [isSolution, setIsSolution] = useState(reply.is_solution);
   const router = useRouter();
-  const { triggerAnimation: triggerUpvoteAnimation, animationClasses: upvoteAnimation } = useButtonAnimation();
-  const { triggerAnimation: triggerDownvoteAnimation, animationClasses: downvoteAnimation } = useButtonAnimation();
+  const {
+    triggerAnimation: triggerUpvoteAnimation,
+    animationClasses: upvoteAnimation,
+  } = useButtonAnimation();
+  const {
+    triggerAnimation: triggerDownvoteAnimation,
+    animationClasses: downvoteAnimation,
+  } = useButtonAnimation();
 
   const isAuthor = currentUserId === reply.author_id;
   const canEdit = isAuthor;
@@ -52,7 +75,7 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
 
   async function handleVote(voteType: number) {
     if (!isLoggedIn) {
-      toast.error('Morate biti prijavljeni da biste glasali');
+      toast.error("Morate biti prijavljeni da biste glasali");
       return;
     }
 
@@ -107,37 +130,37 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
       } = await supabase.auth.getUser();
 
       if (!user) {
-        throw new Error('Niste prijavljeni');
+        throw new Error("Niste prijavljeni");
       }
 
       // Perform database operation
       if (previousVote === voteType) {
         // Remove vote
         const { error } = await supabase
-          .from('votes')
+          .from("votes")
           .delete()
-          .eq('user_id', user.id)
-          .eq('reply_id', reply.id);
+          .eq("user_id", user.id)
+          .eq("reply_id", reply.id);
 
         if (error) throw error;
 
         // Remove upvote notification if it was an upvote
         if (voteType === 1 && reply.author_id !== user.id) {
           await (supabase as any)
-            .from('notifications')
+            .from("notifications")
             .delete()
-            .eq('user_id', reply.author_id)
-            .eq('actor_id', user.id)
-            .eq('reply_id', reply.id)
-            .eq('type', 'upvote');
+            .eq("user_id", reply.author_id)
+            .eq("actor_id", user.id)
+            .eq("reply_id", reply.id)
+            .eq("type", "upvote");
         }
       } else if (previousVote) {
         // Change vote
         const { error } = await (supabase as any)
-          .from('votes')
+          .from("votes")
           .update({ vote_type: voteType })
-          .eq('user_id', user.id)
-          .eq('reply_id', reply.id);
+          .eq("user_id", user.id)
+          .eq("reply_id", reply.id);
 
         if (error) throw error;
 
@@ -145,27 +168,27 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
         if (reply.author_id !== user.id) {
           if (voteType === 1 && previousVote === -1) {
             // Changed from downvote to upvote - create notification
-            await (supabase as any).from('notifications').insert({
+            await (supabase as any).from("notifications").insert({
               user_id: reply.author_id,
               actor_id: user.id,
-              type: 'upvote',
+              type: "upvote",
               reply_id: reply.id,
               topic_id: reply.topic_id,
             });
           } else if (voteType === -1 && previousVote === 1) {
             // Changed from upvote to downvote - remove notification
             await (supabase as any)
-              .from('notifications')
+              .from("notifications")
               .delete()
-              .eq('user_id', reply.author_id)
-              .eq('actor_id', user.id)
-              .eq('reply_id', reply.id)
-              .eq('type', 'upvote');
+              .eq("user_id", reply.author_id)
+              .eq("actor_id", user.id)
+              .eq("reply_id", reply.id)
+              .eq("type", "upvote");
           }
         }
       } else {
         // New vote
-        const { error } = await (supabase as any).from('votes').insert({
+        const { error } = await (supabase as any).from("votes").insert({
           user_id: user.id,
           reply_id: reply.id,
           vote_type: voteType,
@@ -175,10 +198,10 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
 
         // Create upvote notification (only for upvotes, and not for own replies)
         if (voteType === 1 && reply.author_id !== user.id) {
-          await (supabase as any).from('notifications').insert({
+          await (supabase as any).from("notifications").insert({
             user_id: reply.author_id,
             actor_id: user.id,
-            type: 'upvote',
+            type: "upvote",
             reply_id: reply.id,
             topic_id: reply.topic_id,
           });
@@ -192,11 +215,11 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
 
       // Success feedback
       if (previousVote === voteType) {
-        toast.success('Glas uklonjen');
+        toast.success("Glas uklonjen");
       } else if (voteType === 1) {
-        toast.success('👍 Sviđa ti se!');
+        toast.success("👍 Sviđa ti se!");
       } else {
-        toast.success('👎 Ne sviđa ti se');
+        toast.success("👎 Ne sviđa ti se");
       }
     } catch (error: any) {
       // Rollback optimistic update on error
@@ -204,8 +227,8 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
       setUpvotes(previousUpvotes);
       setDownvotes(previousDownvotes);
 
-      console.error('Voting error:', error);
-      toast.error(error.message || 'Greška pri glasanju. Pokušajte ponovno.');
+      console.error("Voting error:", error);
+      toast.error(error.message || "Greška pri glasanju. Pokušajte ponovno.");
     } finally {
       setIsVoting(false);
     }
@@ -213,29 +236,29 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
 
   async function handleEdit() {
     if (!editContent.trim()) {
-      toast.error('Sadržaj je obavezan');
+      toast.error("Sadržaj je obavezan");
       return;
     }
 
     setIsSaving(true);
-    const loadingToast = toast.loading('Ažuriram odgovor...');
+    const loadingToast = toast.loading("Ažuriram odgovor...");
 
     try {
       const formData = new FormData();
-      formData.append('replyId', reply.id);
-      formData.append('content', editContent.trim());
+      formData.append("replyId", reply.id);
+      formData.append("content", editContent.trim());
 
       const result = await editReply(formData);
 
       if (result.success) {
-        toast.success('Odgovor uspješno ažuriran!', { id: loadingToast });
+        toast.success("Odgovor uspješno ažuriran!", { id: loadingToast });
         setIsEditing(false);
         router.refresh();
       } else {
-        toast.error(result.error || 'Došlo je do greške', { id: loadingToast });
+        toast.error(result.error || "Došlo je do greške", { id: loadingToast });
       }
     } catch (error) {
-      toast.error('Došlo je do greške pri ažuriranju', { id: loadingToast });
+      toast.error("Došlo je do greške pri ažuriranju", { id: loadingToast });
     } finally {
       setIsSaving(false);
     }
@@ -268,12 +291,12 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
   function handleShare() {
     const url = `${window.location.origin}${window.location.pathname}#reply-${reply.id}`;
     navigator.clipboard.writeText(url);
-    alert('Link kopiran u clipboard!');
+    alert("Link kopiran u clipboard!");
   }
 
   function handleQuote() {
     if (onQuote) {
-      onQuote(reply.content, reply.author?.username || 'Unknown');
+      onQuote(reply.content, reply.author?.username || "Unknown");
     }
   }
 
@@ -312,8 +335,11 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
               >
                 Odustani
               </Button>
-              <Button onClick={handleEdit} disabled={isSaving || !editContent.trim()}>
-                {isSaving ? 'Spremanje...' : 'Spremi'}
+              <Button
+                onClick={handleEdit}
+                disabled={isSaving || !editContent.trim()}
+              >
+                {isSaving ? "Spremanje..." : "Spremi"}
               </Button>
             </div>
           </div>
@@ -323,42 +349,53 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
   }
 
   return (
-    <Card id={`reply-${reply.id}`} className={`border-2 shadow-md hover:shadow-lg transition-all duration-300 ${isSolution ? 'border-green-300 dark:border-green-800 bg-green-50/30 dark:bg-green-900/10' : 'border-gray-200 dark:border-gray-700'}`}>
+    <Card
+      id={`reply-${reply.id}`}
+      className={`border-2 shadow-md hover:shadow-lg transition-all duration-300 ${isSolution ? "border-green-300 dark:border-green-800 bg-green-50/30 dark:bg-green-900/10" : "border-gray-200 dark:border-gray-700"}`}
+    >
       <CardContent className="p-3 sm:p-6">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           {/* Mobile: Horizontal voting bar */}
           <div className="flex sm:hidden items-center gap-3 pb-3 border-b border-gray-200 dark:border-gray-800">
             <Button
-              variant={currentVote === 1 ? 'default' : 'outline'}
+              variant={currentVote === 1 ? "default" : "outline"}
               size="sm"
               onClick={() => handleVote(1)}
               disabled={!isLoggedIn || isVoting}
               className={`h-8 px-3 transition-all ${
-                currentVote === 1 ? 'scale-110 shadow-md' : ''
-              } ${isVoting ? 'opacity-50 cursor-wait' : ''} ${
-                !isLoggedIn ? 'cursor-not-allowed' : 'hover:scale-105'
+                currentVote === 1 ? "scale-110 shadow-md" : ""
+              } ${isVoting ? "opacity-50 cursor-wait" : ""} ${
+                !isLoggedIn ? "cursor-not-allowed" : "hover:scale-105"
               } ${upvoteAnimation}`}
-              title={!isLoggedIn ? 'Prijavite se da biste glasali' : 'Sviđa mi se'}
+              title={
+                !isLoggedIn ? "Prijavite se da biste glasali" : "Sviđa mi se"
+              }
             >
-              <ThumbsUp className={`w-3.5 h-3.5 mr-1 ${isVoting ? 'animate-pulse' : ''}`} />
+              <ThumbsUp
+                className={`w-3.5 h-3.5 mr-1 ${isVoting ? "animate-pulse" : ""}`}
+              />
               <span className="text-sm">{upvotes}</span>
             </Button>
             <span className="text-base font-semibold bg-gradient-to-br from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
               {upvotes - downvotes}
             </span>
             <Button
-              variant={currentVote === -1 ? 'default' : 'outline'}
+              variant={currentVote === -1 ? "default" : "outline"}
               size="sm"
               onClick={() => handleVote(-1)}
               disabled={!isLoggedIn || isVoting}
               className={`h-8 px-3 transition-all ${
-                currentVote === -1 ? 'scale-110 shadow-md' : ''
-              } ${isVoting ? 'opacity-50 cursor-wait' : ''} ${
-                !isLoggedIn ? 'cursor-not-allowed' : 'hover:scale-105'
+                currentVote === -1 ? "scale-110 shadow-md" : ""
+              } ${isVoting ? "opacity-50 cursor-wait" : ""} ${
+                !isLoggedIn ? "cursor-not-allowed" : "hover:scale-105"
               } ${downvoteAnimation}`}
-              title={!isLoggedIn ? 'Prijavite se da biste glasali' : 'Ne sviđa mi se'}
+              title={
+                !isLoggedIn ? "Prijavite se da biste glasali" : "Ne sviđa mi se"
+              }
             >
-              <ThumbsDown className={`w-3.5 h-3.5 mr-1 ${isVoting ? 'animate-pulse' : ''}`} />
+              <ThumbsDown
+                className={`w-3.5 h-3.5 mr-1 ${isVoting ? "animate-pulse" : ""}`}
+              />
               <span className="text-sm">{downvotes}</span>
             </Button>
           </div>
@@ -366,49 +403,60 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
           {/* Desktop: Vertical voting bar */}
           <div className="hidden sm:flex flex-col items-center gap-2 bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 p-2 rounded-xl border border-gray-200 dark:border-gray-700">
             <Button
-              variant={currentVote === 1 ? 'default' : 'outline'}
+              variant={currentVote === 1 ? "default" : "outline"}
               size="sm"
               onClick={() => handleVote(1)}
               disabled={!isLoggedIn || isVoting}
               className={`w-11 h-11 p-0 rounded-lg shadow-sm transition-all ${
                 currentVote === 1
-                  ? 'bg-gradient-to-br from-blue-500 to-blue-600 ring-2 ring-blue-300 scale-110'
-                  : 'hover:shadow-md hover:scale-105'
-              } ${isVoting ? 'opacity-50 cursor-wait' : ''} ${
-                !isLoggedIn ? 'cursor-not-allowed opacity-40' : ''
+                  ? "bg-gradient-to-br from-blue-500 to-blue-600 ring-2 ring-blue-300 scale-110"
+                  : "hover:shadow-md hover:scale-105"
+              } ${isVoting ? "opacity-50 cursor-wait" : ""} ${
+                !isLoggedIn ? "cursor-not-allowed opacity-40" : ""
               } ${upvoteAnimation}`}
-              title={!isLoggedIn ? 'Prijavite se da biste glasali' : 'Sviđa mi se'}
+              title={
+                !isLoggedIn ? "Prijavite se da biste glasali" : "Sviđa mi se"
+              }
             >
-              <ThumbsUp className={`w-4 h-4 ${isVoting ? 'animate-pulse' : ''}`} />
+              <ThumbsUp
+                className={`w-4 h-4 ${isVoting ? "animate-pulse" : ""}`}
+              />
             </Button>
             <span className="text-xl font-bold bg-gradient-to-br from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent px-2 py-1 rounded-md">
               {upvotes - downvotes}
             </span>
             <Button
-              variant={currentVote === -1 ? 'default' : 'outline'}
+              variant={currentVote === -1 ? "default" : "outline"}
               size="sm"
               onClick={() => handleVote(-1)}
               disabled={!isLoggedIn || isVoting}
               className={`w-11 h-11 p-0 rounded-lg shadow-sm transition-all ${
                 currentVote === -1
-                  ? 'bg-gradient-to-br from-red-500 to-red-600 ring-2 ring-red-300 scale-110'
-                  : 'hover:shadow-md hover:scale-105'
-              } ${isVoting ? 'opacity-50 cursor-wait' : ''} ${
-                !isLoggedIn ? 'cursor-not-allowed opacity-40' : ''
+                  ? "bg-gradient-to-br from-red-500 to-red-600 ring-2 ring-red-300 scale-110"
+                  : "hover:shadow-md hover:scale-105"
+              } ${isVoting ? "opacity-50 cursor-wait" : ""} ${
+                !isLoggedIn ? "cursor-not-allowed opacity-40" : ""
               } ${downvoteAnimation}`}
-              title={!isLoggedIn ? 'Prijavite se da biste glasali' : 'Ne sviđa mi se'}
+              title={
+                !isLoggedIn ? "Prijavite se da biste glasali" : "Ne sviđa mi se"
+              }
             >
-              <ThumbsDown className={`w-4 h-4 ${isVoting ? 'animate-pulse' : ''}`} />
+              <ThumbsDown
+                className={`w-4 h-4 ${isVoting ? "animate-pulse" : ""}`}
+              />
             </Button>
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between mb-3 sm:mb-4 gap-2 p-3 bg-gradient-to-r from-gray-50 to-transparent dark:from-gray-800/50 dark:to-transparent rounded-lg border-l-4 border-blue-500">
               <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                <Link href={`/forum/user/${reply.author?.username}`} className="flex-shrink-0 transition-transform hover:scale-110">
+                <Link
+                  href={`/forum/user/${reply.author?.username}`}
+                  className="flex-shrink-0 transition-transform hover:scale-110"
+                >
                   <Avatar
                     src={reply.author?.avatar_url}
-                    alt={reply.author?.username || 'User'}
+                    alt={reply.author?.username || "User"}
                     username={reply.author?.username}
                     size="sm"
                   />
@@ -428,20 +476,33 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
                     )}
                   </div>
                   <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      className="w-3 h-3"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     <span>
-                      {new Date(reply.created_at).toLocaleDateString('hr-HR', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
+                      {new Date(reply.created_at).toLocaleDateString("hr-HR", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </span>
                     {reply.edited_at && (
-                      <span className="italic text-gray-500" title={`Uređeno: ${new Date(reply.edited_at).toLocaleString('hr-HR')}`}>
+                      <span
+                        className="italic text-gray-500"
+                        title={`Uređeno: ${new Date(reply.edited_at).toLocaleString("hr-HR")}`}
+                      >
                         • (uređeno)
                       </span>
                     )}
@@ -563,8 +624,16 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
               <div className="mt-3 sm:mt-4 inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900 dark:to-emerald-900 text-green-800 dark:text-green-200 rounded-lg text-sm font-bold shadow-md ring-2 ring-green-500/20 animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <CheckCircle className="w-4 h-4" />
                 <span>Označeno kao rješenje</span>
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                <svg
+                  className="w-5 h-5"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clipRule="evenodd"
+                  />
                 </svg>
               </div>
             )}
@@ -581,7 +650,7 @@ export const ReplyCard = memo(function ReplyCard({ reply, userVote, isLoggedIn, 
                     onClick={handleDelete}
                     disabled={isDeleting}
                   >
-                    {isDeleting ? 'Brisanje...' : 'Da, obriši'}
+                    {isDeleting ? "Brisanje..." : "Da, obriši"}
                   </Button>
                   <Button
                     variant="outline"

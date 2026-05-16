@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { updateReportStatus } from '@/app/forum/report/actions';
-import { toast } from 'sonner';
-import { CheckCircle, XCircle, Eye, Trash2 } from 'lucide-react';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { updateReportStatus } from "@/app/forum/report/actions";
+import { toast } from "sonner";
+import { CheckCircle, XCircle, Eye, Trash2 } from "lucide-react";
 
 // Report action buttons for reviewing, resolving, or dismissing reports with optional content deletion
 
@@ -21,41 +21,43 @@ interface ReportActionsProps {
 export function ReportActions({ report }: ReportActionsProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState("");
   const [deleteContent, setDeleteContent] = useState(true);
   const router = useRouter();
 
-  async function handleAction(status: 'reviewed' | 'resolved' | 'dismissed') {
+  async function handleAction(status: "reviewed" | "resolved" | "dismissed") {
     setIsLoading(true);
 
     try {
-      const shouldDelete = status === 'resolved' ? deleteContent : false;
-      const result = await updateReportStatus(report.id, status, notes || undefined, shouldDelete);
+      const shouldDelete = status === "resolved" ? deleteContent : false;
+      const result = await updateReportStatus(
+        report.id,
+        status,
+        notes || undefined,
+        shouldDelete,
+      );
 
       if (result.success) {
-        const message = status === 'resolved' && shouldDelete
-          ? 'Prijava rijesena i sadrzaj obrisan'
-          : 'Status prijave azuriran';
+        const message =
+          status === "resolved" && shouldDelete
+            ? "Prijava rijesena i sadrzaj obrisan"
+            : "Status prijave azuriran";
         toast.success(message);
         setShowNotes(false);
-        setNotes('');
+        setNotes("");
         router.refresh();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch {
-      toast.error('Doslo je do greske');
+      toast.error("Doslo je do greske");
     } finally {
       setIsLoading(false);
     }
   }
 
-  if (report.status === 'resolved' || report.status === 'dismissed') {
-    return (
-      <span className="text-sm text-gray-500">
-        Zavrseno
-      </span>
-    );
+  if (report.status === "resolved" || report.status === "dismissed") {
+    return <span className="text-sm text-gray-500">Zavrseno</span>;
   }
 
   return (
@@ -77,7 +79,7 @@ export function ReportActions({ report }: ReportActionsProps) {
               className="w-4 h-4 rounded border-gray-300"
             />
             <Trash2 className="w-3 h-3 text-red-500" />
-            <span>Obrisi {report.topic_id ? 'temu' : 'odgovor'}</span>
+            <span>Obrisi {report.topic_id ? "temu" : "odgovor"}</span>
           </label>
           <div className="flex gap-1">
             <Button
@@ -90,7 +92,7 @@ export function ReportActions({ report }: ReportActionsProps) {
             </Button>
             <Button
               size="sm"
-              onClick={() => handleAction('resolved')}
+              onClick={() => handleAction("resolved")}
               disabled={isLoading}
               className="bg-green-600 hover:bg-green-700"
             >
@@ -100,7 +102,7 @@ export function ReportActions({ report }: ReportActionsProps) {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => handleAction('dismissed')}
+              onClick={() => handleAction("dismissed")}
               disabled={isLoading}
             >
               <XCircle className="w-3 h-3 mr-1" />
@@ -110,11 +112,11 @@ export function ReportActions({ report }: ReportActionsProps) {
         </div>
       ) : (
         <div className="flex gap-1">
-          {report.status === 'pending' && (
+          {report.status === "pending" && (
             <Button
               size="sm"
               variant="outline"
-              onClick={() => handleAction('reviewed')}
+              onClick={() => handleAction("reviewed")}
               disabled={isLoading}
             >
               <Eye className="w-3 h-3 mr-1" />

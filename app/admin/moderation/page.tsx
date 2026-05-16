@@ -1,10 +1,10 @@
-import { redirect } from 'next/navigation';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ModerationClient } from './moderation-client';
-import { Shield, AlertTriangle } from 'lucide-react';
+import { redirect } from "next/navigation";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ModerationClient } from "./moderation-client";
+import { Shield, AlertTriangle } from "lucide-react";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Content moderation page showing stats (blocked/flagged content) and banned words management
 export default async function ModerationPage() {
@@ -15,26 +15,26 @@ export default async function ModerationPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect("/auth/login");
   }
 
   // Check if admin
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
     .single();
 
-  if (!profile || (profile as any).role !== 'admin') {
-    redirect('/forum');
+  if (!profile || (profile as any).role !== "admin") {
+    redirect("/forum");
   }
 
   // Get banned words
   const { data: bannedWords } = await supabase
-    .from('banned_words')
-    .select('*')
-    .order('severity', { ascending: false })
-    .order('word', { ascending: true });
+    .from("banned_words")
+    .select("*")
+    .order("severity", { ascending: false })
+    .order("word", { ascending: true });
 
   // Get moderation stats
   const today = new Date();
@@ -47,22 +47,22 @@ export default async function ModerationPage() {
     { data: recentLogs },
   ] = await Promise.all([
     supabase
-      .from('moderation_logs')
-      .select('*', { count: 'exact', head: true })
-      .eq('action', 'block'),
+      .from("moderation_logs")
+      .select("*", { count: "exact", head: true })
+      .eq("action", "block"),
     supabase
-      .from('moderation_logs')
-      .select('*', { count: 'exact', head: true })
-      .eq('action', 'auto_flag'),
+      .from("moderation_logs")
+      .select("*", { count: "exact", head: true })
+      .eq("action", "auto_flag"),
     supabase
-      .from('moderation_logs')
-      .select('*', { count: 'exact', head: true })
-      .eq('action', 'block')
-      .gte('created_at', today.toISOString()),
+      .from("moderation_logs")
+      .select("*", { count: "exact", head: true })
+      .eq("action", "block")
+      .gte("created_at", today.toISOString()),
     supabase
-      .from('moderation_logs')
-      .select('*, user:profiles(username)')
-      .order('created_at', { ascending: false })
+      .from("moderation_logs")
+      .select("*, user:profiles(username)")
+      .order("created_at", { ascending: false })
       .limit(10),
   ]);
 
@@ -129,7 +129,9 @@ export default async function ModerationPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-gray-600 dark:text-gray-400">Danas Blokirano</p>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Danas Blokirano
+                </p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
                   {stats.blockedToday}
                 </p>
@@ -177,20 +179,20 @@ export default async function ModerationPage() {
                     <div className="flex items-center gap-2 mb-1">
                       <span
                         className={`px-2 py-0.5 text-xs font-medium rounded ${
-                          log.action === 'block'
-                            ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
-                            : 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300'
+                          log.action === "block"
+                            ? "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300"
+                            : "bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300"
                         }`}
                       >
-                        {log.action === 'block' ? 'Blokirano' : 'Označeno'}
+                        {log.action === "block" ? "Blokirano" : "Označeno"}
                       </span>
                       <span
                         className={`px-2 py-0.5 text-xs font-medium rounded ${
-                          log.severity === 'critical'
-                            ? 'bg-red-100 text-red-700'
-                            : log.severity === 'high'
-                            ? 'bg-orange-100 text-orange-700'
-                            : 'bg-yellow-100 text-yellow-700'
+                          log.severity === "critical"
+                            ? "bg-red-100 text-red-700"
+                            : log.severity === "high"
+                              ? "bg-orange-100 text-orange-700"
+                              : "bg-yellow-100 text-yellow-700"
                         }`}
                       >
                         {log.severity}
@@ -200,20 +202,23 @@ export default async function ModerationPage() {
                       </span>
                     </div>
                     <p className="text-sm text-gray-700 dark:text-gray-300">
-                      Korisnik: <span className="font-medium">{log.user?.username || 'Unknown'}</span>
+                      Korisnik:{" "}
+                      <span className="font-medium">
+                        {log.user?.username || "Unknown"}
+                      </span>
                     </p>
                     {log.matched_words && log.matched_words.length > 0 && (
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        Pronađene riječi: {log.matched_words.join(', ')}
+                        Pronađene riječi: {log.matched_words.join(", ")}
                       </p>
                     )}
                   </div>
                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {new Date(log.created_at).toLocaleDateString('hr-HR', {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
+                    {new Date(log.created_at).toLocaleDateString("hr-HR", {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
                     })}
                   </span>
                 </div>

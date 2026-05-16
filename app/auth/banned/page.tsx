@@ -1,41 +1,43 @@
-import { redirect } from 'next/navigation';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Ban, LogOut } from 'lucide-react';
-import { logout } from '@/app/auth/actions';
+import { redirect } from "next/navigation";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Ban, LogOut } from "lucide-react";
+import { logout } from "@/app/auth/actions";
 
 export const metadata = {
-  title: 'Racun suspendiran | Skripta',
+  title: "Racun suspendiran | Skripta",
 };
 
 export default async function BannedPage() {
   const supabase = await createServerSupabaseClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect("/auth/login");
   }
 
   // Get profile to check ban status
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_banned, ban_reason, banned_at')
-    .eq('id', user.id)
+    .from("profiles")
+    .select("is_banned, ban_reason, banned_at")
+    .eq("id", user.id)
     .single();
 
   // If not banned, redirect to forum
   if (!profile || !(profile as any).is_banned) {
-    redirect('/forum');
+    redirect("/forum");
   }
 
   const banReason = (profile as any).ban_reason;
   const bannedAt = (profile as any).banned_at
-    ? new Date((profile as any).banned_at).toLocaleDateString('hr-HR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
+    ? new Date((profile as any).banned_at).toLocaleDateString("hr-HR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
       })
     : null;
 

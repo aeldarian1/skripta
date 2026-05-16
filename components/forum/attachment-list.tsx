@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Download, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { formatFileSize, getFileIcon } from '@/lib/attachments';
+import { Download, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatFileSize, getFileIcon } from "@/lib/attachments";
 
 export interface Attachment {
   id: string;
@@ -18,22 +18,26 @@ interface AttachmentListProps {
   onDelete?: (attachmentId: string) => void;
 }
 
-export function AttachmentList({ attachments, canDelete = false, onDelete }: AttachmentListProps) {
+export function AttachmentList({
+  attachments,
+  canDelete = false,
+  onDelete,
+}: AttachmentListProps) {
   if (!attachments || attachments.length === 0) {
     return null;
   }
 
   const handleDownload = (url: string, fileName: string) => {
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = fileName;
-    link.target = '_blank';
+    link.target = "_blank";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  const isImage = (fileType: string) => fileType.startsWith('image/');
+  const isImage = (fileType: string) => fileType.startsWith("image/");
 
   return (
     <div className="space-y-2 mt-3">
@@ -53,6 +57,7 @@ export function AttachmentList({ attachments, canDelete = false, onDelete }: Att
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 flex-1 min-w-0"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={attachment.file_url}
                   alt={attachment.file_name}
@@ -69,9 +74,13 @@ export function AttachmentList({ attachments, canDelete = false, onDelete }: Att
               </a>
             ) : (
               <div className="flex items-center gap-2 flex-1 min-w-0">
-                <span className="text-2xl">{getFileIcon(attachment.file_type)}</span>
+                <span className="text-2xl">
+                  {getFileIcon(attachment.file_type)}
+                </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{attachment.file_name}</p>
+                  <p className="text-sm font-medium truncate">
+                    {attachment.file_name}
+                  </p>
                   <p className="text-xs text-gray-500">
                     {formatFileSize(attachment.file_size)}
                   </p>
@@ -83,7 +92,9 @@ export function AttachmentList({ attachments, canDelete = false, onDelete }: Att
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleDownload(attachment.file_url, attachment.file_name)}
+                onClick={() =>
+                  handleDownload(attachment.file_url, attachment.file_name)
+                }
                 title="Preuzmi"
               >
                 <Download className="w-4 h-4" />

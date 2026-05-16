@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { Upload, X } from 'lucide-react';
-import Image from 'next/image';
+import { useState, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Upload, X } from "lucide-react";
+import Image from "next/image";
 
 interface BannerUploadProps {
   currentBannerUrl?: string | null;
@@ -11,8 +11,14 @@ interface BannerUploadProps {
   profileColor: string;
 }
 
-export function BannerUpload({ currentBannerUrl, onFileSelect, profileColor }: BannerUploadProps) {
-  const [preview, setPreview] = useState<string | null>(currentBannerUrl || null);
+export function BannerUpload({
+  currentBannerUrl,
+  onFileSelect,
+  profileColor,
+}: BannerUploadProps) {
+  const [preview, setPreview] = useState<string | null>(
+    currentBannerUrl || null,
+  );
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -21,14 +27,14 @@ export function BannerUpload({ currentBannerUrl, onFileSelect, profileColor }: B
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       // Validate file type
-      if (!selectedFile.type.startsWith('image/')) {
-        alert('Molimo odaberite sliku');
+      if (!selectedFile.type.startsWith("image/")) {
+        alert("Molimo odaberite sliku");
         return;
       }
 
       // Validate file size (max 15MB)
       if (selectedFile.size > 15 * 1024 * 1024) {
-        alert('Slika ne smije biti veća od 15MB');
+        alert("Slika ne smije biti veća od 15MB");
         return;
       }
 
@@ -50,7 +56,7 @@ export function BannerUpload({ currentBannerUrl, onFileSelect, profileColor }: B
     setFile(null);
     onFileSelect(null);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -97,11 +103,7 @@ export function BannerUpload({ currentBannerUrl, onFileSelect, profileColor }: B
           </Button>
 
           {file && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleRemove}
-            >
+            <Button type="button" variant="outline" onClick={handleRemove}>
               <X className="w-4 h-4 mr-2" />
               Ukloni
             </Button>
@@ -109,7 +111,8 @@ export function BannerUpload({ currentBannerUrl, onFileSelect, profileColor }: B
         </div>
 
         <p className="text-xs text-gray-500">
-          PNG, JPG ili GIF. Max 15MB. Banner će se spremiti nakon što kliknete "Spremi Promjene".
+          PNG, JPG ili GIF. Max 15MB. Banner će se spremiti nakon što kliknete
+          &quot;Spremi Promjene&quot;.
         </p>
       </div>
     </div>

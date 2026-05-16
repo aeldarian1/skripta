@@ -1,16 +1,16 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { CategoryManagementClient } from './category-management-client';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { CategoryManagementClient } from "./category-management-client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Server page that fetches categories and renders category management interface
 export default async function CategoriesPage() {
   const supabase = await createServerSupabaseClient();
 
   const { data: categories } = await supabase
-    .from('categories')
-    .select('*')
-    .order('order_index', { ascending: true });
+    .from("categories")
+    .select("*")
+    .order("order_index", { ascending: true });
 
   return (
     <div className="space-y-4 sm:space-y-6">

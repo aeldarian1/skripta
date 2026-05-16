@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Moon, Sun, Monitor } from 'lucide-react';
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { Moon, Sun, Monitor } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 
 // Dropdown button to toggle between light, dark, and system theme modes
 export function ThemeToggle() {
@@ -12,6 +12,8 @@ export function ThemeToggle() {
 
   // Avoids hydration mismatch by only rendering after mount
   useEffect(() => {
+    // Avoids hydration mismatch by only rendering after mount
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
@@ -19,17 +21,17 @@ export function ThemeToggle() {
     // Closes dropdown when clicking outside of the toggle button
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (!target.closest('[data-theme-toggle]')) {
+      if (!target.closest("[data-theme-toggle]")) {
         setIsOpen(false);
       }
     };
 
     if (isOpen) {
-      document.addEventListener('click', handleClickOutside);
+      document.addEventListener("click", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener("click", handleClickOutside);
     };
   }, [isOpen]);
 
@@ -45,9 +47,9 @@ export function ThemeToggle() {
   }
 
   const themes = [
-    { value: 'light', label: 'Svijetla', icon: Sun },
-    { value: 'dark', label: 'Tamna', icon: Moon },
-    { value: 'system', label: 'Sistem', icon: Monitor },
+    { value: "light", label: "Svijetla", icon: Sun },
+    { value: "dark", label: "Tamna", icon: Moon },
+    { value: "system", label: "Sistem", icon: Monitor },
   ];
 
   const currentTheme = themes.find((t) => t.value === theme) || themes[0];
@@ -82,8 +84,8 @@ export function ThemeToggle() {
                 }}
                 className={`w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors ${
                   theme === t.value
-                    ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                    ? "bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white"
+                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 }`}
                 role="menuitemradio"
                 aria-checked={theme === t.value}
@@ -91,7 +93,12 @@ export function ThemeToggle() {
                 <ThemeIcon className="w-4 h-4" aria-hidden="true" />
                 <span>{t.label}</span>
                 {theme === t.value && (
-                  <span className="ml-auto text-blue-600 dark:text-blue-400" aria-hidden="true">✓</span>
+                  <span
+                    className="ml-auto text-blue-600 dark:text-blue-400"
+                    aria-hidden="true"
+                  >
+                    ✓
+                  </span>
                 )}
               </button>
             );

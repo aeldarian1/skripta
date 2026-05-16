@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { createBrowserClient } from '@supabase/ssr';
-import { Loader2 } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createBrowserClient } from "@supabase/ssr";
+import { Loader2 } from "lucide-react";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -14,37 +14,39 @@ export default function AuthCallbackPage() {
     const handleCallback = async () => {
       const supabase = createBrowserClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       );
 
       // Check for error in URL
-      const errorParam = searchParams.get('error');
-      const errorDescription = searchParams.get('error_description');
-      const next = searchParams.get('next');
+      const errorParam = searchParams.get("error");
+      const errorDescription = searchParams.get("error_description");
+      const next = searchParams.get("next");
 
       if (errorParam) {
         setError(errorDescription || errorParam);
-        setTimeout(() => router.push('/auth/login'), 3000);
+        setTimeout(() => router.push("/auth/login"), 3000);
         return;
       }
 
       // Check if session already exists (set by Supabase's /auth/v1/verify endpoint)
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
       if (session) {
-        if (next === '/auth/update-password') {
-          router.push('/auth/update-password');
+        if (next === "/auth/update-password") {
+          router.push("/auth/update-password");
           return;
         }
-        router.push(next || '/forum');
+        router.push(next || "/forum");
         return;
       }
 
       // Check for hash fragment tokens (implicit flow)
       const hashParams = new URLSearchParams(window.location.hash.substring(1));
-      const accessToken = hashParams.get('access_token');
-      const refreshToken = hashParams.get('refresh_token');
-      const type = hashParams.get('type');
+      const accessToken = hashParams.get("access_token");
+      const refreshToken = hashParams.get("refresh_token");
+      const type = hashParams.get("type");
 
       if (accessToken && refreshToken) {
         const { error } = await supabase.auth.setSession({
@@ -53,29 +55,31 @@ export default function AuthCallbackPage() {
         });
 
         if (error) {
-          setError('Greška pri uspostavljanju sesije');
-          setTimeout(() => router.push('/auth/login'), 3000);
+          setError("Greška pri uspostavljanju sesije");
+          setTimeout(() => router.push("/auth/login"), 3000);
           return;
         }
 
         // Redirect based on type
-        if (type === 'recovery' || next === '/auth/update-password') {
-          router.push('/auth/update-password');
+        if (type === "recovery" || next === "/auth/update-password") {
+          router.push("/auth/update-password");
         } else {
-          router.push(next || '/forum');
+          router.push(next || "/forum");
         }
       } else {
         // No tokens in hash, check for PKCE code
-        const code = searchParams.get('code');
-        const isPasswordReset = next === '/auth/update-password';
+        const code = searchParams.get("code");
+        const isPasswordReset = next === "/auth/update-password";
 
         if (!code) {
           if (isPasswordReset) {
-            setError('Link za resetiranje lozinke nije valjan ili je istekao. Molimo zatražite novi link.');
-            setTimeout(() => router.push('/auth/reset-password'), 3000);
+            setError(
+              "Link za resetiranje lozinke nije valjan ili je istekao. Molimo zatražite novi link.",
+            );
+            setTimeout(() => router.push("/auth/reset-password"), 3000);
           } else {
-            setError('Nedostaju podaci za autentifikaciju');
-            setTimeout(() => router.push('/auth/login'), 3000);
+            setError("Nedostaju podaci za autentifikaciju");
+            setTimeout(() => router.push("/auth/login"), 3000);
           }
           return;
         }
@@ -84,26 +88,39 @@ export default function AuthCallbackPage() {
 
         if (error) {
           // Handle specific error cases
-          if (error.message?.includes('already been used')) {
-            setError('Link je već iskorišten. Molimo zatražite novi link za resetiranje lozinke.');
-          } else if (error.message?.includes('expired')) {
-            setError('Link je istekao. Molimo zatražite novi link za resetiranje lozinke.');
-          } else if (error.message?.includes('code verifier') || error.message?.includes('code_verifier')) {
+          if (error.message?.includes("already been used")) {
+            setError(
+              "Link je već iskorišten. Molimo zatražite novi link za resetiranje lozinke.",
+            );
+          } else if (error.message?.includes("expired")) {
+            setError(
+              "Link je istekao. Molimo zatražite novi link za resetiranje lozinke.",
+            );
+          } else if (
+            error.message?.includes("code verifier") ||
+            error.message?.includes("code_verifier")
+          ) {
             if (isPasswordReset) {
-              setError('PKCE konfiguracija ne radi za password reset. Kontaktiraj administratora da provjeri Supabase postavke ili koristi custom password reset implementaciju.');
+              setError(
+                "PKCE konfiguracija ne radi za password reset. Kontaktiraj administratora da provjeri Supabase postavke ili koristi custom password reset implementaciju.",
+              );
             } else {
-              setError('Greška u PKCE autentifikaciji. Pokušaj se prijaviti ponovno.');
+              setError(
+                "Greška u PKCE autentifikaciji. Pokušaj se prijaviti ponovno.",
+              );
             }
           } else {
             setError(`Greška pri autentifikaciji: ${error.message}`);
           }
 
-          const redirectPath = isPasswordReset ? '/auth/reset-password' : '/auth/login';
+          const redirectPath = isPasswordReset
+            ? "/auth/reset-password"
+            : "/auth/login";
           setTimeout(() => router.push(redirectPath), 4000);
           return;
         }
 
-        router.push(next || '/forum');
+        router.push(next || "/forum");
       }
     };
 

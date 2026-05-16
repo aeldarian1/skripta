@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useMemo, memo, useCallback } from 'react';
-import Link from 'next/link';
-import { MessageSquare, Eye, CheckCircle } from 'lucide-react';
-import { Avatar } from '@/components/ui/avatar';
+import { useState, useMemo, memo, useCallback } from "react";
+import Link from "next/link";
+import { MessageSquare, Eye, CheckCircle } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 
 interface Topic {
   id: string;
@@ -37,22 +37,23 @@ interface TopicListClientProps {
 // Memoized topic card component for better performance
 const TopicCard = memo(function TopicCard({ topic }: { topic: Topic }) {
   const formattedDate = useMemo(() => {
-    return new Date(topic.created_at).toLocaleDateString('hr-HR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
+    return new Date(topic.created_at).toLocaleDateString("hr-HR", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   }, [topic.created_at]);
 
   return (
-    <div
-      className="p-5 sm:p-7 bg-white dark:bg-gray-800 rounded-2xl border-2 border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-all duration-200 hover:shadow-xl hover:-translate-y-1 will-change-transform"
-    >
+    <div className="p-5 sm:p-7 bg-white dark:bg-gray-800 rounded-2xl border-2 border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-all duration-200 hover:shadow-xl hover:-translate-y-1 will-change-transform">
       <div className="flex items-start gap-4 sm:gap-5">
-        <Link href={`/forum/user/${topic.author?.username}`} className="shrink-0">
+        <Link
+          href={`/forum/user/${topic.author?.username}`}
+          className="shrink-0"
+        >
           <Avatar
             src={topic.author?.avatar_url}
-            alt={topic.author?.username || 'User'}
+            alt={topic.author?.username || "User"}
             username={topic.author?.username}
             size="md"
           />
@@ -64,7 +65,7 @@ const TopicCard = memo(function TopicCard({ topic }: { topic: Topic }) {
               href={`/forum/category/${topic.category?.slug}`}
               className="px-3.5 py-1.5 text-sm font-bold rounded-full hover:opacity-80 transition-all hover:scale-105 shadow-sm"
               style={{
-                backgroundColor: topic.category?.color + '25',
+                backgroundColor: topic.category?.color + "25",
                 color: topic.category?.color,
                 border: `2px solid ${topic.category?.color}40`,
               }}
@@ -106,11 +107,15 @@ const TopicCard = memo(function TopicCard({ topic }: { topic: Topic }) {
             </span>
             <span className="flex items-center gap-1.5 font-semibold">
               <MessageSquare className="w-4 h-4 text-blue-500" />
-              <span className="text-gray-900 dark:text-white">{topic.reply_count}</span>
+              <span className="text-gray-900 dark:text-white">
+                {topic.reply_count}
+              </span>
             </span>
             <span className="flex items-center gap-1.5 font-semibold">
               <Eye className="w-4 h-4 text-purple-500" />
-              <span className="text-gray-900 dark:text-white">{topic.view_count}</span>
+              <span className="text-gray-900 dark:text-white">
+                {topic.view_count}
+              </span>
             </span>
             <span className="text-xs font-semibold text-gray-500 dark:text-gray-500">
               {formattedDate}
@@ -122,20 +127,30 @@ const TopicCard = memo(function TopicCard({ topic }: { topic: Topic }) {
   );
 });
 
-export function TopicListClient({ topics, totalCount, solvedCount, unsolvedCount }: TopicListClientProps) {
-  const [currentFilter, setCurrentFilter] = useState<'all' | 'solved' | 'unsolved'>('all');
+export function TopicListClient({
+  topics,
+  totalCount,
+  solvedCount,
+  unsolvedCount,
+}: TopicListClientProps) {
+  const [currentFilter, setCurrentFilter] = useState<
+    "all" | "solved" | "unsolved"
+  >("all");
 
   // Memoized filter handlers
-  const handleFilterAll = useCallback(() => setCurrentFilter('all'), []);
-  const handleFilterUnsolved = useCallback(() => setCurrentFilter('unsolved'), []);
-  const handleFilterSolved = useCallback(() => setCurrentFilter('solved'), []);
+  const handleFilterAll = useCallback(() => setCurrentFilter("all"), []);
+  const handleFilterUnsolved = useCallback(
+    () => setCurrentFilter("unsolved"),
+    [],
+  );
+  const handleFilterSolved = useCallback(() => setCurrentFilter("solved"), []);
 
   // Filter topics based on current filter (client-side = instant!)
   const filteredTopics = useMemo(() => {
-    if (currentFilter === 'solved') {
-      return topics.filter(topic => topic.has_solution === true);
-    } else if (currentFilter === 'unsolved') {
-      return topics.filter(topic => !topic.has_solution);
+    if (currentFilter === "solved") {
+      return topics.filter((topic) => topic.has_solution === true);
+    } else if (currentFilter === "unsolved") {
+      return topics.filter((topic) => !topic.has_solution);
     }
     return topics;
   }, [topics, currentFilter]);
@@ -147,9 +162,9 @@ export function TopicListClient({ topics, totalCount, solvedCount, unsolvedCount
         <button
           onClick={handleFilterAll}
           className={`px-6 py-3 font-bold text-base transition-all border-b-3 ${
-            currentFilter === 'all'
-              ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
-              : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50'
+            currentFilter === "all"
+              ? "border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20"
+              : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50"
           }`}
         >
           Sve <span className="font-extrabold">({totalCount})</span>
@@ -157,9 +172,9 @@ export function TopicListClient({ topics, totalCount, solvedCount, unsolvedCount
         <button
           onClick={handleFilterUnsolved}
           className={`px-6 py-3 font-bold text-base transition-all border-b-3 ${
-            currentFilter === 'unsolved'
-              ? 'border-orange-600 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20'
-              : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50'
+            currentFilter === "unsolved"
+              ? "border-orange-600 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20"
+              : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50"
           }`}
         >
           Neriješeno <span className="font-extrabold">({unsolvedCount})</span>
@@ -167,9 +182,9 @@ export function TopicListClient({ topics, totalCount, solvedCount, unsolvedCount
         <button
           onClick={handleFilterSolved}
           className={`px-6 py-3 font-bold text-base transition-all border-b-3 ${
-            currentFilter === 'solved'
-              ? 'border-green-600 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20'
-              : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50'
+            currentFilter === "solved"
+              ? "border-green-600 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20"
+              : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50"
           }`}
         >
           Riješeno <span className="font-extrabold">({solvedCount})</span>

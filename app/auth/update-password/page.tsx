@@ -1,16 +1,23 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useActionState, useState } from 'react';
-import { useFormStatus } from 'react-dom';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { SkriptaLogo } from '@/components/branding/skripta-logo';
-import { Lock, AlertCircle, CheckCircle2, Key } from 'lucide-react';
-import { updatePassword } from '@/app/auth/actions';
-import { PasswordInput } from '@/components/auth/password-input';
-import { PasswordStrengthIndicator } from '@/components/auth/password-strength-indicator';
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { SkriptaLogo } from "@/components/branding/skripta-logo";
+import { Lock, AlertCircle, CheckCircle2, Key } from "lucide-react";
+import { updatePassword } from "@/app/auth/actions";
+import { PasswordInput } from "@/components/auth/password-input";
+import { PasswordStrengthIndicator } from "@/components/auth/password-strength-indicator";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -40,8 +47,8 @@ function SubmitButton() {
 export default function UpdatePasswordPage() {
   const [state, formAction] = useActionState(updatePassword, undefined);
   const [formData, setFormData] = useState({
-    password: '',
-    confirmPassword: '',
+    password: "",
+    confirmPassword: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -49,9 +56,9 @@ export default function UpdatePasswordPage() {
   const validateField = (name: string, value: string) => {
     const newErrors = { ...errors };
 
-    if (name === 'confirmPassword') {
+    if (name === "confirmPassword") {
       if (value && value !== formData.password) {
-        newErrors.confirmPassword = 'Lozinke se ne podudaraju';
+        newErrors.confirmPassword = "Lozinke se ne podudaraju";
       } else {
         delete newErrors.confirmPassword;
       }
@@ -133,7 +140,7 @@ export default function UpdatePasswordPage() {
                 id="confirmPassword"
                 name="confirmPassword"
                 placeholder="••••••••"
-                className={`h-11 text-base ${errors.confirmPassword ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                className={`h-11 text-base ${errors.confirmPassword ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 autoComplete="new-password"
                 minLength={8}
                 maxLength={100}
@@ -141,21 +148,27 @@ export default function UpdatePasswordPage() {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 required
-                aria-invalid={errors.confirmPassword ? 'true' : 'false'}
-                aria-describedby={errors.confirmPassword ? 'confirm-error' : undefined}
+                aria-invalid={errors.confirmPassword ? "true" : "false"}
+                aria-describedby={
+                  errors.confirmPassword ? "confirm-error" : undefined
+                }
               />
               {errors.confirmPassword && touched.confirmPassword && (
-                <p id="confirm-error" className="text-xs text-red-500 flex items-center gap-1 animate-slide-up">
+                <p
+                  id="confirm-error"
+                  className="text-xs text-red-500 flex items-center gap-1 animate-slide-up"
+                >
                   <AlertCircle className="w-3 h-3" />
                   {errors.confirmPassword}
                 </p>
               )}
-              {formData.confirmPassword && formData.password === formData.confirmPassword && (
-                <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1 animate-slide-up">
-                  <CheckCircle2 className="w-3 h-3" />
-                  Lozinke se podudaraju
-                </p>
-              )}
+              {formData.confirmPassword &&
+                formData.password === formData.confirmPassword && (
+                  <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1 animate-slide-up">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Lozinke se podudaraju
+                  </p>
+                )}
             </div>
           </CardContent>
 

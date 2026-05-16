@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { SkriptaLogo } from '@/components/branding/skripta-logo';
-import { Home, Search, ArrowLeft } from 'lucide-react';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { SkriptaLogo } from "@/components/branding/skripta-logo";
+import { Home, Search, ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -54,7 +54,8 @@ export default function NotFound() {
             Trebate pomoć?
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
-            Posjetite naš forum i postavite pitanje. Zajednica će vam rado pomoći!
+            Posjetite naš forum i postavite pitanje. Zajednica će vam rado
+            pomoći!
           </p>
         </div>
       </div>

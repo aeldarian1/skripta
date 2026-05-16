@@ -15,21 +15,25 @@ The typing indicator feature is fully implemented with performance optimizations
 ## 🚀 Performance Features
 
 ### Debouncing (300ms)
+
 - Typing broadcasts are debounced to reduce database writes
 - **Before**: 50+ DB writes for 10 words typed
 - **After**: ~3-5 DB writes for same input
 
 ### Batch Profile Fetching
+
 - Multiple typing users' profiles fetched in single query
 - **Before**: Sequential queries (5 users = 5 queries)
 - **After**: Single `.in()` query for all users
 
 ### Connection Status
+
 - Real-time connection state tracking
 - Visual indicator when disconnected (orange spinner)
 - Automatic reconnection handling
 
 ### Optimized Intervals
+
 - Typing timeout: Extended to 5 seconds (was 3s)
 - Cleanup interval: Optimized to 5 seconds (was 2s)
 - Reduced client-side processing overhead
@@ -95,9 +99,11 @@ ALTER PUBLICATION supabase_realtime ADD TABLE typing_indicators;
    - Look for WebSocket or Realtime errors
 
 3. **Verify migration ran:**
+
    ```sql
    SELECT * FROM typing_indicators LIMIT 1;
    ```
+
    Should not error (table exists)
 
 4. **Check RLS policies:**
@@ -124,6 +130,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE typing_indicators;
 ## 🚀 Production Deployment
 
 For Vercel:
+
 1. Ensure Supabase Realtime is enabled in production database
 2. No additional environment variables needed
 3. Realtime works automatically via Supabase client

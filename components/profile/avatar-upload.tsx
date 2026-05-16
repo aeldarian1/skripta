@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { Upload, X } from 'lucide-react';
-import Image from 'next/image';
+import { useState, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Upload, X } from "lucide-react";
+import Image from "next/image";
 
 interface AvatarUploadProps {
   currentAvatarUrl?: string | null;
@@ -12,8 +12,15 @@ interface AvatarUploadProps {
   username: string;
 }
 
-export function AvatarUpload({ currentAvatarUrl, onFileSelect, onRemoveAvatar, username }: AvatarUploadProps) {
-  const [preview, setPreview] = useState<string | null>(currentAvatarUrl || null);
+export function AvatarUpload({
+  currentAvatarUrl,
+  onFileSelect,
+  onRemoveAvatar,
+  username,
+}: AvatarUploadProps) {
+  const [preview, setPreview] = useState<string | null>(
+    currentAvatarUrl || null,
+  );
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -22,14 +29,14 @@ export function AvatarUpload({ currentAvatarUrl, onFileSelect, onRemoveAvatar, u
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       // Validate file type
-      if (!selectedFile.type.startsWith('image/')) {
-        alert('Molimo odaberite sliku');
+      if (!selectedFile.type.startsWith("image/")) {
+        alert("Molimo odaberite sliku");
         return;
       }
 
       // Validate file size (max 10MB)
       if (selectedFile.size > 10 * 1024 * 1024) {
-        alert('Slika ne smije biti veća od 10MB');
+        alert("Slika ne smije biti veća od 10MB");
         return;
       }
 
@@ -51,7 +58,7 @@ export function AvatarUpload({ currentAvatarUrl, onFileSelect, onRemoveAvatar, u
     setFile(null);
     onFileSelect(null);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -61,7 +68,7 @@ export function AvatarUpload({ currentAvatarUrl, onFileSelect, onRemoveAvatar, u
     setFile(null);
     onRemoveAvatar();
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -131,7 +138,8 @@ export function AvatarUpload({ currentAvatarUrl, onFileSelect, onRemoveAvatar, u
           </div>
 
           <p className="text-xs text-gray-500">
-            PNG, JPG ili GIF. Max 10MB. Slika će se spremiti nakon što kliknete "Spremi Promjene".
+            PNG, JPG ili GIF. Max 10MB. Slika će se spremiti nakon što kliknete
+            &quot;Spremi Promjene&quot;.
           </p>
         </div>
       </div>

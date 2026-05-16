@@ -1,22 +1,22 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { ReplyModerationClient } from './reply-moderation-client';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { ReplyModerationClient } from "./reply-moderation-client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Server page that fetches replies with author/topic data for moderation
 export default async function RepliesPage() {
   const supabase = await createServerSupabaseClient();
 
   const { data: replies } = await supabase
-    .from('replies')
+    .from("replies")
     .select(
       `
       *,
       author:profiles!replies_author_id_fkey(username, full_name, avatar_url),
       topic:topics(title, slug)
-    `
+    `,
     )
-    .order('created_at', { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(100);
 
   return (

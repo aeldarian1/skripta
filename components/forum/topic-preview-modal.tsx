@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { MarkdownRenderer } from '@/components/forum/markdown-renderer';
-import { X } from 'lucide-react';
-import { useEffect } from 'react';
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { MarkdownRenderer } from "@/components/forum/markdown-renderer";
+import { X } from "lucide-react";
+import { useEffect } from "react";
 
 interface TopicPreviewModalProps {
   title: string;
@@ -14,17 +14,23 @@ interface TopicPreviewModalProps {
   onClose: () => void;
 }
 
-export function TopicPreviewModal({ title, content, category, tags, onClose }: TopicPreviewModalProps) {
+export function TopicPreviewModal({
+  title,
+  content,
+  category,
+  tags,
+  onClose,
+}: TopicPreviewModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    document.addEventListener('keydown', handleEscape);
-    document.body.style.overflow = 'hidden';
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = '';
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
     };
   }, [onClose]);
 
@@ -34,7 +40,9 @@ export function TopicPreviewModal({ title, content, category, tags, onClose }: T
         <Card>
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Pregled teme</h2>
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">
+                Pregled teme
+              </h2>
               <Button variant="ghost" size="sm" onClick={onClose}>
                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </Button>
@@ -46,7 +54,7 @@ export function TopicPreviewModal({ title, content, category, tags, onClose }: T
                   <span
                     className="px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold rounded-full"
                     style={{
-                      backgroundColor: category.color + '20',
+                      backgroundColor: category.color + "20",
                       color: category.color,
                     }}
                   >
@@ -62,7 +70,7 @@ export function TopicPreviewModal({ title, content, category, tags, onClose }: T
                       key={index}
                       className="px-2 py-1 text-xs font-medium rounded-md"
                       style={{
-                        backgroundColor: tag.color + '20',
+                        backgroundColor: tag.color + "20",
                         color: tag.color,
                       }}
                     >
@@ -72,19 +80,25 @@ export function TopicPreviewModal({ title, content, category, tags, onClose }: T
                 </div>
               )}
 
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{title || 'Bez naslova'}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                {title || "Bez naslova"}
+              </h1>
 
               {content ? (
                 <div className="prose dark:prose-invert max-w-none text-sm sm:text-base">
                   <MarkdownRenderer content={content} />
                 </div>
               ) : (
-                <p className="text-gray-500 dark:text-gray-400 italic">Nema sadržaja...</p>
+                <p className="text-gray-500 dark:text-gray-400 italic">
+                  Nema sadržaja...
+                </p>
               )}
             </div>
 
             <div className="mt-4 sm:mt-6 flex justify-end">
-              <Button onClick={onClose} className="w-full sm:w-auto">Zatvori pregled</Button>
+              <Button onClick={onClose} className="w-full sm:w-auto">
+                Zatvori pregled
+              </Button>
             </div>
           </CardContent>
         </Card>

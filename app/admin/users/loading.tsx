@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 // Loading skeleton for users page with search bar and user list placeholders
 export default function UsersLoading() {
@@ -26,7 +26,10 @@ export default function UsersLoading() {
         <CardContent>
           <div className="space-y-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+              <div
+                key={i}
+                className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
+              >
                 <div className="flex items-center space-x-4 flex-1">
                   <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 animate-pulse rounded-full" />
                   <div className="flex-1 space-y-2">

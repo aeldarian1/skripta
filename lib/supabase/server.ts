@@ -1,7 +1,7 @@
-import 'server-only';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
-import type { Database } from '@/types/database';
+import "server-only";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import type { Database } from "@/types/database";
 
 export async function createServerSupabaseClient() {
   const cookieStore = await cookies();
@@ -17,7 +17,7 @@ export async function createServerSupabaseClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, options),
             );
           } catch {
             // The `setAll` method was called from a Server Component.
@@ -26,7 +26,7 @@ export async function createServerSupabaseClient() {
           }
         },
       },
-    }
+    },
   );
 }
 
@@ -35,7 +35,7 @@ export async function createServerSupabaseClient() {
  * Use only for trusted server-side operations like admin notifications
  */
 export async function createServiceRoleClient() {
-  const { createClient } = await import('@supabase/supabase-js');
+  const { createClient } = await import("@supabase/supabase-js");
   return createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
@@ -44,6 +44,6 @@ export async function createServiceRoleClient() {
         autoRefreshToken: false,
         persistSession: false,
       },
-    }
+    },
   );
 }

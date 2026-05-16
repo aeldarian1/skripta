@@ -78,9 +78,9 @@ export const REVALIDATE_PATHS = {
   PROFILE: (username: string) => `/forum/user/${username}`,
   TOPIC: (slug: string) => `/forum/topic/${slug}`,
   CATEGORY: (slug: string) => `/forum/category/${slug}`,
-  SEARCH: '/forum/search',
-  RANKINGS: '/forum/rankings',
-  NOTIFICATIONS: '/notifications',
+  SEARCH: "/forum/search",
+  RANKINGS: "/forum/rankings",
+  NOTIFICATIONS: "/notifications",
 };
 
 /**
@@ -92,9 +92,9 @@ export const QUERY_STRATEGIES = {
    * Fetch only needed fields to reduce payload size
    * Example: SELECT('id', 'username', 'avatar_url')
    */
-  LIGHT_PROFILE: ['id', 'username', 'avatar_url'],
-  FULL_PROFILE: ['*'],
-  
+  LIGHT_PROFILE: ["id", "username", "avatar_url"],
+  FULL_PROFILE: ["*"],
+
   /**
    * Pagination defaults
    * Use these for infinite scroll lists
@@ -107,7 +107,7 @@ export const QUERY_STRATEGIES = {
    * Sort strategies for better performance
    * Always sort by indexed columns (created_at, updated_at)
    */
-  SORT_NEWEST: { order: 'created_at', ascending: false },
-  SORT_OLDEST: { order: 'created_at', ascending: true },
-  SORT_TRENDING: { order: 'view_count', ascending: false },
+  SORT_NEWEST: { order: "created_at", ascending: false },
+  SORT_OLDEST: { order: "created_at", ascending: true },
+  SORT_TRENDING: { order: "view_count", ascending: false },
 };

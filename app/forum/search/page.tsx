@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { createClient } from '@/lib/supabase/client';
-import { sanitizeSearchQuery } from '@/lib/utils/sanitize';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
+import { sanitizeSearchQuery } from "@/lib/utils/sanitize";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
 import {
   Search,
   MessageSquare,
@@ -21,22 +21,22 @@ import {
   BookOpen,
   Lightbulb,
   LayoutList,
-  LayoutGrid
-} from 'lucide-react';
+  LayoutGrid,
+} from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 type SearchResult = {
   id: string;
-  type: 'topic' | 'reply';
+  type: "topic" | "reply";
   title?: string;
   content: string;
   slug?: string;
@@ -49,11 +49,11 @@ type SearchResult = {
   is_pinned?: boolean;
 };
 
-const RECENT_SEARCHES_KEY = 'forum_recent_searches';
+const RECENT_SEARCHES_KEY = "forum_recent_searches";
 const MAX_RECENT_SEARCHES = 5;
 
 export default function SearchPage() {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -61,10 +61,12 @@ export default function SearchPage() {
 
   // Filter states
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [dateRange, setDateRange] = useState<string>('all');
-  const [authorFilter, setAuthorFilter] = useState('');
-  const [sortBy, setSortBy] = useState<'relevance' | 'date-desc' | 'date-asc' | 'replies'>('relevance');
-  const [searchIn, setSearchIn] = useState<'all' | 'topics' | 'replies'>('all');
+  const [dateRange, setDateRange] = useState<string>("all");
+  const [authorFilter, setAuthorFilter] = useState("");
+  const [sortBy, setSortBy] = useState<
+    "relevance" | "date-desc" | "date-asc" | "replies"
+  >("relevance");
+  const [searchIn, setSearchIn] = useState<"all" | "topics" | "replies">("all");
 
   // Autocomplete
   const [suggestions, setSuggestions] = useState<any[]>([]);
@@ -72,13 +74,17 @@ export default function SearchPage() {
   const [selectedSuggestion, setSelectedSuggestion] = useState(-1);
 
   // View options
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
 
   // Categories list
   const [categories, setCategories] = useState<any[]>([]);
 
   // Stats
-  const [stats, setStats] = useState({ totalTopics: 0, totalReplies: 0, totalUsers: 0 });
+  const [stats, setStats] = useState({
+    totalTopics: 0,
+    totalReplies: 0,
+    totalUsers: 0,
+  });
 
   // Trending topics
   const [trendingTopics, setTrendingTopics] = useState<any[]>([]);
@@ -90,20 +96,22 @@ export default function SearchPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Global keyboard shortcuts
+   
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       // Focus search with / or Ctrl+K / Cmd+K
       if (
-        (e.key === '/' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) ||
-        ((e.ctrlKey || e.metaKey) && e.key === 'k')
+        (e.key === "/" &&
+          !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)) ||
+        ((e.ctrlKey || e.metaKey) && e.key === "k")
       ) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
     };
 
-    document.addEventListener('keydown', handleGlobalKeyDown);
-    return () => document.removeEventListener('keydown', handleGlobalKeyDown);
+    document.addEventListener("keydown", handleGlobalKeyDown);
+    return () => document.removeEventListener("keydown", handleGlobalKeyDown);
   }, []);
 
   // Load categories, stats, and trending topics on mount
@@ -113,23 +121,23 @@ export default function SearchPage() {
 
       // Load categories
       const { data: categoriesData } = await supabase
-        .from('categories')
-        .select('id, name, slug, color')
-        .order('order_index', { ascending: true });
+        .from("categories")
+        .select("id, name, slug, color")
+        .order("order_index", { ascending: true });
       setCategories(categoriesData || []);
 
       // Load stats
       const { count: topicsCount } = await supabase
-        .from('topics')
-        .select('*', { count: 'exact', head: true });
+        .from("topics")
+        .select("*", { count: "exact", head: true });
 
       const { count: repliesCount } = await supabase
-        .from('replies')
-        .select('*', { count: 'exact', head: true });
+        .from("replies")
+        .select("*", { count: "exact", head: true });
 
       const { count: usersCount } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true });
+        .from("profiles")
+        .select("*", { count: "exact", head: true });
 
       setStats({
         totalTopics: topicsCount || 0,
@@ -142,17 +150,19 @@ export default function SearchPage() {
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
       const { data: trending } = await supabase
-        .from('topics')
-        .select(`
+        .from("topics")
+        .select(
+          `
           id,
           title,
           slug,
           reply_count,
           view_count,
           category:categories(name, color)
-        `)
-        .gte('created_at', sevenDaysAgo.toISOString())
-        .order('reply_count', { ascending: false })
+        `,
+        )
+        .gte("created_at", sevenDaysAgo.toISOString())
+        .order("reply_count", { ascending: false })
         .limit(5);
 
       setTrendingTopics(trending || []);
@@ -173,7 +183,7 @@ export default function SearchPage() {
 
     const updated = [
       trimmed,
-      ...recentSearches.filter(s => s !== trimmed)
+      ...recentSearches.filter((s) => s !== trimmed),
     ].slice(0, MAX_RECENT_SEARCHES);
 
     setRecentSearches(updated);
@@ -208,57 +218,67 @@ export default function SearchPage() {
 
       // Calculate date filter
       let dateFilter: Date | null = null;
-      if (dateRange !== 'all') {
+      if (dateRange !== "all") {
         const now = new Date();
         switch (dateRange) {
-          case 'day':
+          case "day":
             dateFilter = new Date(now.setDate(now.getDate() - 1));
             break;
-          case 'week':
+          case "week":
             dateFilter = new Date(now.setDate(now.getDate() - 7));
             break;
-          case 'month':
+          case "month":
             dateFilter = new Date(now.setMonth(now.getMonth() - 1));
             break;
-          case 'year':
+          case "year":
             dateFilter = new Date(now.setFullYear(now.getFullYear() - 1));
             break;
         }
       }
 
       // Search in topics
-      if (searchIn === 'all' || searchIn === 'topics') {
+      if (searchIn === "all" || searchIn === "topics") {
         let topicsQuery = supabase
-          .from('topics')
-          .select(`
+          .from("topics")
+          .select(
+            `
             *,
             author:profiles!topics_author_id_fkey(username),
             category:categories(name, slug, color)
-          `)
-          .or(`title.ilike.%${sanitizedQuery}%,content.ilike.%${sanitizedQuery}%`);
+          `,
+          )
+          .or(
+            `title.ilike.%${sanitizedQuery}%,content.ilike.%${sanitizedQuery}%`,
+          );
 
         // Apply category filter
         if (selectedCategories.length > 0) {
-          topicsQuery = topicsQuery.in('category_id', selectedCategories);
+          topicsQuery = topicsQuery.in("category_id", selectedCategories);
         }
 
         // Apply date filter
         if (dateFilter) {
-          topicsQuery = topicsQuery.gte('created_at', dateFilter.toISOString());
+          topicsQuery = topicsQuery.gte("created_at", dateFilter.toISOString());
         }
 
         // Apply author filter
         if (authorFilter.trim()) {
           const { data: authorProfiles } = await supabase
-            .from('profiles')
-            .select('id')
-            .ilike('username', `%${sanitizeSearchQuery(authorFilter)}%`)
+            .from("profiles")
+            .select("id")
+            .ilike("username", `%${sanitizeSearchQuery(authorFilter)}%`)
             .limit(1);
 
           if (authorProfiles && authorProfiles.length > 0) {
-            topicsQuery = topicsQuery.eq('author_id', (authorProfiles[0] as any).id);
+            topicsQuery = topicsQuery.eq(
+              "author_id",
+              (authorProfiles[0] as any).id,
+            );
           } else {
-            topicsQuery = topicsQuery.eq('author_id', '00000000-0000-0000-0000-000000000000');
+            topicsQuery = topicsQuery.eq(
+              "author_id",
+              "00000000-0000-0000-0000-000000000000",
+            );
           }
         }
 
@@ -270,7 +290,7 @@ export default function SearchPage() {
           combinedResults.push(
             ...topics.map((topic: any) => ({
               id: topic.id,
-              type: 'topic' as const,
+              type: "topic" as const,
               title: topic.title,
               content: topic.content,
               slug: topic.slug,
@@ -279,16 +299,17 @@ export default function SearchPage() {
               reply_count: topic.reply_count,
               created_at: topic.created_at,
               is_pinned: topic.is_pinned,
-            }))
+            })),
           );
         }
       }
 
       // Search in replies
-      if (searchIn === 'all' || searchIn === 'replies') {
+      if (searchIn === "all" || searchIn === "replies") {
         let repliesQuery = supabase
-          .from('replies')
-          .select(`
+          .from("replies")
+          .select(
+            `
             *,
             author:profiles!replies_author_id_fkey(username),
             topic:topics!replies_topic_id_fkey(
@@ -297,26 +318,36 @@ export default function SearchPage() {
               category_id,
               category:categories(name, slug, color)
             )
-          `)
-          .ilike('content', `%${sanitizedQuery}%`);
+          `,
+          )
+          .ilike("content", `%${sanitizedQuery}%`);
 
         // Apply date filter
         if (dateFilter) {
-          repliesQuery = repliesQuery.gte('created_at', dateFilter.toISOString());
+          repliesQuery = repliesQuery.gte(
+            "created_at",
+            dateFilter.toISOString(),
+          );
         }
 
         // Apply author filter
         if (authorFilter.trim()) {
           const { data: authorProfiles } = await supabase
-            .from('profiles')
-            .select('id')
-            .ilike('username', `%${sanitizeSearchQuery(authorFilter)}%`)
+            .from("profiles")
+            .select("id")
+            .ilike("username", `%${sanitizeSearchQuery(authorFilter)}%`)
             .limit(1);
 
           if (authorProfiles && authorProfiles.length > 0) {
-            repliesQuery = repliesQuery.eq('author_id', (authorProfiles[0] as any).id);
+            repliesQuery = repliesQuery.eq(
+              "author_id",
+              (authorProfiles[0] as any).id,
+            );
           } else {
-            repliesQuery = repliesQuery.eq('author_id', '00000000-0000-0000-0000-000000000000');
+            repliesQuery = repliesQuery.eq(
+              "author_id",
+              "00000000-0000-0000-0000-000000000000",
+            );
           }
         }
 
@@ -330,21 +361,21 @@ export default function SearchPage() {
           // Apply category filter to replies
           if (selectedCategories.length > 0) {
             filteredReplies = replies.filter((reply: any) =>
-              selectedCategories.includes((reply.topic as any)?.category_id)
+              selectedCategories.includes((reply.topic as any)?.category_id),
             );
           }
 
           combinedResults.push(
             ...filteredReplies.map((reply: any) => ({
               id: reply.id,
-              type: 'reply' as const,
+              type: "reply" as const,
               content: reply.content,
               topic_slug: (reply.topic as any)?.slug,
               topic_title: (reply.topic as any)?.title,
               author: reply.author,
               category: (reply.topic as any)?.category,
               created_at: reply.created_at,
-            }))
+            })),
           );
         }
       }
@@ -352,13 +383,19 @@ export default function SearchPage() {
       // Sort results
       combinedResults.sort((a, b) => {
         switch (sortBy) {
-          case 'date-desc':
-            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-          case 'date-asc':
-            return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-          case 'replies':
+          case "date-desc":
+            return (
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime()
+            );
+          case "date-asc":
+            return (
+              new Date(a.created_at).getTime() -
+              new Date(b.created_at).getTime()
+            );
+          case "replies":
             return (b.reply_count || 0) - (a.reply_count || 0);
-          case 'relevance':
+          case "relevance":
           default:
             return 0;
         }
@@ -366,7 +403,7 @@ export default function SearchPage() {
 
       setResults(combinedResults.slice(0, 50));
     } catch (error) {
-      console.error('Search error:', error);
+      console.error("Search error:", error);
       setResults([]);
     } finally {
       setIsSearching(false);
@@ -392,15 +429,15 @@ export default function SearchPage() {
         }
 
         const { data: topics } = await supabase
-          .from('topics')
-          .select('id, title, slug, category:categories(name, color)')
-          .ilike('title', `%${sanitizedQuery}%`)
+          .from("topics")
+          .select("id, title, slug, category:categories(name, color)")
+          .ilike("title", `%${sanitizedQuery}%`)
           .limit(5);
 
         setSuggestions(topics || []);
         setShowSuggestions(true);
       } catch (error) {
-        console.error('Autocomplete error:', error);
+        console.error("Autocomplete error:", error);
         setSuggestions([]);
       }
     }, 300); // 300ms debounce
@@ -413,22 +450,23 @@ export default function SearchPage() {
     if (hasSearched) {
       handleSearch();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategories, dateRange, authorFilter, sortBy, searchIn]);
 
   const toggleCategory = (categoryId: string) => {
     setSelectedCategories((prev) =>
       prev.includes(categoryId)
         ? prev.filter((id) => id !== categoryId)
-        : [...prev, categoryId]
+        : [...prev, categoryId],
     );
   };
 
   const clearFilters = () => {
     setSelectedCategories([]);
-    setDateRange('all');
-    setAuthorFilter('');
-    setSortBy('relevance');
-    setSearchIn('all');
+    setDateRange("all");
+    setAuthorFilter("");
+    setSortBy("relevance");
+    setSearchIn("all");
   };
 
   // Handle keyboard navigation for autocomplete
@@ -436,17 +474,17 @@ export default function SearchPage() {
     if (!showSuggestions || suggestions.length === 0) return;
 
     switch (e.key) {
-      case 'ArrowDown':
+      case "ArrowDown":
         e.preventDefault();
         setSelectedSuggestion((prev) =>
-          prev < suggestions.length - 1 ? prev + 1 : prev
+          prev < suggestions.length - 1 ? prev + 1 : prev,
         );
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         e.preventDefault();
         setSelectedSuggestion((prev) => (prev > 0 ? prev - 1 : -1));
         break;
-      case 'Enter':
+      case "Enter":
         if (selectedSuggestion >= 0) {
           e.preventDefault();
           const suggestion = suggestions[selectedSuggestion];
@@ -455,7 +493,7 @@ export default function SearchPage() {
           setSelectedSuggestion(-1);
         }
         break;
-      case 'Escape':
+      case "Escape":
         setShowSuggestions(false);
         setSelectedSuggestion(-1);
         break;
@@ -464,25 +502,23 @@ export default function SearchPage() {
 
   const activeFilterCount =
     selectedCategories.length +
-    (dateRange !== 'all' ? 1 : 0) +
+    (dateRange !== "all" ? 1 : 0) +
     (authorFilter.trim() ? 1 : 0) +
-    (sortBy !== 'relevance' ? 1 : 0) +
-    (searchIn !== 'all' ? 1 : 0);
+    (sortBy !== "relevance" ? 1 : 0) +
+    (searchIn !== "all" ? 1 : 0);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Breadcrumb Navigation */}
       <Breadcrumb
-        items={[
-          { label: 'Forum', href: '/forum' },
-          { label: 'Pretraga' },
-        ]}
+        items={[{ label: "Forum", href: "/forum" }, { label: "Pretraga" }]}
       />
 
       <div>
         <h1 className="text-3xl font-bold mb-2">Napredna Pretraga Foruma</h1>
         <p className="text-gray-600 dark:text-gray-400">
-          Pretraži {stats.totalTopics.toLocaleString()} tema i {stats.totalReplies.toLocaleString()} odgovora
+          Pretraži {stats.totalTopics.toLocaleString()} tema i{" "}
+          {stats.totalReplies.toLocaleString()} odgovora
         </p>
       </div>
 
@@ -503,8 +539,12 @@ export default function SearchPage() {
                     setSelectedSuggestion(-1);
                   }}
                   onKeyDown={handleKeyDown}
-                  onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  onFocus={() =>
+                    suggestions.length > 0 && setShowSuggestions(true)
+                  }
+                  onBlur={() =>
+                    setTimeout(() => setShowSuggestions(false), 200)
+                  }
                   className="pl-10"
                   disabled={isSearching}
                   autoComplete="off"
@@ -518,8 +558,8 @@ export default function SearchPage() {
                         key={suggestion.id}
                         className={`px-4 py-3 cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0 ${
                           index === selectedSuggestion
-                            ? 'bg-blue-50 dark:bg-blue-900/20'
-                            : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                            ? "bg-blue-50 dark:bg-blue-900/20"
+                            : "hover:bg-gray-50 dark:hover:bg-gray-700/50"
                         }`}
                         onClick={() => {
                           setQuery(suggestion.title);
@@ -534,7 +574,7 @@ export default function SearchPage() {
                           <span
                             className="inline-block mt-1 px-2 py-0.5 text-xs rounded"
                             style={{
-                              backgroundColor: suggestion.category.color + '20',
+                              backgroundColor: suggestion.category.color + "20",
                               color: suggestion.category.color,
                             }}
                           >
@@ -561,18 +601,21 @@ export default function SearchPage() {
                 )}
                 <ChevronDown
                   className={`w-4 h-4 transition-transform ${
-                    showFilters ? 'rotate-180' : ''
+                    showFilters ? "rotate-180" : ""
                   }`}
                 />
               </Button>
               <Button type="submit" disabled={isSearching || !query.trim()}>
-                {isSearching ? 'Pretraživanje...' : 'Pretraži'}
+                {isSearching ? "Pretraživanje..." : "Pretraži"}
               </Button>
             </div>
 
             {/* Quick Filters - Always Visible */}
             <div className="flex flex-wrap gap-2">
-              <Select value={searchIn} onValueChange={(val: any) => setSearchIn(val)}>
+              <Select
+                value={searchIn}
+                onValueChange={(val: any) => setSearchIn(val)}
+              >
                 <SelectTrigger className="w-auto">
                   <SelectValue />
                 </SelectTrigger>
@@ -596,7 +639,10 @@ export default function SearchPage() {
                 </SelectContent>
               </Select>
 
-              <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
+              <Select
+                value={sortBy}
+                onValueChange={(val: any) => setSortBy(val)}
+              >
                 <SelectTrigger className="w-auto">
                   <SelectValue />
                 </SelectTrigger>
@@ -624,17 +670,19 @@ export default function SearchPage() {
             {/* Active Filter Chips */}
             {activeFilterCount > 0 && (
               <div className="flex flex-wrap gap-2 pt-2 border-t">
-                <span className="text-sm text-gray-500 py-1">Aktivni filteri:</span>
+                <span className="text-sm text-gray-500 py-1">
+                  Aktivni filteri:
+                </span>
 
                 {selectedCategories.map((catId) => {
-                  const category = categories.find(c => c.id === catId);
+                  const category = categories.find((c) => c.id === catId);
                   return category ? (
                     <Badge
                       key={catId}
                       variant="secondary"
                       className="cursor-pointer hover:opacity-70 transition-opacity"
                       style={{
-                        backgroundColor: category.color + '30',
+                        backgroundColor: category.color + "30",
                         borderColor: category.color,
                         color: category.color,
                       }}
@@ -646,18 +694,20 @@ export default function SearchPage() {
                   ) : null;
                 })}
 
-                {dateRange !== 'all' && (
+                {dateRange !== "all" && (
                   <Badge
                     variant="secondary"
                     className="cursor-pointer hover:opacity-70 transition-opacity"
-                    onClick={() => setDateRange('all')}
+                    onClick={() => setDateRange("all")}
                   >
-                    Datum: {
-                      dateRange === 'day' ? 'Zadnji dan' :
-                      dateRange === 'week' ? 'Zadnji tjedan' :
-                      dateRange === 'month' ? 'Zadnji mjesec' :
-                      'Zadnja godina'
-                    }
+                    Datum:{" "}
+                    {dateRange === "day"
+                      ? "Zadnji dan"
+                      : dateRange === "week"
+                        ? "Zadnji tjedan"
+                        : dateRange === "month"
+                          ? "Zadnji mjesec"
+                          : "Zadnja godina"}
                     <X className="w-3 h-3 ml-1" />
                   </Badge>
                 )}
@@ -666,35 +716,37 @@ export default function SearchPage() {
                   <Badge
                     variant="secondary"
                     className="cursor-pointer hover:opacity-70 transition-opacity"
-                    onClick={() => setAuthorFilter('')}
+                    onClick={() => setAuthorFilter("")}
                   >
                     Autor: {authorFilter}
                     <X className="w-3 h-3 ml-1" />
                   </Badge>
                 )}
 
-                {sortBy !== 'relevance' && (
+                {sortBy !== "relevance" && (
                   <Badge
                     variant="secondary"
                     className="cursor-pointer hover:opacity-70 transition-opacity"
-                    onClick={() => setSortBy('relevance')}
+                    onClick={() => setSortBy("relevance")}
                   >
-                    Sortiranje: {
-                      sortBy === 'date-desc' ? 'Najnovije' :
-                      sortBy === 'date-asc' ? 'Najstarije' :
-                      'Broj odgovora'
-                    }
+                    Sortiranje:{" "}
+                    {sortBy === "date-desc"
+                      ? "Najnovije"
+                      : sortBy === "date-asc"
+                        ? "Najstarije"
+                        : "Broj odgovora"}
                     <X className="w-3 h-3 ml-1" />
                   </Badge>
                 )}
 
-                {searchIn !== 'all' && (
+                {searchIn !== "all" && (
                   <Badge
                     variant="secondary"
                     className="cursor-pointer hover:opacity-70 transition-opacity"
-                    onClick={() => setSearchIn('all')}
+                    onClick={() => setSearchIn("all")}
                   >
-                    Pretraži u: {searchIn === 'topics' ? 'Samo Teme' : 'Samo Odgovori'}
+                    Pretraži u:{" "}
+                    {searchIn === "topics" ? "Samo Teme" : "Samo Odgovori"}
                     <X className="w-3 h-3 ml-1" />
                   </Badge>
                 )}
@@ -707,7 +759,9 @@ export default function SearchPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Author Filter */}
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Autor</label>
+                    <label className="text-sm font-medium mb-2 block">
+                      Autor
+                    </label>
                     <Input
                       type="text"
                       placeholder="Filtriraj po korisničkom imenu..."
@@ -719,17 +773,29 @@ export default function SearchPage() {
 
                 {/* Category Filter */}
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Kategorije</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    Kategorije
+                  </label>
                   <div className="flex flex-wrap gap-2">
                     {categories.map((category) => (
                       <Badge
                         key={category.id}
-                        variant={selectedCategories.includes(category.id) ? 'default' : 'outline'}
+                        variant={
+                          selectedCategories.includes(category.id)
+                            ? "default"
+                            : "outline"
+                        }
                         className="cursor-pointer hover:opacity-80 transition-opacity"
                         style={
                           selectedCategories.includes(category.id)
-                            ? { backgroundColor: category.color, borderColor: category.color }
-                            : { borderColor: category.color, color: category.color }
+                            ? {
+                                backgroundColor: category.color,
+                                borderColor: category.color,
+                              }
+                            : {
+                                borderColor: category.color,
+                                color: category.color,
+                              }
                         }
                         onClick={() => toggleCategory(category.id)}
                       >
@@ -753,12 +819,13 @@ export default function SearchPage() {
                 <div className="text-sm text-gray-600 dark:text-gray-400">
                   <span className="font-semibold text-gray-900 dark:text-white">
                     {results.length}
-                  </span>{' '}
-                  {results.length === 1 ? 'rezultat' : 'rezultata'}
-                  {searchIn === 'all' && (
+                  </span>{" "}
+                  {results.length === 1 ? "rezultat" : "rezultata"}
+                  {searchIn === "all" && (
                     <span className="ml-2">
-                      ({results.filter((r) => r.type === 'topic').length} tema,{' '}
-                      {results.filter((r) => r.type === 'reply').length} odgovora)
+                      ({results.filter((r) => r.type === "topic").length} tema,{" "}
+                      {results.filter((r) => r.type === "reply").length}{" "}
+                      odgovora)
                     </span>
                   )}
                 </div>
@@ -766,11 +833,11 @@ export default function SearchPage() {
                   <span className="text-sm text-gray-500">Prikaz:</span>
                   <div className="flex rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden">
                     <button
-                      onClick={() => setViewMode('list')}
+                      onClick={() => setViewMode("list")}
                       className={`px-3 py-1.5 flex items-center gap-1.5 transition-colors ${
-                        viewMode === 'list'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        viewMode === "list"
+                          ? "bg-blue-600 text-white"
+                          : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                       }`}
                       title="Prikaz liste"
                     >
@@ -778,11 +845,11 @@ export default function SearchPage() {
                       <span className="text-sm">Lista</span>
                     </button>
                     <button
-                      onClick={() => setViewMode('grid')}
+                      onClick={() => setViewMode("grid")}
                       className={`px-3 py-1.5 flex items-center gap-1.5 transition-colors border-l border-gray-300 dark:border-gray-600 ${
-                        viewMode === 'grid'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        viewMode === "grid"
+                          ? "bg-blue-600 text-white"
+                          : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                       }`}
                       title="Prikaz mreže"
                     >
@@ -792,21 +859,30 @@ export default function SearchPage() {
                   </div>
                 </div>
               </div>
-              <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3'}>
+              <div
+                className={
+                  viewMode === "grid"
+                    ? "grid grid-cols-1 md:grid-cols-2 gap-4"
+                    : "space-y-3"
+                }
+              >
                 {results.map((result) => (
-                  <Card key={`${result.type}-${result.id}`} className="hover:shadow-md transition-shadow">
+                  <Card
+                    key={`${result.type}-${result.id}`}
+                    className="hover:shadow-md transition-shadow"
+                  >
                     <CardContent className="p-5">
                       <div className="flex items-start gap-4">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-2 flex-wrap">
                             <Badge variant="outline" className="text-xs">
-                              {result.type === 'topic' ? 'Tema' : 'Odgovor'}
+                              {result.type === "topic" ? "Tema" : "Odgovor"}
                             </Badge>
                             {result.category && (
                               <span
                                 className="px-2 py-1 text-xs font-semibold rounded"
                                 style={{
-                                  backgroundColor: result.category.color + '20',
+                                  backgroundColor: result.category.color + "20",
                                   color: result.category.color,
                                 }}
                               >
@@ -814,11 +890,13 @@ export default function SearchPage() {
                               </span>
                             )}
                             {result.is_pinned && (
-                              <span className="text-yellow-500 text-sm">📌</span>
+                              <span className="text-yellow-500 text-sm">
+                                📌
+                              </span>
                             )}
                           </div>
 
-                          {result.type === 'topic' ? (
+                          {result.type === "topic" ? (
                             <>
                               <Link
                                 href={`/forum/topic/${result.slug}`}
@@ -836,14 +914,16 @@ export default function SearchPage() {
                                   {result.reply_count} odgovora
                                 </span>
                                 <span>
-                                  {new Date(result.created_at).toLocaleDateString('hr-HR')}
+                                  {new Date(
+                                    result.created_at,
+                                  ).toLocaleDateString("hr-HR")}
                                 </span>
                               </div>
                             </>
                           ) : (
                             <>
                               <div className="text-sm text-gray-500 mb-2">
-                                Odgovor u:{' '}
+                                Odgovor u:{" "}
                                 <Link
                                   href={`/forum/topic/${result.topic_slug}`}
                                   className="text-blue-600 hover:underline font-medium"
@@ -857,7 +937,9 @@ export default function SearchPage() {
                               <div className="flex items-center gap-4 text-sm text-gray-500 mt-3">
                                 <span>od {result.author?.username}</span>
                                 <span>
-                                  {new Date(result.created_at).toLocaleDateString('hr-HR')}
+                                  {new Date(
+                                    result.created_at,
+                                  ).toLocaleDateString("hr-HR")}
                                 </span>
                               </div>
                             </>
@@ -878,12 +960,13 @@ export default function SearchPage() {
                   </div>
                   <h3 className="text-xl font-semibold mb-2">Nema rezultata</h3>
                   <p className="text-gray-500 mb-4">
-                    Pokušaj s drugačijim pojmom za pretragu ili promijeni filtere
+                    Pokušaj s drugačijim pojmom za pretragu ili promijeni
+                    filtere
                   </p>
                   <Button
                     variant="outline"
                     onClick={() => {
-                      setQuery('');
+                      setQuery("");
                       setHasSearched(false);
                       clearFilters();
                     }}
@@ -907,25 +990,49 @@ export default function SearchPage() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Lightbulb className="w-5 h-5 text-yellow-500" />
-                  <h3 className="text-lg font-semibold">Savjeti za pretraživanje</h3>
+                  <h3 className="text-lg font-semibold">
+                    Savjeti za pretraživanje
+                  </h3>
                 </div>
                 <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
                   <div>
-                    <span className="font-medium text-gray-900 dark:text-white">Jednostavna pretraga:</span>
-                    <p className="mt-1">Upiši bilo koji pojam, npr. "matematika", "programiranje", "ispit"</p>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      Jednostavna pretraga:
+                    </span>
+                    <p className="mt-1">
+                      Upiši bilo koji pojam, npr. &quot;matematika&quot;,
+                      &quot;programiranje&quot;, &quot;ispit&quot;
+                    </p>
                   </div>
                   <div>
-                    <span className="font-medium text-gray-900 dark:text-white">Više riječi:</span>
-                    <p className="mt-1">Traži teme koje sadrže sve navedene riječi, npr. "web development tutorial"</p>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      Više riječi:
+                    </span>
+                    <p className="mt-1">
+                      Traži teme koje sadrže sve navedene riječi, npr. &quot;web
+                      development tutorial&quot;
+                    </p>
                   </div>
                   <div>
-                    <span className="font-medium text-gray-900 dark:text-white">Koristi filtere:</span>
-                    <p className="mt-1">Suzite rezultate po kategoriji, datumu, autoru ili vrsti sadržaja</p>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      Koristi filtere:
+                    </span>
+                    <p className="mt-1">
+                      Suzite rezultate po kategoriji, datumu, autoru ili vrsti
+                      sadržaja
+                    </p>
                   </div>
                   <div>
-                    <span className="font-medium text-gray-900 dark:text-white">Primjeri pretraga:</span>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      Primjeri pretraga:
+                    </span>
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {['Python tutorial', 'React hooks', 'SQL query', 'Machine learning'].map((example) => (
+                      {[
+                        "Python tutorial",
+                        "React hooks",
+                        "SQL query",
+                        "Machine learning",
+                      ].map((example) => (
                         <Badge
                           key={example}
                           variant="outline"
@@ -967,7 +1074,7 @@ export default function SearchPage() {
                             <span
                               className="px-1.5 py-0.5 rounded"
                               style={{
-                                backgroundColor: topic.category.color + '20',
+                                backgroundColor: topic.category.color + "20",
                                 color: topic.category.color,
                               }}
                             >
@@ -979,7 +1086,9 @@ export default function SearchPage() {
                       </Link>
                     ))
                   ) : (
-                    <p className="text-sm text-gray-500">Nema popularnih tema</p>
+                    <p className="text-sm text-gray-500">
+                      Nema popularnih tema
+                    </p>
                   )}
                 </div>
               </CardContent>
@@ -995,7 +1104,9 @@ export default function SearchPage() {
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                       <Clock className="w-5 h-5 text-blue-500" />
-                      <h3 className="text-lg font-semibold">Nedavne Pretrage</h3>
+                      <h3 className="text-lg font-semibold">
+                        Nedavne Pretrage
+                      </h3>
                     </div>
                     <Button
                       variant="ghost"
@@ -1027,7 +1138,7 @@ export default function SearchPage() {
             )}
 
             {/* Stats Card - Always visible, takes remaining space */}
-            <Card className={recentSearches.length > 0 ? '' : 'lg:col-span-3'}>
+            <Card className={recentSearches.length > 0 ? "" : "lg:col-span-3"}>
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Sparkles className="w-5 h-5 text-purple-500" />
@@ -1037,23 +1148,35 @@ export default function SearchPage() {
                   <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                     <div className="flex items-center gap-2">
                       <MessageSquare className="w-5 h-5 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-900 dark:text-white">Teme</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                        Teme
+                      </span>
                     </div>
-                    <span className="text-lg font-bold text-blue-600">{stats.totalTopics.toLocaleString()}</span>
+                    <span className="text-lg font-bold text-blue-600">
+                      {stats.totalTopics.toLocaleString()}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
                     <div className="flex items-center gap-2">
                       <BookOpen className="w-5 h-5 text-green-600" />
-                      <span className="text-sm font-medium text-gray-900 dark:text-white">Odgovori</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                        Odgovori
+                      </span>
                     </div>
-                    <span className="text-lg font-bold text-green-600">{stats.totalReplies.toLocaleString()}</span>
+                    <span className="text-lg font-bold text-green-600">
+                      {stats.totalReplies.toLocaleString()}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
                     <div className="flex items-center gap-2">
                       <Users className="w-5 h-5 text-purple-600" />
-                      <span className="text-sm font-medium text-gray-900 dark:text-white">Korisnici</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                        Korisnici
+                      </span>
                     </div>
-                    <span className="text-lg font-bold text-purple-600">{stats.totalUsers.toLocaleString()}</span>
+                    <span className="text-lg font-bold text-purple-600">
+                      {stats.totalUsers.toLocaleString()}
+                    </span>
                   </div>
                 </div>
               </CardContent>

@@ -1,22 +1,30 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
-import { EnhancedMarkdownEditor } from '@/components/forum/new/enhanced-markdown-editor';
-import { EnhancedFileUpload } from '@/components/forum/new/enhanced-file-upload';
-import { ArrowLeft, Save, AlertCircle, Eye, Edit3, Lightbulb, X } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { uploadAttachment, saveAttachmentMetadata } from '@/lib/attachments';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
-import { toast } from 'sonner';
-import { useButtonAnimation } from '@/hooks/use-button-animation';
-import { MarkdownRenderer } from '@/components/forum/markdown-renderer';
-import { useEffect } from 'react';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { EnhancedMarkdownEditor } from "@/components/forum/new/enhanced-markdown-editor";
+import { EnhancedFileUpload } from "@/components/forum/new/enhanced-file-upload";
+import {
+  ArrowLeft,
+  Save,
+  AlertCircle,
+  Eye,
+  Edit3,
+  Lightbulb,
+  X,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { uploadAttachment, saveAttachmentMetadata } from "@/lib/attachments";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
+import { toast } from "sonner";
+import { useButtonAnimation } from "@/hooks/use-button-animation";
+import { MarkdownRenderer } from "@/components/forum/markdown-renderer";
+import { useEffect } from "react";
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_CONTENT_LENGTH = 10000;
@@ -37,29 +45,29 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
   const [content, setContent] = useState(topic.content);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [showTips, setShowTips] = useState(false);
   const { triggerAnimation, animationClasses } = useButtonAnimation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!title.trim()) {
-      setError('Naslov je obavezan');
-      toast.error('Naslov je obavezan');
+      setError("Naslov je obavezan");
+      toast.error("Naslov je obavezan");
       return;
     }
 
     if (!content.trim()) {
-      setError('Sadrzaj je obavezan');
-      toast.error('Sadrzaj je obavezan');
+      setError("Sadrzaj je obavezan");
+      toast.error("Sadrzaj je obavezan");
       return;
     }
 
     setIsSubmitting(true);
-    const loadingToast = toast.loading('Spremam promjene...');
+    const loadingToast = toast.loading("Spremam promjene...");
 
     try {
       const supabase = createClient();
@@ -68,17 +76,17 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
       } = await supabase.auth.getUser();
 
       if (!user) {
-        throw new Error('Morate biti prijavljeni');
+        throw new Error("Morate biti prijavljeni");
       }
 
       const { error: updateError } = await (supabase as any)
-        .from('topics')
+        .from("topics")
         .update({
           title: title.trim(),
           content: content.trim(),
           edited_at: new Date().toISOString(),
         })
-        .eq('id', topic.id);
+        .eq("id", topic.id);
 
       if (updateError) throw updateError;
 
@@ -95,24 +103,26 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
                 file.type,
                 user.id,
                 topic.id,
-                'topic'
+                "topic",
               );
             }
           } catch (err) {
-            console.error('Error uploading file:', err);
+            console.error("Error uploading file:", err);
             toast.warning(`Nije uspjelo učitavanje: ${file.name}`);
           }
         }
       }
 
       triggerAnimation();
-      toast.success('Tema uspješno uređena!', { id: loadingToast });
+      toast.success("Tema uspješno uređena!", { id: loadingToast });
       router.push(`/forum/topic/${topic.slug}`);
       router.refresh();
     } catch (err: any) {
-      console.error('Error updating topic:', err);
-      setError(err.message || 'Doslo je do greske');
-      toast.error(err.message || 'Doslo je do greske pri spremanju', { id: loadingToast });
+      console.error("Error updating topic:", err);
+      setError(err.message || "Doslo je do greske");
+      toast.error(err.message || "Doslo je do greske pri spremanju", {
+        id: loadingToast,
+      });
       setIsSubmitting(false);
     }
   };
@@ -121,21 +131,21 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ctrl+S or Cmd+S to save
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
         if (!isSubmitting && title.trim() && content.trim()) {
-          const form = document.querySelector('form');
+          const form = document.querySelector("form");
           if (form) {
             form.requestSubmit();
           }
         } else {
-          toast.error('Molimo ispunite sva obavezna polja');
+          toast.error("Molimo ispunite sva obavezna polja");
         }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [title, content, isSubmitting]);
 
   return (
@@ -143,9 +153,9 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
       {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
-          { label: 'Forum', href: '/forum' },
+          { label: "Forum", href: "/forum" },
           { label: topic.title, href: `/forum/topic/${topic.slug}` },
-          { label: 'Uredi' },
+          { label: "Uredi" },
         ]}
       />
 
@@ -186,15 +196,23 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
                   <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
                     <li className="flex items-start gap-2">
                       <span className="text-blue-500 mt-0.5">•</span>
-                      <span><strong>Provjeri sadržaj:</strong> Koristi pregled za provjeru formatiranja</span>
+                      <span>
+                        <strong>Provjeri sadržaj:</strong> Koristi pregled za
+                        provjeru formatiranja
+                      </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-blue-500 mt-0.5">•</span>
-                      <span><strong>Označi izmjene:</strong> Jasno navedi što si promijenio</span>
+                      <span>
+                        <strong>Označi izmjene:</strong> Jasno navedi što si
+                        promijenio
+                      </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-blue-500 mt-0.5">•</span>
-                      <span><strong>Prečac:</strong> Ctrl+S za brzo spremanje</span>
+                      <span>
+                        <strong>Prečac:</strong> Ctrl+S za brzo spremanje
+                      </span>
                     </li>
                   </ul>
                 </div>
@@ -228,7 +246,13 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
               />
               <div className="flex justify-end text-xs text-gray-500 dark:text-gray-400">
                 <p>
-                  <span className={title.length > MAX_TITLE_LENGTH * 0.9 ? 'text-orange-500' : ''}>
+                  <span
+                    className={
+                      title.length > MAX_TITLE_LENGTH * 0.9
+                        ? "text-orange-500"
+                        : ""
+                    }
+                  >
                     {title.length}
                   </span>
                   /{MAX_TITLE_LENGTH}
@@ -263,8 +287,8 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
                     onClick={() => setIsPreviewMode(false)}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       !isPreviewMode
-                        ? 'bg-blue-500 text-white'
-                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        ? "bg-blue-500 text-white"
+                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                     }`}
                   >
                     <Edit3 className="w-3 h-3" />
@@ -275,8 +299,8 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
                     onClick={() => setIsPreviewMode(true)}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       isPreviewMode
-                        ? 'bg-blue-500 text-white'
-                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        ? "bg-blue-500 text-white"
+                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                     }`}
                   >
                     <Eye className="w-3 h-3" />
@@ -292,7 +316,8 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
                   <MarkdownRenderer content={content} />
                 ) : (
                   <p className="text-gray-500 dark:text-gray-400 text-center py-12">
-                    Nema sadržaja za prikaz. Pređi na način uređivanja da napišeš sadržaj.
+                    Nema sadržaja za prikaz. Pređi na način uređivanja da
+                    napišeš sadržaj.
                   </p>
                 )}
               </div>
@@ -310,8 +335,14 @@ export function EditTopicClient({ topic }: EditTopicClientProps) {
         {/* File Upload */}
         <Card>
           <CardContent className="p-4 sm:p-6">
-            <Label className="text-base font-semibold mb-3 block">Dodaj nove priloge (opcionalno)</Label>
-            <EnhancedFileUpload files={selectedFiles} onChange={setSelectedFiles} maxFiles={5} />
+            <Label className="text-base font-semibold mb-3 block">
+              Dodaj nove priloge (opcionalno)
+            </Label>
+            <EnhancedFileUpload
+              files={selectedFiles}
+              onChange={setSelectedFiles}
+              maxFiles={5}
+            />
           </CardContent>
         </Card>
 

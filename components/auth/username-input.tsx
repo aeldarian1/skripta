@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { Input } from '@/components/ui/input';
-import { Check, X, Loader2 } from 'lucide-react';
-import { debounce } from '@/lib/utils';
+import { useState, useEffect, useCallback } from "react";
+import { Input } from "@/components/ui/input";
+import { Check, X, Loader2 } from "lucide-react";
+import { debounce } from "@/lib/utils";
 
 interface UsernameInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   id: string;
@@ -19,19 +19,20 @@ export function UsernameInput({
   value: externalValue,
   ...props
 }: UsernameInputProps) {
-  const [username, setUsername] = useState(externalValue || '');
+  const [username, setUsername] = useState(externalValue || "");
   const [isChecking, setIsChecking] = useState(false);
   const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
-  const [validationError, setValidationError] = useState<string>('');
+  const [validationError, setValidationError] = useState<string>("");
 
   // Sync internal state with external value when it changes
   useEffect(() => {
     if (externalValue !== undefined && externalValue !== username) {
       setUsername(externalValue);
     }
-  }, [externalValue]);
+  }, [externalValue, username]);
 
   // Validates username format and checks availability via API with debouncing
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const checkUsernameAvailability = useCallback(
     debounce(async (value: string) => {
       if (!value || value.length < 3) {
@@ -42,7 +43,7 @@ export function UsernameInput({
 
       // Basic validation
       if (!/^[a-zA-Z]/.test(value)) {
-        setValidationError('Mora početi slovom');
+        setValidationError("Mora početi slovom");
         setIsAvailable(false);
         setIsChecking(false);
         onValidationChange?.(false);
@@ -50,30 +51,32 @@ export function UsernameInput({
       }
 
       if (!/^[a-zA-Z0-9_-]+$/.test(value)) {
-        setValidationError('Samo slova, brojevi, _ i -');
+        setValidationError("Samo slova, brojevi, _ i -");
         setIsAvailable(false);
         setIsChecking(false);
         onValidationChange?.(false);
         return;
       }
 
-      setValidationError('');
+      setValidationError("");
       setIsChecking(true);
 
       try {
-        const response = await fetch(`/api/check-username?username=${encodeURIComponent(value)}`);
+        const response = await fetch(
+          `/api/check-username?username=${encodeURIComponent(value)}`,
+        );
         const data = await response.json();
 
         setIsAvailable(data.available);
         onValidationChange?.(data.available);
       } catch (error) {
-        console.error('Error checking username:', error);
+        console.error("Error checking username:", error);
         setIsAvailable(null);
       } finally {
         setIsChecking(false);
       }
     }, 500),
-    [onValidationChange]
+    [onValidationChange],
   );
 
   useEffect(() => {
@@ -113,11 +116,18 @@ export function UsernameInput({
       {validationError && username.length >= 3 && (
         <p className="text-xs text-red-500 mt-1">{validationError}</p>
       )}
-      {!isChecking && isAvailable === false && !validationError && username.length >= 3 && (
-        <p className="text-xs text-red-500 mt-1">Korisničko ime je već zauzeto</p>
-      )}
+      {!isChecking &&
+        isAvailable === false &&
+        !validationError &&
+        username.length >= 3 && (
+          <p className="text-xs text-red-500 mt-1">
+            Korisničko ime je već zauzeto
+          </p>
+        )}
       {!isChecking && isAvailable === true && username.length >= 3 && (
-        <p className="text-xs text-green-600 dark:text-green-400 mt-1">Korisničko ime je dostupno</p>
+        <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+          Korisničko ime je dostupno
+        </p>
       )}
     </div>
   );

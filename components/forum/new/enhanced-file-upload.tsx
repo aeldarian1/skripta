@@ -1,10 +1,22 @@
-'use client';
+"use client";
 
-import { useState, useCallback, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { X, Upload, File, Image as ImageIcon, FileText, AlertCircle } from 'lucide-react';
-import { formatFileSize, getFileIcon, ALLOWED_FILE_TYPES, MAX_FILE_SIZE } from '@/lib/attachments';
-import Image from 'next/image';
+import { useState, useCallback, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  X,
+  Upload,
+  File,
+  Image as ImageIcon,
+  FileText,
+  AlertCircle,
+} from "lucide-react";
+import {
+  formatFileSize,
+  getFileIcon,
+  ALLOWED_FILE_TYPES,
+  MAX_FILE_SIZE,
+} from "@/lib/attachments";
+import Image from "next/image";
 
 interface EnhancedFileUploadProps {
   files: File[];
@@ -13,9 +25,14 @@ interface EnhancedFileUploadProps {
   compact?: boolean;
 }
 
-export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = false }: EnhancedFileUploadProps) {
+export function EnhancedFileUpload({
+  files,
+  onChange,
+  maxFiles = 5,
+  compact = false,
+}: EnhancedFileUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [error, setError] = useState<string>('');
+  const [error, setError] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const validateFile = (file: File): string | null => {
@@ -30,7 +47,7 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
 
   const handleFiles = useCallback(
     (newFiles: FileList | File[]) => {
-      setError('');
+      setError("");
       const fileArray = Array.from(newFiles);
 
       if (files.length + fileArray.length > maxFiles) {
@@ -52,7 +69,7 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
         onChange([...files, ...validFiles]);
       }
     },
-    [files, maxFiles, onChange]
+    [files, maxFiles, onChange],
   );
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -71,29 +88,29 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
       setIsDragging(false);
       handleFiles(e.dataTransfer.files);
     },
-    [handleFiles]
+    [handleFiles],
   );
 
   const handleFileSelect = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       if (e.target.files) {
         handleFiles(e.target.files);
-        e.target.value = '';
+        e.target.value = "";
       }
     },
-    [handleFiles]
+    [handleFiles],
   );
 
   const removeFile = useCallback(
     (index: number) => {
       onChange(files.filter((_, i) => i !== index));
-      setError('');
+      setError("");
     },
-    [files, onChange]
+    [files, onChange],
   );
 
   const getFilePreview = (file: File) => {
-    if (file.type.startsWith('image/')) {
+    if (file.type.startsWith("image/")) {
       return URL.createObjectURL(file);
     }
     return null;
@@ -108,7 +125,7 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
             type="file"
             onChange={handleFileSelect}
             multiple
-            accept={Object.values(ALLOWED_FILE_TYPES).join(',')}
+            accept={Object.values(ALLOWED_FILE_TYPES).join(",")}
             className="hidden"
           />
           <Button
@@ -161,11 +178,12 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
         onDrop={handleDrop}
         className={`
           border-2 border-dashed rounded-lg p-6 transition-all cursor-pointer
-          ${isDragging
-            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/10'
-            : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600'
+          ${
+            isDragging
+              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/10"
+              : "border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600"
           }
-          ${files.length >= maxFiles ? 'opacity-50 cursor-not-allowed' : ''}
+          ${files.length >= maxFiles ? "opacity-50 cursor-not-allowed" : ""}
         `}
         onClick={() => !files.length && fileInputRef.current?.click()}
       >
@@ -174,7 +192,7 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
           type="file"
           onChange={handleFileSelect}
           multiple
-          accept={Object.values(ALLOWED_FILE_TYPES).join(',')}
+          accept={Object.values(ALLOWED_FILE_TYPES).join(",")}
           className="hidden"
           disabled={files.length >= maxFiles}
         />
@@ -182,10 +200,14 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
         <div className="text-center">
           <Upload className="w-10 h-10 mx-auto mb-3 text-gray-400 dark:text-gray-600" />
           <p className="text-sm text-gray-700 dark:text-gray-300 mb-1">
-            <span className="font-semibold text-blue-600 dark:text-blue-400">Klikni za odabir</span> ili povuci datoteke
+            <span className="font-semibold text-blue-600 dark:text-blue-400">
+              Klikni za odabir
+            </span>{" "}
+            ili povuci datoteke
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Maksimalno {maxFiles} datoteka, do {MAX_FILE_SIZE / (1024 * 1024)}MB svaka
+            Maksimalno {maxFiles} datoteka, do {MAX_FILE_SIZE / (1024 * 1024)}MB
+            svaka
           </p>
           <p className="text-xs text-gray-400 dark:text-gray-600 mt-1">
             PDF, slike, Word, Excel, PowerPoint
@@ -235,7 +257,12 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
                   <div className="flex-shrink-0">
                     {preview ? (
                       <div className="relative w-12 h-12 rounded overflow-hidden">
-                        <Image src={preview} alt={file.name} fill className="object-cover" />
+                        <Image
+                          src={preview}
+                          alt={file.name}
+                          fill
+                          className="object-cover"
+                        />
                       </div>
                     ) : (
                       <div className="w-12 h-12 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded">
@@ -246,8 +273,12 @@ export function EnhancedFileUpload({ files, onChange, maxFiles = 5, compact = fa
 
                   {/* File Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{file.name}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{formatFileSize(file.size)}</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      {file.name}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {formatFileSize(file.size)}
+                    </p>
                   </div>
 
                   {/* Remove Button */}

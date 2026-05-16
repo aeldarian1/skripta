@@ -1,12 +1,29 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Shield, UserX, Search, Ban, UserCheck, AlertTriangle, Clock, X } from 'lucide-react';
-import { updateUserRole, deleteUser, banUser, unbanUser, warnUser, timeoutUser, removeTimeout } from '../actions';
-import { sanitizeSearchQuery } from '@/lib/utils/sanitize';
-import { Avatar } from '@/components/ui/avatar';
-import { toast } from 'sonner';
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  Shield,
+  UserX,
+  Search,
+  Ban,
+  UserCheck,
+  AlertTriangle,
+  Clock,
+  X,
+} from "lucide-react";
+import {
+  updateUserRole,
+  deleteUser,
+  banUser,
+  unbanUser,
+  warnUser,
+  timeoutUser,
+  removeTimeout,
+} from "../actions";
+import { sanitizeSearchQuery } from "@/lib/utils/sanitize";
+import { Avatar } from "@/components/ui/avatar";
+import { toast } from "sonner";
 
 // Client component for user management: search, role changes, ban/unban, warnings, timeouts, deletion
 
@@ -16,7 +33,7 @@ type User = {
   username: string;
   full_name: string | null;
   avatar_url: string | null;
-  role: 'student' | 'admin';
+  role: "student" | "admin";
   reputation: number;
   created_at: string;
   is_banned?: boolean;
@@ -28,26 +45,42 @@ type User = {
 };
 
 export function UserManagementClient({ users }: { users: User[] }) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState<string | null>(null);
-  const [banReason, setBanReason] = useState('');
+  const [banReason, setBanReason] = useState("");
   const [showBanDialog, setShowBanDialog] = useState<string | null>(null);
   const [showWarnDialog, setShowWarnDialog] = useState<string | null>(null);
-  const [warnReason, setWarnReason] = useState('');
-  const [showTimeoutDialog, setShowTimeoutDialog] = useState<string | null>(null);
-  const [timeoutReason, setTimeoutReason] = useState('');
+  const [warnReason, setWarnReason] = useState("");
+  const [showTimeoutDialog, setShowTimeoutDialog] = useState<string | null>(
+    null,
+  );
+  const [timeoutReason, setTimeoutReason] = useState("");
   const [timeoutDuration, setTimeoutDuration] = useState(24); // hours
+
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   const sanitizedSearchTerm = sanitizeSearchQuery(searchTerm);
   const filteredUsers = users.filter(
     (user) =>
       user.username.toLowerCase().includes(sanitizedSearchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(sanitizedSearchTerm.toLowerCase()) ||
-      user.full_name?.toLowerCase().includes(sanitizedSearchTerm.toLowerCase())
+      user.full_name?.toLowerCase().includes(sanitizedSearchTerm.toLowerCase()),
   );
 
-  const handleRoleChange = async (userId: string, newRole: 'student' | 'admin') => {
-    const action = newRole === 'admin' ? 'postaviti administratorom' : 'ukloniti admin ulogu';
+  const handleRoleChange = async (
+    userId: string,
+    newRole: "student" | "admin",
+  ) => {
+    const action =
+      newRole === "admin"
+        ? "postaviti administratorom"
+        : "ukloniti admin ulogu";
     if (!confirm(`Jeste li sigurni da zelite ${action} ovom korisniku?`)) {
       return;
     }
@@ -59,10 +92,10 @@ export function UserManagementClient({ users }: { users: User[] }) {
         toast.success(`Uloga uspjesno promijenjena`);
         window.location.reload();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch (e: any) {
-      toast.error(e.message || 'Doslo je do greske');
+      toast.error(e.message || "Doslo je do greske");
     }
     setLoading(null);
   };
@@ -72,22 +105,22 @@ export function UserManagementClient({ users }: { users: User[] }) {
     try {
       const result = await banUser(userId, banReason || undefined);
       setShowBanDialog(null);
-      setBanReason('');
+      setBanReason("");
 
       if (result.success) {
-        toast.success('Korisnik uspjesno baniran');
+        toast.success("Korisnik uspjesno baniran");
         window.location.reload();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch (e: any) {
-      toast.error(e.message || 'Doslo je do greske');
+      toast.error(e.message || "Doslo je do greske");
     }
     setLoading(null);
   };
 
   const handleUnbanUser = async (userId: string) => {
-    if (!confirm('Jeste li sigurni da zelite ukloniti ban ovom korisniku?')) {
+    if (!confirm("Jeste li sigurni da zelite ukloniti ban ovom korisniku?")) {
       return;
     }
 
@@ -95,13 +128,13 @@ export function UserManagementClient({ users }: { users: User[] }) {
     try {
       const result = await unbanUser(userId);
       if (result.success) {
-        toast.success('Ban uspjesno uklonjen');
+        toast.success("Ban uspjesno uklonjen");
         window.location.reload();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch (e: any) {
-      toast.error(e.message || 'Doslo je do greske');
+      toast.error(e.message || "Doslo je do greske");
     }
     setLoading(null);
   };
@@ -109,7 +142,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
   const handleDeleteUser = async (userId: string, username: string) => {
     if (
       !confirm(
-        `Jeste li sigurni da zelite TRAJNO obrisati korisnika "${username}"? Ova akcija se ne moze ponistiti!`
+        `Jeste li sigurni da zelite TRAJNO obrisati korisnika "${username}"? Ova akcija se ne moze ponistiti!`,
       )
     ) {
       return;
@@ -119,20 +152,20 @@ export function UserManagementClient({ users }: { users: User[] }) {
     try {
       const result = await deleteUser(userId);
       if (result.success) {
-        toast.success('Korisnik uspjesno obrisan');
+        toast.success("Korisnik uspjesno obrisan");
         window.location.reload();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch (e: any) {
-      toast.error(e.message || 'Doslo je do greske');
+      toast.error(e.message || "Doslo je do greske");
     }
     setLoading(null);
   };
 
   const handleWarnUser = async (userId: string) => {
     if (!warnReason.trim()) {
-      toast.error('Morate unijeti razlog upozorenja');
+      toast.error("Morate unijeti razlog upozorenja");
       return;
     }
 
@@ -140,23 +173,23 @@ export function UserManagementClient({ users }: { users: User[] }) {
     try {
       const result = await warnUser(userId, warnReason);
       setShowWarnDialog(null);
-      setWarnReason('');
+      setWarnReason("");
 
       if (result.success) {
-        toast.success('Upozorenje uspjesno poslano');
+        toast.success("Upozorenje uspjesno poslano");
         window.location.reload();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch (e: any) {
-      toast.error(e.message || 'Doslo je do greske');
+      toast.error(e.message || "Doslo je do greske");
     }
     setLoading(null);
   };
 
   const handleTimeoutUser = async (userId: string) => {
     if (!timeoutReason.trim()) {
-      toast.error('Morate unijeti razlog timeouta');
+      toast.error("Morate unijeti razlog timeouta");
       return;
     }
 
@@ -164,23 +197,23 @@ export function UserManagementClient({ users }: { users: User[] }) {
     try {
       const result = await timeoutUser(userId, timeoutReason, timeoutDuration);
       setShowTimeoutDialog(null);
-      setTimeoutReason('');
+      setTimeoutReason("");
       setTimeoutDuration(24);
 
       if (result.success) {
         toast.success(`Korisnik stavljen u timeout na ${timeoutDuration}h`);
         window.location.reload();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch (e: any) {
-      toast.error(e.message || 'Doslo je do greske');
+      toast.error(e.message || "Doslo je do greske");
     }
     setLoading(null);
   };
 
   const handleRemoveTimeout = async (userId: string) => {
-    if (!confirm('Jeste li sigurni da zelite ukloniti timeout?')) {
+    if (!confirm("Jeste li sigurni da zelite ukloniti timeout?")) {
       return;
     }
 
@@ -188,13 +221,13 @@ export function UserManagementClient({ users }: { users: User[] }) {
     try {
       const result = await removeTimeout(userId);
       if (result.success) {
-        toast.success('Timeout uspjesno uklonjen');
+        toast.success("Timeout uspjesno uklonjen");
         window.location.reload();
       } else {
-        toast.error(result.error || 'Doslo je do greske');
+        toast.error(result.error || "Doslo je do greske");
       }
     } catch (e: any) {
-      toast.error(e.message || 'Doslo je do greske');
+      toast.error(e.message || "Doslo je do greske");
     }
     setLoading(null);
   };
@@ -207,7 +240,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
 
   // Format remaining timeout time
   const formatTimeoutRemaining = (timeoutUntil: string) => {
-    const remaining = new Date(timeoutUntil).getTime() - Date.now();
+    const remaining = new Date(timeoutUntil).getTime() - now;
     const hours = Math.floor(remaining / (1000 * 60 * 60));
     const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
     if (hours > 0) return `${hours}h ${minutes}m`;
@@ -267,11 +300,14 @@ export function UserManagementClient({ users }: { users: User[] }) {
                 <tr
                   key={user.id}
                   className={`hover:bg-gray-50 dark:hover:bg-gray-700 ${
-                    user.is_banned ? 'bg-red-50 dark:bg-red-900/20' : ''
+                    user.is_banned ? "bg-red-50 dark:bg-red-900/20" : ""
                   }`}
                 >
                   <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
-                    <Link href={`/forum/user/${user.username}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                    <Link
+                      href={`/forum/user/${user.username}`}
+                      className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                    >
                       <Avatar
                         src={user.avatar_url}
                         alt={user.username}
@@ -297,13 +333,15 @@ export function UserManagementClient({ users }: { users: User[] }) {
                     <div className="flex flex-col gap-2">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium w-fit ${
-                          user.role === 'admin'
-                            ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
-                            : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                          user.role === "admin"
+                            ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+                            : "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
                         }`}
                       >
-                        {user.role === 'admin' && <Shield className="h-3 w-3" />}
-                        {user.role === 'admin' ? 'Admin' : 'Student'}
+                        {user.role === "admin" && (
+                          <Shield className="h-3 w-3" />
+                        )}
+                        {user.role === "admin" ? "Admin" : "Student"}
                       </span>
                       {user.is_banned && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 w-fit">
@@ -314,7 +352,8 @@ export function UserManagementClient({ users }: { users: User[] }) {
                       {isInTimeout(user) && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 w-fit">
                           <Clock className="h-3 w-3" />
-                          Timeout ({formatTimeoutRemaining(user.timeout_until!)})
+                          Timeout ({formatTimeoutRemaining(user.timeout_until!)}
+                          )
                         </span>
                       )}
                       {(user.warning_count || 0) > 0 && (
@@ -337,21 +376,27 @@ export function UserManagementClient({ users }: { users: User[] }) {
                         onClick={() =>
                           handleRoleChange(
                             user.id,
-                            user.role === 'admin' ? 'student' : 'admin'
+                            user.role === "admin" ? "student" : "admin",
                           )
                         }
                         disabled={loading === user.id}
                         className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        title={user.role === 'admin' ? 'Ukloni admin ulogu' : 'Postavi administratorom'}
+                        title={
+                          user.role === "admin"
+                            ? "Ukloni admin ulogu"
+                            : "Postavi administratorom"
+                        }
                       >
                         <Shield className="h-3 w-3" />
                         <span className="hidden md:inline">
-                          {user.role === 'admin' ? 'Ukloni Admin' : 'Postavi Admin'}
+                          {user.role === "admin"
+                            ? "Ukloni Admin"
+                            : "Postavi Admin"}
                         </span>
                       </button>
 
                       {/* Warning/Timeout/Ban buttons */}
-                      {user.role !== 'admin' && !user.is_banned && (
+                      {user.role !== "admin" && !user.is_banned && (
                         <>
                           {/* Warn button */}
                           <button
@@ -373,7 +418,9 @@ export function UserManagementClient({ users }: { users: User[] }) {
                               title="Ukloni timeout"
                             >
                               <X className="h-3 w-3" />
-                              <span className="hidden md:inline">Ukloni Timeout</span>
+                              <span className="hidden md:inline">
+                                Ukloni Timeout
+                              </span>
                             </button>
                           ) : (
                             <button
@@ -401,7 +448,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
                       )}
 
                       {/* Unban button for banned users */}
-                      {user.role !== 'admin' && user.is_banned && (
+                      {user.role !== "admin" && user.is_banned && (
                         <button
                           onClick={() => handleUnbanUser(user.id)}
                           disabled={loading === user.id}
@@ -451,11 +498,14 @@ export function UserManagementClient({ users }: { users: User[] }) {
               <div
                 key={user.id}
                 className={`p-4 space-y-3 ${
-                  user.is_banned ? 'bg-red-50 dark:bg-red-900/20' : ''
+                  user.is_banned ? "bg-red-50 dark:bg-red-900/20" : ""
                 }`}
               >
                 {/* User Header */}
-                <Link href={`/forum/user/${user.username}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                <Link
+                  href={`/forum/user/${user.username}`}
+                  className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                >
                   <Avatar
                     src={user.avatar_url}
                     alt={user.username}
@@ -475,13 +525,17 @@ export function UserManagementClient({ users }: { users: User[] }) {
                 {/* Email and Reputation */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <div className="text-gray-500 dark:text-gray-400 font-medium mb-0.5">Email</div>
+                    <div className="text-gray-500 dark:text-gray-400 font-medium mb-0.5">
+                      Email
+                    </div>
                     <div className="text-gray-900 dark:text-white break-all line-clamp-2">
                       {user.email}
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-500 dark:text-gray-400 font-medium mb-0.5">Reputacija</div>
+                    <div className="text-gray-500 dark:text-gray-400 font-medium mb-0.5">
+                      Reputacija
+                    </div>
                     <div className="text-gray-900 dark:text-white font-medium">
                       {user.reputation}
                     </div>
@@ -492,13 +546,13 @@ export function UserManagementClient({ users }: { users: User[] }) {
                 <div className="flex flex-wrap gap-2">
                   <span
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                      user.role === 'admin'
-                        ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
-                        : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                      user.role === "admin"
+                        ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+                        : "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
                     }`}
                   >
-                    {user.role === 'admin' && <Shield className="h-3 w-3" />}
-                    {user.role === 'admin' ? 'Admin' : 'Student'}
+                    {user.role === "admin" && <Shield className="h-3 w-3" />}
+                    {user.role === "admin" ? "Admin" : "Student"}
                   </span>
                   {user.is_banned && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
@@ -523,7 +577,8 @@ export function UserManagementClient({ users }: { users: User[] }) {
                 {/* Timeout Info */}
                 {isInTimeout(user) && (
                   <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-2 py-1 rounded">
-                    Timeout završava za {formatTimeoutRemaining(user.timeout_until!)}
+                    Timeout završava za{" "}
+                    {formatTimeoutRemaining(user.timeout_until!)}
                   </div>
                 )}
 
@@ -542,12 +597,16 @@ export function UserManagementClient({ users }: { users: User[] }) {
                       onClick={() =>
                         handleRoleChange(
                           user.id,
-                          user.role === 'admin' ? 'student' : 'admin'
+                          user.role === "admin" ? "student" : "admin",
                         )
                       }
                       disabled={loading === user.id}
                       className="inline-flex items-center justify-center gap-1 px-2 py-2 text-xs bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      title={user.role === 'admin' ? 'Ukloni admin ulogu' : 'Postavi administratorom'}
+                      title={
+                        user.role === "admin"
+                          ? "Ukloni admin ulogu"
+                          : "Postavi administratorom"
+                      }
                     >
                       <Shield className="h-4 w-4" />
                       <span>Admin</span>
@@ -566,7 +625,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
                   </div>
 
                   {/* Warning/Timeout/Ban buttons */}
-                  {user.role !== 'admin' && !user.is_banned && (
+                  {user.role !== "admin" && !user.is_banned && (
                     <div className="grid grid-cols-3 gap-2">
                       {/* Warn button */}
                       <button
@@ -616,7 +675,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
                   )}
 
                   {/* Unban button for banned users */}
-                  {user.role !== 'admin' && user.is_banned && (
+                  {user.role !== "admin" && user.is_banned && (
                     <button
                       onClick={() => handleUnbanUser(user.id)}
                       disabled={loading === user.id}
@@ -658,7 +717,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
               <button
                 onClick={() => {
                   setShowBanDialog(null);
-                  setBanReason('');
+                  setBanReason("");
                 }}
                 className="flex-1 sm:flex-none px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
               >
@@ -669,7 +728,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
                 disabled={loading === showBanDialog}
                 className="flex-1 sm:flex-none px-4 py-2 text-sm bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
               >
-                {loading === showBanDialog ? 'Bananje...' : 'Banaj'}
+                {loading === showBanDialog ? "Bananje..." : "Banaj"}
               </button>
             </div>
           </div>
@@ -700,7 +759,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
               <button
                 onClick={() => {
                   setShowWarnDialog(null);
-                  setWarnReason('');
+                  setWarnReason("");
                 }}
                 className="flex-1 sm:flex-none px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
               >
@@ -711,7 +770,9 @@ export function UserManagementClient({ users }: { users: User[] }) {
                 disabled={loading === showWarnDialog || !warnReason.trim()}
                 className="flex-1 sm:flex-none px-4 py-2 text-sm bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 disabled:opacity-50"
               >
-                {loading === showWarnDialog ? 'Slanje...' : 'Posalji upozorenje'}
+                {loading === showWarnDialog
+                  ? "Slanje..."
+                  : "Posalji upozorenje"}
               </button>
             </div>
           </div>
@@ -759,7 +820,7 @@ export function UserManagementClient({ users }: { users: User[] }) {
               <button
                 onClick={() => {
                   setShowTimeoutDialog(null);
-                  setTimeoutReason('');
+                  setTimeoutReason("");
                   setTimeoutDuration(24);
                 }}
                 className="flex-1 sm:flex-none px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -768,10 +829,14 @@ export function UserManagementClient({ users }: { users: User[] }) {
               </button>
               <button
                 onClick={() => handleTimeoutUser(showTimeoutDialog)}
-                disabled={loading === showTimeoutDialog || !timeoutReason.trim()}
+                disabled={
+                  loading === showTimeoutDialog || !timeoutReason.trim()
+                }
                 className="flex-1 sm:flex-none px-4 py-2 text-sm bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50"
               >
-                {loading === showTimeoutDialog ? 'Postavljanje...' : 'Postavi timeout'}
+                {loading === showTimeoutDialog
+                  ? "Postavljanje..."
+                  : "Postavi timeout"}
               </button>
             </div>
           </div>

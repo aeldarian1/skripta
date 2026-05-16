@@ -3,8 +3,8 @@
  * Use these utilities for all avatar and profile image rendering
  */
 
-import Image from 'next/image';
-import { CSSProperties } from 'react';
+import Image from "next/image";
+import { CSSProperties } from "react";
 
 /**
  * Predefined image sizes for responsive images
@@ -50,7 +50,7 @@ export function getOptimizedImageUrl(
     width?: number;
     height?: number;
     quality?: number;
-  }
+  },
 ) {
   return `${supabaseUrl}/storage/v1/object/public/${bucket}/${path}`;
 }
@@ -59,7 +59,7 @@ export function getOptimizedImageUrl(
  * Image loading strategies
  * Use `eager` for above-fold images, `lazy` for below-fold
  */
-export type ImageLoadingStrategy = 'eager' | 'lazy';
+export type ImageLoadingStrategy = "eager" | "lazy";
 
 /**
  * Next.js Image component configuration
@@ -67,6 +67,6 @@ export type ImageLoadingStrategy = 'eager' | 'lazy';
  */
 export const IMAGE_COMPONENT_CONFIG = {
   quality: 75, // 75% quality - good balance of size/quality
-  formats: ['image/avif', 'image/webp'], // Automatically serves best format
+  formats: ["image/avif", "image/webp"], // Automatically serves best format
   loader: undefined, // Uses Vercel's Image Optimization by default for production
 };

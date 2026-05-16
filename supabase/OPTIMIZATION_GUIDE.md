@@ -1,6 +1,7 @@
 # Supabase Database Optimization Guide
 
 ## Executive Summary
+
 This document provides comprehensive optimization recommendations for the Trikostura forum Supabase database based on analysis of the current schema and query patterns.
 
 ## 🚨 Critical Optimizations (Apply Immediately)
@@ -10,6 +11,7 @@ This document provides comprehensive optimization recommendations for the Trikos
 **Problem**: Subquery-based RLS policies execute on every row check, causing massive performance degradation at scale.
 
 **Current inefficient patterns** (found in schema.sql):
+
 ```sql
 -- ❌ BAD - Runs subquery for every row
 create policy "Only admins can update categories"
@@ -30,7 +32,7 @@ create policy "Only admins can update categories"
 CREATE OR REPLACE FUNCTION auth.is_admin()
 RETURNS boolean AS $$
   SELECT EXISTS (
-    SELECT 1 FROM profiles 
+    SELECT 1 FROM profiles
     WHERE id = auth.uid() AND role = 'admin'
   );
 $$ LANGUAGE sql STABLE SECURITY DEFINER;
@@ -60,13 +62,13 @@ CREATE POLICY "Only admins can insert categories"
 
 ```sql
 -- Add these immediately:
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_replies_parent_reply 
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_replies_parent_reply
   ON replies(parent_reply_id) WHERE parent_reply_id IS NOT NULL;
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_topics_last_reply_by 
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_topics_last_reply_by
   ON topics(last_reply_by) WHERE last_reply_by IS NOT NULL;
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_topic_views_user 
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_topic_views_user
   ON topic_views(user_id) WHERE user_id IS NOT NULL;
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_topic_views_topic_user
@@ -78,6 +80,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_topic_views_topic_user
 **Problem**: Current notification triggers can create N+1 queries and missing error handling.
 
 **Improved notification function**:
+
 ```sql
 CREATE OR REPLACE FUNCTION notify_topic_reply()
 RETURNS trigger AS $$
@@ -111,7 +114,7 @@ BEGIN
   -- Handle parent reply notification
   IF NEW.parent_reply_id IS NOT NULL THEN
     INSERT INTO notifications (user_id, type, title, message, link, actor_id, topic_id, reply_id)
-    SELECT 
+    SELECT
       r.author_id,
       'reply_to_reply',
       'Novi odgovor na tvoj komentar',
@@ -121,7 +124,7 @@ BEGIN
       NEW.topic_id,
       NEW.id
     FROM replies r
-    WHERE r.id = NEW.parent_reply_id 
+    WHERE r.id = NEW.parent_reply_id
       AND r.author_id != NEW.author_id
     ON CONFLICT DO NOTHING;
   END IF;
@@ -144,14 +147,14 @@ Add to your Supabase client configuration:
 
 ```typescript
 // lib/supabase/client.ts
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from "@supabase/supabase-js";
 
 export const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
   {
     db: {
-      schema: 'public',
+      schema: "public",
     },
     auth: {
       persistSession: true,
@@ -159,7 +162,7 @@ export const supabase = createClient(
     },
     global: {
       headers: {
-        'x-application-name': 'trikostura-forum',
+        "x-application-name": "trikostura-forum",
       },
     },
     // Enable statement timeout to prevent long-running queries
@@ -168,7 +171,7 @@ export const supabase = createClient(
         eventsPerSecond: 10,
       },
     },
-  }
+  },
 );
 
 // For server-side with connection pooling
@@ -177,13 +180,13 @@ export const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!,
   {
     db: {
-      schema: 'public',
+      schema: "public",
     },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
-  }
+  },
 );
 ```
 
@@ -192,6 +195,7 @@ export const supabaseAdmin = createClient(
 **Current issue**: Every view creates a row in topic_views table.
 
 **Better approach**:
+
 ```sql
 -- Add a view counter with rate limiting
 CREATE OR REPLACE FUNCTION increment_topic_view(
@@ -207,23 +211,23 @@ BEGIN
   IF p_user_id IS NOT NULL THEN
     SELECT created_at INTO v_last_view
     FROM topic_views
-    WHERE topic_id = p_topic_id 
+    WHERE topic_id = p_topic_id
       AND user_id = p_user_id
     ORDER BY created_at DESC
     LIMIT 1;
-    
+
     IF v_last_view IS NULL OR v_last_view < NOW() - INTERVAL '1 hour' THEN
       INSERT INTO topic_views (topic_id, user_id, ip_address)
       VALUES (p_topic_id, p_user_id, p_ip_address);
-      
-      UPDATE topics 
-      SET view_count = view_count + 1 
+
+      UPDATE topics
+      SET view_count = view_count + 1
       WHERE id = p_topic_id;
     END IF;
   ELSE
     -- Anonymous view, just increment
-    UPDATE topics 
-    SET view_count = view_count + 1 
+    UPDATE topics
+    SET view_count = view_count + 1
     WHERE id = p_topic_id;
   END IF;
 END;
@@ -235,7 +239,7 @@ $$ LANGUAGE plpgsql;
 ```sql
 -- Create materialized view for user statistics
 CREATE MATERIALIZED VIEW user_stats AS
-SELECT 
+SELECT
   p.id,
   p.username,
   COUNT(DISTINCT t.id) as topic_count,
@@ -266,7 +270,7 @@ When topics/replies exceed 100k rows:
 
 ```sql
 -- Convert topics to partitioned table by year
-CREATE TABLE topics_partitioned (LIKE topics INCLUDING ALL) 
+CREATE TABLE topics_partitioned (LIKE topics INCLUDING ALL)
 PARTITION BY RANGE (created_at);
 
 -- Create partitions
@@ -284,48 +288,53 @@ CREATE TABLE topics_2025 PARTITION OF topics_partitioned
 Apply these in Supabase Dashboard > Settings:
 
 **Database Settings:**
+
 - Statement timeout: `30s` (prevents runaway queries)
 - Idle transaction timeout: `10m`
 - Enable prepared statements caching
 
 **API Settings:**
+
 - Max rows: `1000` (prevent accidental large fetches)
 - Enable PostgREST connection pooling
 
 **Storage:**
+
 - Add aggressive CDN caching for avatars
 - Use image transformations: `width=200,height=200,quality=80`
 
 ### 9. Implement Query Patterns Best Practices
 
 **Bad pattern** (N+1 query):
+
 ```typescript
 // ❌ Fetches topics, then profiles separately
-const { data: topics } = await supabase
-  .from('topics')
-  .select('*');
+const { data: topics } = await supabase.from("topics").select("*");
 
 for (const topic of topics) {
   const { data: author } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', topic.author_id)
+    .from("profiles")
+    .select("*")
+    .eq("id", topic.author_id)
     .single();
 }
 ```
 
 **Good pattern** (single query with JOIN):
+
 ```typescript
 // ✅ Fetches everything in one query
 const { data: topics } = await supabase
-  .from('topics')
-  .select(`
+  .from("topics")
+  .select(
+    `
     *,
     author:profiles!topics_author_id_fkey(id, username, avatar_url),
     category:categories(id, name, slug, color),
     last_replier:profiles!topics_last_reply_by_fkey(id, username)
-  `)
-  .order('created_at', { ascending: false })
+  `,
+  )
+  .order("created_at", { ascending: false })
   .limit(20);
 ```
 
@@ -342,14 +351,14 @@ BEGIN
   VACUUM ANALYZE replies;
   VACUUM ANALYZE votes;
   VACUUM ANALYZE notifications;
-  
+
   -- Clean old notifications (older than 30 days and read)
-  DELETE FROM notifications 
-  WHERE is_read = true 
+  DELETE FROM notifications
+  WHERE is_read = true
     AND created_at < NOW() - INTERVAL '30 days';
-    
+
   -- Archive old topic views (optional)
-  DELETE FROM topic_views 
+  DELETE FROM topic_views
   WHERE created_at < NOW() - INTERVAL '90 days';
 END;
 $$ LANGUAGE plpgsql;
@@ -390,7 +399,7 @@ $$ LANGUAGE plpgsql;
 
 ## 🎯 Implementation Priority
 
-1. **Immediate (Today)**: 
+1. **Immediate (Today)**:
    - RLS policy optimization (#1)
    - Missing indexes (#2)
 
@@ -420,23 +429,23 @@ WHERE schemaname = 'public'
 ORDER BY tablename, indexname;
 
 -- Find missing indexes on foreign keys
-SELECT 
-  tc.table_name, 
+SELECT
+  tc.table_name,
   kcu.column_name,
   tc.constraint_type
 FROM information_schema.table_constraints tc
-JOIN information_schema.key_column_usage kcu 
+JOIN information_schema.key_column_usage kcu
   ON tc.constraint_name = kcu.constraint_name
 WHERE tc.constraint_type = 'FOREIGN KEY'
   AND tc.table_schema = 'public'
   AND NOT EXISTS (
-    SELECT 1 FROM pg_indexes 
-    WHERE tablename = tc.table_name 
+    SELECT 1 FROM pg_indexes
+    WHERE tablename = tc.table_name
       AND indexdef LIKE '%' || kcu.column_name || '%'
   );
 
 -- Check table sizes
-SELECT 
+SELECT
   schemaname,
   tablename,
   pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) AS size,
@@ -446,7 +455,7 @@ WHERE schemaname = 'public'
 ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
 
 -- Find slowest queries (requires pg_stat_statements extension)
-SELECT 
+SELECT
   query,
   calls,
   total_time,

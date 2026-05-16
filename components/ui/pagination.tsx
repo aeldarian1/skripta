@@ -1,9 +1,14 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from "lucide-react";
 
 interface PaginationProps {
   currentPage: number;
@@ -11,20 +16,24 @@ interface PaginationProps {
   baseUrl: string;
 }
 
-export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps) {
+export function Pagination({
+  currentPage,
+  totalPages,
+  baseUrl,
+}: PaginationProps) {
   const searchParams = useSearchParams();
 
   if (totalPages <= 1) return null;
 
   const createPageUrl = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('page', page.toString());
+    params.set("page", page.toString());
     return `${baseUrl}?${params.toString()}`;
   };
 
   // Generate page numbers to show
   const getPageNumbers = () => {
-    const pages: (number | 'ellipsis')[] = [];
+    const pages: (number | "ellipsis")[] = [];
     const showPages = 5; // Max pages to show
 
     if (totalPages <= showPages + 2) {
@@ -37,7 +46,7 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
       pages.push(1);
 
       if (currentPage > 3) {
-        pages.push('ellipsis');
+        pages.push("ellipsis");
       }
 
       // Show pages around current
@@ -49,7 +58,7 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
       }
 
       if (currentPage < totalPages - 2) {
-        pages.push('ellipsis');
+        pages.push("ellipsis");
       }
 
       // Always show last page
@@ -78,7 +87,10 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
       </Link>
 
       {/* Previous page */}
-      <Link href={createPageUrl(Math.max(1, currentPage - 1))} aria-disabled={currentPage === 1}>
+      <Link
+        href={createPageUrl(Math.max(1, currentPage - 1))}
+        aria-disabled={currentPage === 1}
+      >
         <Button
           variant="outline"
           size="sm"
@@ -92,7 +104,7 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
       {/* Page numbers */}
       <div className="flex items-center gap-1">
         {pages.map((page, idx) => {
-          if (page === 'ellipsis') {
+          if (page === "ellipsis") {
             return (
               <span key={`ellipsis-${idx}`} className="px-2 text-gray-400">
                 ...
@@ -103,7 +115,7 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
           return (
             <Link key={page} href={createPageUrl(page)}>
               <Button
-                variant={currentPage === page ? 'default' : 'outline'}
+                variant={currentPage === page ? "default" : "outline"}
                 size="sm"
                 className="h-9 w-9 p-0"
               >
@@ -115,7 +127,10 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
       </div>
 
       {/* Next page */}
-      <Link href={createPageUrl(Math.min(totalPages, currentPage + 1))} aria-disabled={currentPage === totalPages}>
+      <Link
+        href={createPageUrl(Math.min(totalPages, currentPage + 1))}
+        aria-disabled={currentPage === totalPages}
+      >
         <Button
           variant="outline"
           size="sm"
@@ -127,7 +142,10 @@ export function Pagination({ currentPage, totalPages, baseUrl }: PaginationProps
       </Link>
 
       {/* Last page */}
-      <Link href={createPageUrl(totalPages)} aria-disabled={currentPage === totalPages}>
+      <Link
+        href={createPageUrl(totalPages)}
+        aria-disabled={currentPage === totalPages}
+      >
         <Button
           variant="outline"
           size="sm"

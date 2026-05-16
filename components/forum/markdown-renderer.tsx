@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { memo, lazy, Suspense } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
-import rehypeSanitize from 'rehype-sanitize';
+import { memo, lazy, Suspense } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 
 interface MarkdownRendererProps {
   content: string;
@@ -13,14 +13,19 @@ interface MarkdownRendererProps {
 
 // Lazy-load syntax highlighter (heavy dependency, only needed for code blocks)
 const SyntaxHighlighter = lazy(() =>
-  import('react-syntax-highlighter').then((mod) => ({
+  import("react-syntax-highlighter").then((mod) => ({
     default: mod.Prism,
-  }))
+  })),
 );
 
-export const MarkdownRenderer = memo(function MarkdownRenderer({ content, className = '' }: MarkdownRendererProps) {
+export const MarkdownRenderer = memo(function MarkdownRenderer({
+  content,
+  className = "",
+}: MarkdownRendererProps) {
   return (
-    <div className={`prose dark:prose-invert max-w-none wrap-break-word ${className}`}>
+    <div
+      className={`prose dark:prose-invert max-w-none wrap-break-word ${className}`}
+    >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeSanitize]}
@@ -48,7 +53,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({ content, classN
           },
           // Syntax highlighting for code blocks
           code({ node, inline, className, children, ...props }: any) {
-            const match = /language-(\w+)/.exec(className || '');
+            const match = /language-(\w+)/.exec(className || "");
             return !inline && match ? (
               <Suspense
                 fallback={
@@ -62,13 +67,13 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({ content, classN
                     language={match[1]}
                     PreTag="div"
                     customStyle={{
-                      background: '#282c34',
-                      padding: '1rem',
-                      borderRadius: '0.375rem',
+                      background: "#282c34",
+                      padding: "1rem",
+                      borderRadius: "0.375rem",
                     }}
                     {...props}
                   >
-                    {String(children).replace(/\n$/, '')}
+                    {String(children).replace(/\n$/, "")}
                   </SyntaxHighlighter>
                 </div>
               </Suspense>
@@ -88,7 +93,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({ content, classN
 
 // Safely process text content to highlight @mentions
 function processTextWithMentions(children: any): any {
-  if (typeof children === 'string') {
+  if (typeof children === "string") {
     const parts = children.split(/(@[a-zA-Z0-9_-]+)/g);
     return parts.map((part, i) => {
       if (part.match(/^@[a-zA-Z0-9_-]+$/)) {
@@ -107,7 +112,7 @@ function processTextWithMentions(children: any): any {
 
   if (Array.isArray(children)) {
     return children.map((child, i) => {
-      if (typeof child === 'string') {
+      if (typeof child === "string") {
         return <span key={i}>{processTextWithMentions(child)}</span>;
       }
       return child;

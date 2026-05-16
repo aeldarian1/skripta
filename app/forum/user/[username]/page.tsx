@@ -1,19 +1,42 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { Calendar, MessageSquare, User as UserIcon, Github, Linkedin, Globe, Twitter, Edit, TrendingUp, Award, Star, Sparkles, Trophy, Target, Zap, BookOpen, CheckCircle, Mail, Users } from 'lucide-react';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Avatar } from '@/components/ui/avatar';
-import { SendMessageButton } from '@/components/messages/send-message-button';
-import { FollowButton } from '@/components/user/follow-button';
-import { Breadcrumb } from '@/components/forum/breadcrumb';
-import { getFollowStatus } from '../actions';
-import { getUserAchievements, checkAndAwardAchievements } from '@/lib/achievements';
-import { BadgeShowcaseComponent } from '@/components/gamification/badge-showcase';
-import { ActivityCalendar } from '@/components/gamification/activity-calendar';
-import { StatsDashboard } from '@/components/gamification/stats-dashboard';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  Calendar,
+  MessageSquare,
+  User as UserIcon,
+  Github,
+  Linkedin,
+  Globe,
+  Twitter,
+  Edit,
+  TrendingUp,
+  Award,
+  Star,
+  Sparkles,
+  Trophy,
+  Target,
+  Zap,
+  BookOpen,
+  CheckCircle,
+  Mail,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { SendMessageButton } from "@/components/messages/send-message-button";
+import { FollowButton } from "@/components/user/follow-button";
+import { Breadcrumb } from "@/components/forum/breadcrumb";
+import { getFollowStatus } from "../actions";
+import {
+  getUserAchievements,
+  checkAndAwardAchievements,
+} from "@/lib/achievements";
+import { BadgeShowcaseComponent } from "@/components/gamification/badge-showcase";
+import { ActivityCalendar } from "@/components/gamification/activity-calendar";
+import { StatsDashboard } from "@/components/gamification/stats-dashboard";
 
 interface PageProps {
   params: Promise<{ username: string }>;
@@ -41,14 +64,16 @@ export default async function Page({ params }: PageProps) {
 
   // Get user profile with university, faculty and study program data
   const { data: profile }: { data: any } = await supabase
-    .from('profiles')
-    .select(`
+    .from("profiles")
+    .select(
+      `
       *,
       university:universities(id, name, slug, city),
       faculty:faculties(id, name, slug, abbreviation),
       study_program:study_programs(id, name, abbreviation, degree_level)
-    `)
-    .eq('username', username)
+    `,
+    )
+    .eq("username", username)
     .single();
 
   if (!profile) {
@@ -65,44 +90,44 @@ export default async function Page({ params }: PageProps) {
     achievements,
     { data: activityData },
     { count: totalTopics },
-    { count: totalReplies }
+    { count: totalReplies },
   ] = await Promise.all([
     !isOwnProfile && user
       ? getFollowStatus(profile.id)
       : Promise.resolve({ isFollowing: false }),
     // Topics with category in ONE query
     supabase
-      .from('topics')
-      .select('*, category:categories(id, name, slug, color)')
-      .eq('author_id', profile.id)
-      .order('created_at', { ascending: false })
+      .from("topics")
+      .select("*, category:categories(id, name, slug, color)")
+      .eq("author_id", profile.id)
+      .order("created_at", { ascending: false })
       .limit(10),
     // Replies with topic in ONE query
     supabase
-      .from('replies')
-      .select('*, topic:topics(id, title, slug)')
-      .eq('author_id', profile.id)
-      .order('created_at', { ascending: false })
+      .from("replies")
+      .select("*, topic:topics(id, title, slug)")
+      .eq("author_id", profile.id)
+      .order("created_at", { ascending: false })
       .limit(10),
     // Check and award achievements BEFORE returning (blocking)
-    checkAndAwardAchievements(profile.id).then(() => 
-      getUserAchievements(profile.id)
+    checkAndAwardAchievements(profile.id).then(() =>
+      getUserAchievements(profile.id),
     ),
     supabase
-      .from('user_activity')
-      .select('activity_date, topics_count, replies_count')
-      .eq('user_id', profile.id)
-      .order('activity_date', { ascending: false })
+      .from("user_activity")
+      .select("activity_date, topics_count, replies_count")
+      .eq("user_id", profile.id)
+      .order("activity_date", { ascending: false })
       .limit(365), // Only last year for performance
     // Count queries are cheap
     supabase
-      .from('topics')
-      .select('*', { count: 'exact', head: true })
-      .eq('author_id', profile.id),
+      .from("topics")
+      .select("*", { count: "exact", head: true })
+      .eq("author_id", profile.id),
     supabase
-      .from('replies')
-      .select('*', { count: 'exact', head: true })
-      .eq('author_id', profile.id)
+      .from("replies")
+      .select("*", { count: "exact", head: true })
+      .eq("author_id", profile.id),
   ]);
 
   const { isFollowing } = followStatus;
@@ -111,14 +136,20 @@ export default async function Page({ params }: PageProps) {
   const topicCount = totalTopics || 0;
   const replyCount = totalReplies || 0;
 
-  const profileColor = profile.profile_color || '#3B82F6';
-  const skills = profile.skills ? profile.skills.split(',').map((s: string) => s.trim()).filter(Boolean) : [];
+  const profileColor = profile.profile_color || "#3B82F6";
+  const skills = profile.skills
+    ? profile.skills
+        .split(",")
+        .map((s: string) => s.trim())
+        .filter(Boolean)
+    : [];
 
   // Process activity data for calendar
-  const activity = activityData?.map((a: any) => ({
-    date: a.activity_date,
-    count: a.topics_count + a.replies_count,
-  })) || [];
+  const activity =
+    activityData?.map((a: any) => ({
+      date: a.activity_date,
+      count: a.topics_count + a.replies_count,
+    })) || [];
 
   // Calculate streaks
   const calculateStreak = (dates: string[]): number => {
@@ -131,7 +162,7 @@ export default async function Page({ params }: PageProps) {
     for (let i = 0; i < sortedDates.length; i++) {
       const expectedDate = new Date(today);
       expectedDate.setDate(expectedDate.getDate() - i);
-      const expectedDateStr = expectedDate.toISOString().split('T')[0];
+      const expectedDateStr = expectedDate.toISOString().split("T")[0];
 
       if (sortedDates[i] === expectedDateStr) {
         streak++;
@@ -171,12 +202,18 @@ export default async function Page({ params }: PageProps) {
   const longestStreak = calculateLongestStreak(activityDates);
 
   // Calculate lightweight stats from limited data
-  const totalViews = topics?.reduce((sum: number, t: any) => sum + (t.view_count || 0), 0) || 0;
-  const totalUpvotes = replies?.reduce((sum: number, r: any) => sum + (r.upvotes || 0), 0) || 0;
-  const solutionsMarked = replies?.filter((r: any) => r.is_solution).length || 0;
+  const totalViews =
+    topics?.reduce((sum: number, t: any) => sum + (t.view_count || 0), 0) || 0;
+  const totalUpvotes =
+    replies?.reduce((sum: number, r: any) => sum + (r.upvotes || 0), 0) || 0;
+  const solutionsMarked =
+    replies?.filter((r: any) => r.is_solution).length || 0;
 
   // Topics by category (from limited set)
-  const topicsByCategoryMap = new Map<string, { category: string; color: string; count: number }>();
+  const topicsByCategoryMap = new Map<
+    string,
+    { category: string; color: string; count: number }
+  >();
   topics?.forEach((topic: any) => {
     const catId = topic.category?.id;
     if (catId) {
@@ -187,14 +224,15 @@ export default async function Page({ params }: PageProps) {
         topicsByCategoryMap.set(catId, {
           category: topic.category.name,
           color: topic.category.color,
-          count: 1
+          count: 1,
         });
       }
     }
   });
 
-  const topicsByCategory = Array.from(topicsByCategoryMap.values())
-    .sort((a, b) => b.count - a.count);
+  const topicsByCategory = Array.from(topicsByCategoryMap.values()).sort(
+    (a, b) => b.count - a.count,
+  );
 
   const stats = {
     totalViews,
@@ -211,11 +249,35 @@ export default async function Page({ params }: PageProps) {
 
   // Determine rank badge
   const getRankBadge = () => {
-    if (reputation >= 1000) return { name: 'Legenda', icon: Trophy, color: 'from-yellow-400 to-orange-500' };
-    if (reputation >= 500) return { name: 'Ekspert', icon: Star, color: 'from-purple-400 to-pink-500' };
-    if (reputation >= 250) return { name: 'Stručnjak', icon: Award, color: 'from-blue-400 to-cyan-500' };
-    if (reputation >= 100) return { name: 'Aktivan', icon: Zap, color: 'from-green-400 to-emerald-500' };
-    return { name: 'Početnik', icon: Target, color: 'from-gray-400 to-gray-500' };
+    if (reputation >= 1000)
+      return {
+        name: "Legenda",
+        icon: Trophy,
+        color: "from-yellow-400 to-orange-500",
+      };
+    if (reputation >= 500)
+      return {
+        name: "Ekspert",
+        icon: Star,
+        color: "from-purple-400 to-pink-500",
+      };
+    if (reputation >= 250)
+      return {
+        name: "Stručnjak",
+        icon: Award,
+        color: "from-blue-400 to-cyan-500",
+      };
+    if (reputation >= 100)
+      return {
+        name: "Aktivan",
+        icon: Zap,
+        color: "from-green-400 to-emerald-500",
+      };
+    return {
+      name: "Početnik",
+      icon: Target,
+      color: "from-gray-400 to-gray-500",
+    };
   };
 
   const rankBadge = getRankBadge();
@@ -225,8 +287,8 @@ export default async function Page({ params }: PageProps) {
       {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
-          { label: 'Forum', href: '/forum' },
-          { label: 'Korisnici', href: '/forum/users' },
+          { label: "Forum", href: "/forum" },
+          { label: "Korisnici", href: "/forum/users" },
           { label: profile.username },
         ]}
       />
@@ -263,7 +325,9 @@ export default async function Page({ params }: PageProps) {
 
         {/* Rank Badge Overlay */}
         <div className="absolute top-4 right-4">
-          <div className={`px-4 py-2 rounded-full bg-gradient-to-r ${rankBadge.color} text-white font-bold text-sm shadow-lg backdrop-blur-sm flex items-center gap-2`}>
+          <div
+            className={`px-4 py-2 rounded-full bg-gradient-to-r ${rankBadge.color} text-white font-bold text-sm shadow-lg backdrop-blur-sm flex items-center gap-2`}
+          >
             <rankBadge.icon className="w-4 h-4" />
             {rankBadge.name}
           </div>
@@ -299,20 +363,23 @@ export default async function Page({ params }: PageProps) {
                     <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent break-words">
                       {profile.username}
                     </h1>
-                    {profile.role === 'admin' && (
+                    {profile.role === "admin" && (
                       <span className="px-3 py-1 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg text-xs font-bold shadow-lg flex items-center gap-1">
                         <Sparkles className="w-3 h-3" />
                         ADMIN
                       </span>
                     )}
-                    {profile.role === 'moderator' && (
+                    {profile.role === "moderator" && (
                       <span className="px-3 py-1 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg text-xs font-bold shadow-lg flex items-center gap-1">
                         <Star className="w-3 h-3" />
                         MODERATOR
                       </span>
                     )}
                     {profile.email_verified && (
-                      <span className="px-3 py-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg text-xs font-bold shadow-lg flex items-center gap-1" title="Verificirani email">
+                      <span
+                        className="px-3 py-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg text-xs font-bold shadow-lg flex items-center gap-1"
+                        title="Verificirani email"
+                      >
                         <CheckCircle className="w-3 h-3" />
                         VERIFICIRAN
                       </span>
@@ -325,28 +392,40 @@ export default async function Page({ params }: PageProps) {
                   )}
                   <div className="flex items-center justify-center sm:justify-start gap-2 text-sm text-gray-500 dark:text-gray-400">
                     <Calendar className="w-4 h-4" />
-                    <span>Član od {new Date(profile.created_at).toLocaleDateString('hr-HR')}</span>
+                    <span>
+                      Član od{" "}
+                      {new Date(profile.created_at).toLocaleDateString("hr-HR")}
+                    </span>
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                   {isOwnProfile ? (
-                    <Link href={`/forum/user/${username}/edit`} className="w-full sm:w-auto">
-                      <Button variant="gradient" size="lg" className="w-full sm:w-auto shadow-lg hover:shadow-xl transition-all">
+                    <Link
+                      href={`/forum/user/${username}/edit`}
+                      className="w-full sm:w-auto"
+                    >
+                      <Button
+                        variant="gradient"
+                        size="lg"
+                        className="w-full sm:w-auto shadow-lg hover:shadow-xl transition-all"
+                      >
                         <Edit className="w-4 h-4 mr-2" />
                         Uredi Profil
                       </Button>
                     </Link>
-                  ) : user && (
-                    <>
-                      <FollowButton
-                        targetUserId={profile.id}
-                        initialIsFollowing={isFollowing}
-                      />
-                      <SendMessageButton
-                        targetUserId={profile.id}
-                        targetUsername={profile.username}
-                      />
-                    </>
+                  ) : (
+                    user && (
+                      <>
+                        <FollowButton
+                          targetUserId={profile.id}
+                          initialIsFollowing={isFollowing}
+                        />
+                        <SendMessageButton
+                          targetUserId={profile.id}
+                          targetUsername={profile.username}
+                        />
+                      </>
+                    )
                   )}
                 </div>
               </div>
@@ -382,7 +461,10 @@ export default async function Page({ params }: PageProps) {
               </div>
 
               {/* Social Links */}
-              {(profile.github_url || profile.linkedin_url || profile.website_url || profile.twitter_url) && (
+              {(profile.github_url ||
+                profile.linkedin_url ||
+                profile.website_url ||
+                profile.twitter_url) && (
                 <div className="flex justify-center sm:justify-start gap-3">
                   {profile.github_url && (
                     <a
@@ -434,44 +516,72 @@ export default async function Page({ params }: PageProps) {
           </div>
 
           {/* Academic Info */}
-          {(profile.university || profile.faculty || profile.study_program || profile.year_of_study || profile.graduation_year) && (
+          {(profile.university ||
+            profile.faculty ||
+            profile.study_program ||
+            profile.year_of_study ||
+            profile.graduation_year) && (
             <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2 mb-4">
                 <BookOpen className="w-5 h-5 text-blue-600" />
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Akademske Informacije</h3>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Akademske Informacije
+                </h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {profile.university && (
                   <div className="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-800">
-                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wide">Sveučilište</span>
-                    <p className="font-bold text-gray-900 dark:text-white mt-1">{profile.university.name}</p>
+                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wide">
+                      Sveučilište
+                    </span>
+                    <p className="font-bold text-gray-900 dark:text-white mt-1">
+                      {profile.university.name}
+                    </p>
                   </div>
                 )}
                 {profile.faculty && (
                   <div className="p-4 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900/20 dark:to-indigo-800/20 border border-indigo-200 dark:border-indigo-800">
-                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wide">Fakultet</span>
-                    <p className="font-bold text-gray-900 dark:text-white mt-1">{profile.faculty.name}</p>
+                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wide">
+                      Fakultet
+                    </span>
+                    <p className="font-bold text-gray-900 dark:text-white mt-1">
+                      {profile.faculty.name}
+                    </p>
                   </div>
                 )}
                 {profile.study_program && (
                   <div className="p-4 rounded-xl bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border border-purple-200 dark:border-purple-800">
-                    <span className="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wide">Program</span>
-                    <p className="font-bold text-gray-900 dark:text-white mt-1">{profile.study_program.name}</p>
+                    <span className="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wide">
+                      Program
+                    </span>
+                    <p className="font-bold text-gray-900 dark:text-white mt-1">
+                      {profile.study_program.name}
+                    </p>
                     {profile.study_program.abbreviation && (
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">({profile.study_program.abbreviation})</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                        ({profile.study_program.abbreviation})
+                      </p>
                     )}
                   </div>
                 )}
                 {profile.year_of_study && (
                   <div className="p-4 rounded-xl bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border border-green-200 dark:border-green-800">
-                    <span className="text-xs font-semibold text-green-600 dark:text-green-400 uppercase tracking-wide">Godina</span>
-                    <p className="font-bold text-gray-900 dark:text-white mt-1">{profile.year_of_study}. godina</p>
+                    <span className="text-xs font-semibold text-green-600 dark:text-green-400 uppercase tracking-wide">
+                      Godina
+                    </span>
+                    <p className="font-bold text-gray-900 dark:text-white mt-1">
+                      {profile.year_of_study}. godina
+                    </p>
                   </div>
                 )}
                 {profile.graduation_year && (
                   <div className="p-4 rounded-xl bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border border-orange-200 dark:border-orange-800">
-                    <span className="text-xs font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wide">Završetak</span>
-                    <p className="font-bold text-gray-900 dark:text-white mt-1">{profile.graduation_year}</p>
+                    <span className="text-xs font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wide">
+                      Završetak
+                    </span>
+                    <p className="font-bold text-gray-900 dark:text-white mt-1">
+                      {profile.graduation_year}
+                    </p>
                   </div>
                 )}
               </div>
@@ -483,10 +593,14 @@ export default async function Page({ params }: PageProps) {
             <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2 mb-4">
                 <Sparkles className="w-5 h-5 text-purple-600" />
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Akademski Interesi</h3>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Akademski Interesi
+                </h3>
               </div>
               <div className="p-6 rounded-2xl bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border border-purple-200 dark:border-purple-800">
-                <p className="text-base text-gray-700 dark:text-gray-300 break-words whitespace-pre-wrap leading-relaxed">{profile.academic_interests}</p>
+                <p className="text-base text-gray-700 dark:text-gray-300 break-words whitespace-pre-wrap leading-relaxed">
+                  {profile.academic_interests}
+                </p>
               </div>
             </div>
           )}
@@ -496,7 +610,9 @@ export default async function Page({ params }: PageProps) {
             <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2 mb-4">
                 <Zap className="w-5 h-5 text-yellow-600" />
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Vještine i Tehnologije</h3>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Vještine i Tehnologije
+                </h3>
               </div>
               <div className="flex flex-wrap gap-3">
                 {skills.map((skill: string, index: number) => (
@@ -525,7 +641,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-br from-red-600 to-pink-600 bg-clip-text text-transparent mb-1">
                   {topicCount}
                 </div>
-                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">Teme</div>
+                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Teme
+                </div>
               </div>
             </div>
 
@@ -536,7 +654,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-br from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-1">
                   {replyCount}
                 </div>
-                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">Odgovori</div>
+                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Odgovori
+                </div>
               </div>
             </div>
 
@@ -547,7 +667,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-br from-yellow-600 to-orange-600 bg-clip-text text-transparent mb-1">
                   {profile.reputation || 0}
                 </div>
-                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">Reputacija</div>
+                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Reputacija
+                </div>
               </div>
             </div>
 
@@ -558,7 +680,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-br from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-1">
                   {topicCount + replyCount}
                 </div>
-                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">Aktivnosti</div>
+                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Aktivnosti
+                </div>
               </div>
             </div>
 
@@ -569,7 +693,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-br from-green-600 to-emerald-600 bg-clip-text text-transparent mb-1">
                   {profile.follower_count || 0}
                 </div>
-                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">Pratitelja</div>
+                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Pratitelja
+                </div>
               </div>
             </div>
 
@@ -580,7 +706,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-br from-pink-600 to-rose-600 bg-clip-text text-transparent mb-1">
                   {profile.following_count || 0}
                 </div>
-                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">Prati</div>
+                <div className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Prati
+                </div>
               </div>
             </div>
           </div>
@@ -618,7 +746,10 @@ export default async function Page({ params }: PageProps) {
             {topics && topics.length > 0 ? (
               <div className="space-y-4">
                 {topics.map((topic: any) => (
-                  <div key={topic.id} className="group p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+                  <div
+                    key={topic.id}
+                    className="group p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700"
+                  >
                     <Link
                       href={`/forum/topic/${topic.slug}`}
                       className="font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block mb-2 leading-tight"
@@ -629,7 +760,7 @@ export default async function Page({ params }: PageProps) {
                       <span
                         className="px-3 py-1 text-xs font-bold rounded-lg shadow-sm"
                         style={{
-                          backgroundColor: topic.category?.color + '20',
+                          backgroundColor: topic.category?.color + "20",
                           color: topic.category?.color,
                         }}
                       >
@@ -639,7 +770,9 @@ export default async function Page({ params }: PageProps) {
                         <MessageSquare className="w-3.5 h-3.5" />
                         {topic.reply_count}
                       </span>
-                      <span className="text-xs">{new Date(topic.created_at).toLocaleDateString('hr-HR')}</span>
+                      <span className="text-xs">
+                        {new Date(topic.created_at).toLocaleDateString("hr-HR")}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -649,7 +782,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
                   <MessageSquare className="w-8 h-8 text-gray-400 dark:text-gray-500" />
                 </div>
-                <p className="text-gray-500 dark:text-gray-400 font-medium">Još nema tema</p>
+                <p className="text-gray-500 dark:text-gray-400 font-medium">
+                  Još nema tema
+                </p>
               </div>
             )}
           </CardContent>
@@ -669,18 +804,26 @@ export default async function Page({ params }: PageProps) {
             {replies && replies.length > 0 ? (
               <div className="space-y-4">
                 {replies.map((reply: any) => (
-                  <div key={reply.id} className="group p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
+                  <div
+                    key={reply.id}
+                    className="group p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700"
+                  >
                     <Link
                       href={`/forum/topic/${reply.topic.slug}`}
                       className="text-sm text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block mb-2"
                     >
-                      Odgovor u: <span className="font-bold text-gray-900 dark:text-white">{reply.topic.title}</span>
+                      Odgovor u:{" "}
+                      <span className="font-bold text-gray-900 dark:text-white">
+                        {reply.topic.title}
+                      </span>
                     </Link>
                     <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2 mb-3 leading-relaxed">
                       {reply.content}
                     </p>
                     <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
-                      <span className="font-medium">{new Date(reply.created_at).toLocaleDateString('hr-HR')}</span>
+                      <span className="font-medium">
+                        {new Date(reply.created_at).toLocaleDateString("hr-HR")}
+                      </span>
                       <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 font-semibold">
                         👍 {reply.upvotes || 0}
                       </span>
@@ -693,7 +836,9 @@ export default async function Page({ params }: PageProps) {
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
                   <UserIcon className="w-8 h-8 text-gray-400 dark:text-gray-500" />
                 </div>
-                <p className="text-gray-500 dark:text-gray-400 font-medium">Još nema odgovora</p>
+                <p className="text-gray-500 dark:text-gray-400 font-medium">
+                  Još nema odgovora
+                </p>
               </div>
             )}
           </CardContent>

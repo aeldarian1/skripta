@@ -1,16 +1,17 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { X, Download } from 'lucide-react';
-import { Button } from './button';
+import { useEffect, useState } from "react";
+import { X, Download } from "lucide-react";
+import { Button } from "./button";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
 export function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
 
   useEffect(() => {
@@ -19,15 +20,15 @@ export function InstallPrompt() {
       setDeferredPrompt(e as BeforeInstallPromptEvent);
 
       // Show prompt after 30 seconds if user hasn't dismissed it before
-      const hasSeenPrompt = localStorage.getItem('pwa-install-dismissed');
+      const hasSeenPrompt = localStorage.getItem("pwa-install-dismissed");
       if (!hasSeenPrompt) {
         setTimeout(() => setShowPrompt(true), 30000);
       }
     };
 
-    window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener("beforeinstallprompt", handler);
 
-    return () => window.removeEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
   const handleInstall = async () => {
@@ -36,7 +37,7 @@ export function InstallPrompt() {
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
 
-    if (outcome === 'accepted') {
+    if (outcome === "accepted") {
       setDeferredPrompt(null);
       setShowPrompt(false);
     }
@@ -44,7 +45,7 @@ export function InstallPrompt() {
 
   const handleDismiss = () => {
     setShowPrompt(false);
-    localStorage.setItem('pwa-install-dismissed', 'true');
+    localStorage.setItem("pwa-install-dismissed", "true");
   };
 
   if (!showPrompt || !deferredPrompt) return null;
@@ -70,7 +71,8 @@ export function InstallPrompt() {
               Instaliraj Skriptu
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              Dodaj aplikaciju na početni ekran za brži pristup i bolji doživljaj.
+              Dodaj aplikaciju na početni ekran za brži pristup i bolji
+              doživljaj.
             </p>
 
             <div className="flex gap-2">
@@ -82,11 +84,7 @@ export function InstallPrompt() {
               >
                 Instaliraj
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleDismiss}
-              >
+              <Button size="sm" variant="ghost" onClick={handleDismiss}>
                 Možda kasnije
               </Button>
             </div>

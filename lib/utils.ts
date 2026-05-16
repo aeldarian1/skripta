@@ -10,7 +10,7 @@ export function formatDistanceToNow(date: string | Date): string {
   const past = new Date(date);
   const seconds = Math.floor((now.getTime() - past.getTime()) / 1000);
 
-  if (seconds < 60) return 'upravo sad';
+  if (seconds < 60) return "upravo sad";
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `prije ${minutes} min`;
   const hours = Math.floor(minutes / 60);
@@ -27,7 +27,7 @@ export function formatDistanceToNow(date: string | Date): string {
 
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null;
 
@@ -46,23 +46,31 @@ export function debounce<T extends (...args: any[]) => any>(
 
 export function generateSlug(title: string): string {
   const croatianMap: Record<string, string> = {
-    'č': 'c', 'ć': 'c', 'đ': 'd', 'š': 's', 'ž': 'z',
-    'Č': 'c', 'Ć': 'c', 'Đ': 'd', 'Š': 's', 'Ž': 'z',
+    č: "c",
+    ć: "c",
+    đ: "d",
+    š: "s",
+    ž: "z",
+    Č: "c",
+    Ć: "c",
+    Đ: "d",
+    Š: "s",
+    Ž: "z",
   };
 
   let slug = title.toLowerCase();
 
   // Replace Croatian characters
   for (const [char, replacement] of Object.entries(croatianMap)) {
-    slug = slug.replace(new RegExp(char, 'g'), replacement);
+    slug = slug.replace(new RegExp(char, "g"), replacement);
   }
 
   // Replace spaces and special chars with hyphens, remove non-alphanumeric
   slug = slug
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 
   // Add timestamp for uniqueness
   const timestamp = Date.now().toString(36);

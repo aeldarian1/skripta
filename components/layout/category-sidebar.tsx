@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Card } from '@/components/ui/card';
-import { ChevronRight, Folder } from 'lucide-react';
-import { useState } from 'react';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Card } from "@/components/ui/card";
+import { ChevronRight, Folder } from "lucide-react";
+import { useState } from "react";
 
 interface Category {
   id: string;
@@ -26,7 +26,8 @@ export function CategorySidebar({ categories }: CategorySidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   // Checks if we're on a category page
-  const isOnCategory = (slug: string) => pathname?.includes(`/category/${slug}`);
+  const isOnCategory = (slug: string) =>
+    pathname?.includes(`/category/${slug}`);
 
   return (
     <aside className="hidden lg:block lg:w-64 xl:w-72 flex-shrink-0">
@@ -37,15 +38,17 @@ export function CategorySidebar({ categories }: CategorySidebarProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Folder className="w-5 h-5 text-primary" />
-                <h3 className="font-bold text-gray-900 dark:text-white">Kategorije</h3>
+                <h3 className="font-bold text-gray-900 dark:text-white">
+                  Kategorije
+                </h3>
               </div>
               <button
                 onClick={() => setIsCollapsed(!isCollapsed)}
                 className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
-                aria-label={isCollapsed ? 'Proširi' : 'Smanji'}
+                aria-label={isCollapsed ? "Proširi" : "Smanji"}
               >
                 <ChevronRight
-                  className={`w-4 h-4 transition-transform ${isCollapsed ? '' : 'rotate-90'}`}
+                  className={`w-4 h-4 transition-transform ${isCollapsed ? "" : "rotate-90"}`}
                 />
               </button>
             </div>
@@ -62,27 +65,31 @@ export function CategorySidebar({ categories }: CategorySidebarProps) {
                     href={`/forum/category/${category.slug}`}
                     className={`
                       group flex items-start gap-3 p-3 rounded-lg transition-all
-                      ${isActive
-                        ? 'bg-primary/10 dark:bg-primary/20'
-                        : 'hover:bg-gray-50 dark:hover:bg-gray-800'
+                      ${
+                        isActive
+                          ? "bg-primary/10 dark:bg-primary/20"
+                          : "hover:bg-gray-50 dark:hover:bg-gray-800"
                       }
                     `}
                   >
                     <div
                       className="text-2xl flex items-center justify-center w-10 h-10 rounded-lg flex-shrink-0 transition-transform group-hover:scale-110"
-                      style={{ backgroundColor: category.color + '20' }}
+                      style={{ backgroundColor: category.color + "20" }}
                     >
                       {category.icon}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className={`
+                        <span
+                          className={`
                           font-semibold text-sm truncate
-                          ${isActive
-                            ? 'text-primary'
-                            : 'text-gray-900 dark:text-white group-hover:text-primary'
+                          ${
+                            isActive
+                              ? "text-primary"
+                              : "text-gray-900 dark:text-white group-hover:text-primary"
                           }
-                        `}>
+                        `}
+                        >
                           {category.name}
                         </span>
                         {category.topic_count !== undefined && (

@@ -1,14 +1,23 @@
-'use client';
+"use client";
 
-import { useState, useRef, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Upload, X, Camera, RotateCw, ZoomIn, ZoomOut, Check, Image as ImageIcon } from 'lucide-react';
-import Image from 'next/image';
-import Cropper from 'react-easy-crop';
-import { getCroppedImg } from '@/lib/crop-image';
-import Webcam from 'react-webcam';
-import { toast } from 'sonner';
-import { compressImage } from '@/lib/image-compression';
+import { useState, useRef, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Upload,
+  X,
+  Camera,
+  RotateCw,
+  ZoomIn,
+  ZoomOut,
+  Check,
+  Image as ImageIcon,
+} from "lucide-react";
+import Image from "next/image";
+import Cropper from "react-easy-crop";
+import { getCroppedImg } from "@/lib/crop-image";
+import Webcam from "react-webcam";
+import { toast } from "sonner";
+import { compressImage } from "@/lib/image-compression";
 
 interface AdvancedAvatarUploadProps {
   currentAvatarUrl?: string | null;
@@ -21,9 +30,11 @@ export function AdvancedAvatarUpload({
   currentAvatarUrl,
   onFileSelect,
   onRemoveAvatar,
-  username
+  username,
 }: AdvancedAvatarUploadProps) {
-  const [preview, setPreview] = useState<string | null>(currentAvatarUrl || null);
+  const [preview, setPreview] = useState<string | null>(
+    currentAvatarUrl || null,
+  );
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -41,28 +52,37 @@ export function AdvancedAvatarUpload({
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
   // Called when the crop area is changed, stores the cropped area pixels for later use
-  const onCropComplete = useCallback((croppedArea: any, croppedAreaPixels: any) => {
-    setCroppedAreaPixels(croppedAreaPixels);
-  }, []);
+  const onCropComplete = useCallback(
+    (croppedArea: any, croppedAreaPixels: any) => {
+      setCroppedAreaPixels(croppedAreaPixels);
+    },
+    [],
+  );
 
   // Validates file type, size, and format before processing
   const handleFileValidation = (selectedFile: File): boolean => {
     // Validate file type
-    if (!selectedFile.type.startsWith('image/')) {
-      toast.error('Molimo odaberite sliku');
+    if (!selectedFile.type.startsWith("image/")) {
+      toast.error("Molimo odaberite sliku");
       return false;
     }
 
     // Validate file size (max 10MB)
     if (selectedFile.size > 10 * 1024 * 1024) {
-      toast.error('Slika ne smije biti veća od 10MB');
+      toast.error("Slika ne smije biti veća od 10MB");
       return false;
     }
 
     // Check for valid image formats
-    const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    const validFormats = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+    ];
     if (!validFormats.includes(selectedFile.type)) {
-      toast.error('Podržani formati: JPG, PNG, GIF, WebP');
+      toast.error("Podržani formati: JPG, PNG, GIF, WebP");
       return false;
     }
 
@@ -87,9 +107,9 @@ export function AdvancedAvatarUpload({
       };
       reader.readAsDataURL(compressedFile);
 
-      toast.success('Slika učitana! Sada je možete obrezati.');
+      toast.success("Slika učitana! Sada je možete obrezati.");
     } catch (error) {
-      toast.error('Greška pri učitavanju slike');
+      toast.error("Greška pri učitavanju slike");
       console.error(error);
     } finally {
       setIsUploading(false);
@@ -133,12 +153,18 @@ export function AdvancedAvatarUpload({
 
     setIsUploading(true);
     try {
-      const croppedImage = await getCroppedImg(originalImage, croppedAreaPixels, rotation);
+      const croppedImage = await getCroppedImg(
+        originalImage,
+        croppedAreaPixels,
+        rotation,
+      );
 
       // Convert blob to file
       const response = await fetch(croppedImage);
       const blob = await response.blob();
-      const croppedFile = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
+      const croppedFile = new File([blob], "avatar.jpg", {
+        type: "image/jpeg",
+      });
 
       setFile(croppedFile);
       onFileSelect(croppedFile);
@@ -151,9 +177,9 @@ export function AdvancedAvatarUpload({
       setZoom(1);
       setRotation(0);
 
-      toast.success('Slika obrezana i spremna za upload!');
+      toast.success("Slika obrezana i spremna za upload!");
     } catch (error) {
-      toast.error('Greška pri obrezivanju slike');
+      toast.error("Greška pri obrezivanju slike");
       console.error(error);
     } finally {
       setIsUploading(false);
@@ -168,7 +194,7 @@ export function AdvancedAvatarUpload({
     setZoom(1);
     setRotation(0);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -178,9 +204,9 @@ export function AdvancedAvatarUpload({
     setFile(null);
     onFileSelect(null);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
-    toast.info('Promjene odbačene');
+    toast.info("Promjene odbačene");
   };
 
   // Permanently removes the avatar by clearing preview and calling the remove callback
@@ -189,15 +215,15 @@ export function AdvancedAvatarUpload({
     setFile(null);
     onRemoveAvatar();
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
-    toast.success('Profilna slika uklonjena');
+    toast.success("Profilna slika uklonjena");
   };
 
   // Captures a photo from the webcam and prepares it for cropping
   const captureWebcam = useCallback(() => {
     if (!webcamRef.current) {
-      toast.error('Kamera nije dostupna');
+      toast.error("Kamera nije dostupna");
       return;
     }
 
@@ -207,29 +233,40 @@ export function AdvancedAvatarUpload({
       setShowWebcam(false);
       setWebcamError(null);
       setShowCropper(true);
-      toast.success('Fotografija snimljena! Možete je obrezati.');
+      toast.success("Fotografija snimljena! Možete je obrezati.");
     } else {
-      toast.error('Nije moguće snimiti fotografiju');
+      toast.error("Nije moguće snimiti fotografiju");
     }
   }, [webcamRef]);
 
   // Handles webcam errors and displays user-friendly error messages
   const handleWebcamError = useCallback((error: string | DOMException) => {
-    console.error('Webcam error:', error);
-    let errorMessage = 'Greška pri pristupu kameri';
+    console.error("Webcam error:", error);
+    let errorMessage = "Greška pri pristupu kameri";
 
-    if (typeof error === 'string') {
+    if (typeof error === "string") {
       errorMessage = error;
-    } else if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-      errorMessage = 'Pristup kameri je odbijen. Molimo dozvolite pristup kameri u postavkama preglednika.';
-    } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
-      errorMessage = 'Kamera nije pronađena. Provjerite je li kamera povezana i dostupna.';
-    } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
-      errorMessage = 'Kamera je zauzeta drugom aplikacijom.';
-    } else if (error.name === 'OverconstrainedError') {
-      errorMessage = 'Kamera ne podržava tražene postavke.';
-    } else if (error.name === 'TypeError') {
-      errorMessage = 'Greška pri inicijalizaciji kamere.';
+    } else if (
+      error.name === "NotAllowedError" ||
+      error.name === "PermissionDeniedError"
+    ) {
+      errorMessage =
+        "Pristup kameri je odbijen. Molimo dozvolite pristup kameri u postavkama preglednika.";
+    } else if (
+      error.name === "NotFoundError" ||
+      error.name === "DevicesNotFoundError"
+    ) {
+      errorMessage =
+        "Kamera nije pronađena. Provjerite je li kamera povezana i dostupna.";
+    } else if (
+      error.name === "NotReadableError" ||
+      error.name === "TrackStartError"
+    ) {
+      errorMessage = "Kamera je zauzeta drugom aplikacijom.";
+    } else if (error.name === "OverconstrainedError") {
+      errorMessage = "Kamera ne podržava tražene postavke.";
+    } else if (error.name === "TypeError") {
+      errorMessage = "Greška pri inicijalizaciji kamere.";
     }
 
     setWebcamError(errorMessage);
@@ -296,7 +333,7 @@ export function AdvancedAvatarUpload({
               className="flex-1"
             >
               <Check className="w-4 h-4 mr-2" />
-              {isUploading ? 'Spremanje...' : 'Spremi'}
+              {isUploading ? "Spremanje..." : "Spremi"}
             </Button>
             <Button
               type="button"
@@ -330,7 +367,7 @@ export function AdvancedAvatarUpload({
               screenshotFormat="image/jpeg"
               className="w-full h-full object-cover"
               videoConstraints={{
-                facingMode: 'user',
+                facingMode: "user",
                 aspectRatio: 1,
               }}
               onUserMediaError={handleWebcamError}
@@ -405,22 +442,29 @@ export function AdvancedAvatarUpload({
             onClick={() => fileInputRef.current?.click()}
             className={`border-2 border-dashed rounded-lg p-4 transition-colors cursor-pointer ${
               isDragging
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                : 'border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800'
+                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                : "border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800"
             }`}
           >
             <div className="flex flex-col items-center gap-2 text-center">
-              <ImageIcon className={`w-8 h-8 ${isDragging ? 'text-blue-500' : 'text-gray-400'}`} />
+              <ImageIcon
+                className={`w-8 h-8 ${isDragging ? "text-blue-500" : "text-gray-400"}`}
+              />
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 {isDragging ? (
-                  <span className="font-semibold text-blue-600">Ispustite sliku ovdje</span>
+                  <span className="font-semibold text-blue-600">
+                    Ispustite sliku ovdje
+                  </span>
                 ) : (
                   <>
-                    <span className="font-semibold">Klikni za upload</span> ili povuci i ispusti
+                    <span className="font-semibold">Klikni za upload</span> ili
+                    povuci i ispusti
                   </>
                 )}
               </p>
-              <p className="text-xs text-gray-500">PNG, JPG, GIF, WebP - Max 10MB</p>
+              <p className="text-xs text-gray-500">
+                PNG, JPG, GIF, WebP - Max 10MB
+              </p>
             </div>
           </div>
 

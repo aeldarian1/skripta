@@ -1,7 +1,7 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { TrendingUp, Users, MessageSquare, Eye } from 'lucide-react';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { TrendingUp, Users, MessageSquare, Eye } from "lucide-react";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Fetches analytics data: category stats, activity for last 30 days, most viewed/replied topics
 async function getAnalytics() {
@@ -9,17 +9,17 @@ async function getAnalytics() {
 
   // Get category statistics
   const { data: categoryStats } = await supabase
-    .from('topics')
+    .from("topics")
     .select(
       `
       category_id,
       category:categories(name, color)
-    `
+    `,
     )
-    .order('category_id');
+    .order("category_id");
 
   const categoryCounts = categoryStats?.reduce((acc: any, topic: any) => {
-    const categoryName = topic.category?.name || 'Unknown';
+    const categoryName = topic.category?.name || "Unknown";
     acc[categoryName] = (acc[categoryName] || 0) + 1;
     return acc;
   }, {});
@@ -29,23 +29,23 @@ async function getAnalytics() {
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
   const { data: recentTopics } = await supabase
-    .from('topics')
-    .select('created_at')
-    .gte('created_at', thirtyDaysAgo.toISOString());
+    .from("topics")
+    .select("created_at")
+    .gte("created_at", thirtyDaysAgo.toISOString());
 
   const { data: recentReplies } = await supabase
-    .from('replies')
-    .select('created_at')
-    .gte('created_at', thirtyDaysAgo.toISOString());
+    .from("replies")
+    .select("created_at")
+    .gte("created_at", thirtyDaysAgo.toISOString());
 
   const { data: recentUsers } = await supabase
-    .from('profiles')
-    .select('created_at')
-    .gte('created_at', thirtyDaysAgo.toISOString());
+    .from("profiles")
+    .select("created_at")
+    .gte("created_at", thirtyDaysAgo.toISOString());
 
   // Get most viewed topics
   const { data: topTopics } = await supabase
-    .from('topics')
+    .from("topics")
     .select(
       `
       title,
@@ -53,14 +53,14 @@ async function getAnalytics() {
       view_count,
       reply_count,
       author:profiles!topics_author_id_fkey(username)
-    `
+    `,
     )
-    .order('view_count', { ascending: false })
+    .order("view_count", { ascending: false })
     .limit(10);
 
   // Get most replied topics
   const { data: mostReplied } = await supabase
-    .from('topics')
+    .from("topics")
     .select(
       `
       title,
@@ -68,16 +68,18 @@ async function getAnalytics() {
       reply_count,
       view_count,
       author:profiles!topics_author_id_fkey(username)
-    `
+    `,
     )
-    .order('reply_count', { ascending: false })
+    .order("reply_count", { ascending: false })
     .limit(10);
 
   return {
-    categoryCounts: Object.entries(categoryCounts || {}).map(([name, count]) => ({
-      name,
-      count,
-    })),
+    categoryCounts: Object.entries(categoryCounts || {}).map(
+      ([name, count]) => ({
+        name,
+        count,
+      }),
+    ),
     recentActivity: {
       topics: recentTopics?.length || 0,
       replies: recentReplies?.length || 0,
@@ -114,7 +116,9 @@ export default async function AnalyticsPage() {
               <Users className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Novi Korisnici</p>
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                Novi Korisnici
+              </p>
               <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 {analytics.recentActivity.users}
               </p>
@@ -126,7 +130,9 @@ export default async function AnalyticsPage() {
               <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6 text-green-600 dark:text-green-400" />
             </div>
             <div>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Nove Teme</p>
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                Nove Teme
+              </p>
               <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 {analytics.recentActivity.topics}
               </p>
@@ -138,7 +144,9 @@ export default async function AnalyticsPage() {
               <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-purple-600 dark:text-purple-400" />
             </div>
             <div>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Novi Odgovori</p>
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                Novi Odgovori
+              </p>
               <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 {analytics.recentActivity.replies}
               </p>
@@ -159,8 +167,13 @@ export default async function AnalyticsPage() {
             </p>
           ) : (
             analytics.categoryCounts.map((category: any) => (
-              <div key={category.name} className="flex items-center justify-between gap-3">
-                <span className="text-sm sm:text-base text-gray-900 dark:text-white truncate flex-shrink min-w-0">{category.name}</span>
+              <div
+                key={category.name}
+                className="flex items-center justify-between gap-3"
+              >
+                <span className="text-sm sm:text-base text-gray-900 dark:text-white truncate flex-shrink min-w-0">
+                  {category.name}
+                </span>
                 <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                   <div className="w-24 sm:w-48 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                     <div
@@ -169,7 +182,9 @@ export default async function AnalyticsPage() {
                         width: `${
                           (category.count /
                             Math.max(
-                              ...analytics.categoryCounts.map((c: any) => c.count)
+                              ...analytics.categoryCounts.map(
+                                (c: any) => c.count,
+                              ),
                             )) *
                           100
                         }%`,

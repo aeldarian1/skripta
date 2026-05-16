@@ -1,6 +1,6 @@
-const puppeteer = require('puppeteer');
-const fs = require('fs');
-const path = require('path');
+const puppeteer = require("puppeteer");
+const fs = require("fs");
+const path = require("path");
 
 async function generateProjectStructurePDF() {
   const htmlContent = `
@@ -358,38 +358,38 @@ async function generateProjectStructurePDF() {
   `;
 
   // Save HTML first
-  const htmlPath = path.join(__dirname, '..', 'PROJECT_STRUCTURE_GUIDE.html');
-  fs.writeFileSync(htmlPath, htmlContent, 'utf-8');
-  console.log('✅ HTML file created:', htmlPath);
+  const htmlPath = path.join(__dirname, "..", "PROJECT_STRUCTURE_GUIDE.html");
+  fs.writeFileSync(htmlPath, htmlContent, "utf-8");
+  console.log("✅ HTML file created:", htmlPath);
 
   // Generate PDF
   const browser = await puppeteer.launch({
-    headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    headless: "new",
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
   });
 
   const page = await browser.newPage();
-  await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+  await page.setContent(htmlContent, { waitUntil: "networkidle0" });
 
-  const pdfPath = path.join(__dirname, '..', 'PROJECT_STRUCTURE_GUIDE.pdf');
+  const pdfPath = path.join(__dirname, "..", "PROJECT_STRUCTURE_GUIDE.pdf");
   await page.pdf({
     path: pdfPath,
-    format: 'A4',
+    format: "A4",
     printBackground: true,
     margin: {
-      top: '20mm',
-      right: '15mm',
-      bottom: '20mm',
-      left: '15mm'
-    }
+      top: "20mm",
+      right: "15mm",
+      bottom: "20mm",
+      left: "15mm",
+    },
   });
 
   await browser.close();
-  console.log('✅ PDF generated successfully:', pdfPath);
+  console.log("✅ PDF generated successfully:", pdfPath);
 
   // Clean up HTML
   fs.unlinkSync(htmlPath);
-  console.log('🗑️  Temporary HTML file removed');
+  console.log("🗑️  Temporary HTML file removed");
 }
 
 generateProjectStructurePDF().catch(console.error);

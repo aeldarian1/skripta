@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Flag } from 'lucide-react';
-import { ReportDialog } from './report-dialog';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Flag } from "lucide-react";
+import { ReportDialog } from "./report-dialog";
 
 interface TopicActionsProps {
   topicId: string;

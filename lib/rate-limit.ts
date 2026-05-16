@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 interface RateLimitStore {
   [key: string]: {
@@ -10,14 +10,17 @@ interface RateLimitStore {
 const store: RateLimitStore = {};
 
 // Clean up old entries every 5 minutes
-setInterval(() => {
-  const now = Date.now();
-  Object.keys(store).forEach((key) => {
-    if (store[key].resetTime < now) {
-      delete store[key];
-    }
-  });
-}, 5 * 60 * 1000);
+setInterval(
+  () => {
+    const now = Date.now();
+    Object.keys(store).forEach((key) => {
+      if (store[key].resetTime < now) {
+        delete store[key];
+      }
+    });
+  },
+  5 * 60 * 1000,
+);
 
 export interface RateLimitConfig {
   /**
@@ -45,9 +48,9 @@ export function rateLimit(config: RateLimitConfig) {
     windowMs,
     keyGenerator = (req) => {
       // Try to get real IP from various headers
-      const forwarded = req.headers.get('x-forwarded-for');
-      const realIp = req.headers.get('x-real-ip');
-      return forwarded?.split(',')[0] || realIp || 'unknown';
+      const forwarded = req.headers.get("x-forwarded-for");
+      const realIp = req.headers.get("x-real-ip");
+      return forwarded?.split(",")[0] || realIp || "unknown";
     },
   } = config;
 
@@ -69,16 +72,16 @@ export function rateLimit(config: RateLimitConfig) {
     if (store[key].count > maxRequests) {
       const retryAfter = Math.ceil((store[key].resetTime - now) / 1000);
       return NextResponse.json(
-        { error: 'Previše zahtjeva. Molimo pokušajte ponovno kasnije.' },
+        { error: "Previše zahtjeva. Molimo pokušajte ponovno kasnije." },
         {
           status: 429,
           headers: {
-            'Retry-After': retryAfter.toString(),
-            'X-RateLimit-Limit': maxRequests.toString(),
-            'X-RateLimit-Remaining': '0',
-            'X-RateLimit-Reset': store[key].resetTime.toString(),
+            "Retry-After": retryAfter.toString(),
+            "X-RateLimit-Limit": maxRequests.toString(),
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": store[key].resetTime.toString(),
           },
-        }
+        },
       );
     }
 

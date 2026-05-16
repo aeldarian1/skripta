@@ -4,482 +4,488 @@ export type Json =
   | boolean
   | null
   | { [key: string]: Json | undefined }
-  | Json[]
+  | Json[];
 
-export type UserRole = 'student' | 'admin'
+export type UserRole = "student" | "admin";
 
 export interface Database {
   public: {
     Tables: {
       profiles: {
         Row: {
-          id: string
-          email: string
-          username: string
-          full_name: string | null
-          avatar_url: string | null
-          bio: string | null
-          university: string | null
-          study_program: string | null
-          role: UserRole
-          reputation: number
-          created_at: string
-          updated_at: string
-          github_url: string | null
-          linkedin_url: string | null
-          website_url: string | null
-          twitter_url: string | null
-          year_of_study: number | null
-          graduation_year: number | null
-          courses: string | null
-          academic_interests: string | null
-          skills: string | null
-          profile_color: string
-          profile_banner_url: string | null
-          email_verified: boolean
-          email_verified_at: string | null
-          university_id: string | null
-          faculty_id: string | null
-          study_program_id: string | null
-          warning_count: number
-          last_warning_at: string | null
-          timeout_until: string | null
-          timeout_reason: string | null
-          is_banned: boolean
-          banned_at: string | null
-          ban_reason: string | null
-          banned_by: string | null
-        }
+          id: string;
+          email: string;
+          username: string;
+          full_name: string | null;
+          avatar_url: string | null;
+          bio: string | null;
+          university: string | null;
+          study_program: string | null;
+          role: UserRole;
+          reputation: number;
+          created_at: string;
+          updated_at: string;
+          github_url: string | null;
+          linkedin_url: string | null;
+          website_url: string | null;
+          twitter_url: string | null;
+          year_of_study: number | null;
+          graduation_year: number | null;
+          courses: string | null;
+          academic_interests: string | null;
+          skills: string | null;
+          profile_color: string;
+          profile_banner_url: string | null;
+          email_verified: boolean;
+          email_verified_at: string | null;
+          university_id: string | null;
+          faculty_id: string | null;
+          study_program_id: string | null;
+          warning_count: number;
+          last_warning_at: string | null;
+          timeout_until: string | null;
+          timeout_reason: string | null;
+          is_banned: boolean;
+          banned_at: string | null;
+          ban_reason: string | null;
+          banned_by: string | null;
+        };
         Insert: {
-          id: string
-          email: string
-          username: string
-          full_name?: string | null
-          avatar_url?: string | null
-          bio?: string | null
-          university?: string | null
-          study_program?: string | null
-          role?: UserRole
-          reputation?: number
-          created_at?: string
-          updated_at?: string
-          github_url?: string | null
-          linkedin_url?: string | null
-          website_url?: string | null
-          twitter_url?: string | null
-          year_of_study?: number | null
-          graduation_year?: number | null
-          courses?: string | null
-          academic_interests?: string | null
-          skills?: string | null
-          profile_color?: string
-          profile_banner_url?: string | null
-          email_verified?: boolean
-          email_verified_at?: string | null
-          university_id?: string | null
-          faculty_id?: string | null
-          study_program_id?: string | null
-          warning_count?: number
-          last_warning_at?: string | null
-          timeout_until?: string | null
-          timeout_reason?: string | null
-          is_banned?: boolean
-          banned_at?: string | null
-          ban_reason?: string | null
-          banned_by?: string | null
-        }
+          id: string;
+          email: string;
+          username: string;
+          full_name?: string | null;
+          avatar_url?: string | null;
+          bio?: string | null;
+          university?: string | null;
+          study_program?: string | null;
+          role?: UserRole;
+          reputation?: number;
+          created_at?: string;
+          updated_at?: string;
+          github_url?: string | null;
+          linkedin_url?: string | null;
+          website_url?: string | null;
+          twitter_url?: string | null;
+          year_of_study?: number | null;
+          graduation_year?: number | null;
+          courses?: string | null;
+          academic_interests?: string | null;
+          skills?: string | null;
+          profile_color?: string;
+          profile_banner_url?: string | null;
+          email_verified?: boolean;
+          email_verified_at?: string | null;
+          university_id?: string | null;
+          faculty_id?: string | null;
+          study_program_id?: string | null;
+          warning_count?: number;
+          last_warning_at?: string | null;
+          timeout_until?: string | null;
+          timeout_reason?: string | null;
+          is_banned?: boolean;
+          banned_at?: string | null;
+          ban_reason?: string | null;
+          banned_by?: string | null;
+        };
         Update: {
-          id?: string
-          email?: string
-          username?: string
-          full_name?: string | null
-          avatar_url?: string | null
-          bio?: string | null
-          university?: string | null
-          study_program?: string | null
-          role?: UserRole
-          reputation?: number
-          created_at?: string
-          updated_at?: string
-          github_url?: string | null
-          linkedin_url?: string | null
-          website_url?: string | null
-          twitter_url?: string | null
-          year_of_study?: number | null
-          graduation_year?: number | null
-          courses?: string | null
-          academic_interests?: string | null
-          skills?: string | null
-          profile_color?: string
-          profile_banner_url?: string | null
-          email_verified?: boolean
-          email_verified_at?: string | null
-          university_id?: string | null
-          faculty_id?: string | null
-          study_program_id?: string | null
-          warning_count?: number
-          last_warning_at?: string | null
-          timeout_until?: string | null
-          timeout_reason?: string | null
-          is_banned?: boolean
-          banned_at?: string | null
-          ban_reason?: string | null
-          banned_by?: string | null
-        }
-      }
+          id?: string;
+          email?: string;
+          username?: string;
+          full_name?: string | null;
+          avatar_url?: string | null;
+          bio?: string | null;
+          university?: string | null;
+          study_program?: string | null;
+          role?: UserRole;
+          reputation?: number;
+          created_at?: string;
+          updated_at?: string;
+          github_url?: string | null;
+          linkedin_url?: string | null;
+          website_url?: string | null;
+          twitter_url?: string | null;
+          year_of_study?: number | null;
+          graduation_year?: number | null;
+          courses?: string | null;
+          academic_interests?: string | null;
+          skills?: string | null;
+          profile_color?: string;
+          profile_banner_url?: string | null;
+          email_verified?: boolean;
+          email_verified_at?: string | null;
+          university_id?: string | null;
+          faculty_id?: string | null;
+          study_program_id?: string | null;
+          warning_count?: number;
+          last_warning_at?: string | null;
+          timeout_until?: string | null;
+          timeout_reason?: string | null;
+          is_banned?: boolean;
+          banned_at?: string | null;
+          ban_reason?: string | null;
+          banned_by?: string | null;
+        };
+      };
       universities: {
         Row: {
-          id: string
-          name: string
-          slug: string
-          city: string
-          description: string | null
-          order_index: number
-          created_at: string
-          updated_at: string
-        }
+          id: string;
+          name: string;
+          slug: string;
+          city: string;
+          description: string | null;
+          order_index: number;
+          created_at: string;
+          updated_at: string;
+        };
         Insert: {
-          id?: string
-          name: string
-          slug: string
-          city: string
-          description?: string | null
-          order_index?: number
-          created_at?: string
-          updated_at?: string
-        }
+          id?: string;
+          name: string;
+          slug: string;
+          city: string;
+          description?: string | null;
+          order_index?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
         Update: {
-          id?: string
-          name?: string
-          slug?: string
-          city?: string
-          description?: string | null
-          order_index?: number
-          created_at?: string
-          updated_at?: string
-        }
-      }
+          id?: string;
+          name?: string;
+          slug?: string;
+          city?: string;
+          description?: string | null;
+          order_index?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
       faculties: {
         Row: {
-          id: string
-          name: string
-          slug: string
-          abbreviation: string | null
-          description: string | null
-          university_id: string
-          order_index: number
-          created_at: string
-          updated_at: string
-        }
+          id: string;
+          name: string;
+          slug: string;
+          abbreviation: string | null;
+          description: string | null;
+          university_id: string;
+          order_index: number;
+          created_at: string;
+          updated_at: string;
+        };
         Insert: {
-          id?: string
-          name: string
-          slug: string
-          abbreviation?: string | null
-          description?: string | null
-          university_id: string
-          order_index?: number
-          created_at?: string
-          updated_at?: string
-        }
+          id?: string;
+          name: string;
+          slug: string;
+          abbreviation?: string | null;
+          description?: string | null;
+          university_id: string;
+          order_index?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
         Update: {
-          id?: string
-          name?: string
-          slug?: string
-          abbreviation?: string | null
-          description?: string | null
-          university_id?: string
-          order_index?: number
-          created_at?: string
-          updated_at?: string
-        }
-      }
+          id?: string;
+          name?: string;
+          slug?: string;
+          abbreviation?: string | null;
+          description?: string | null;
+          university_id?: string;
+          order_index?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
       study_programs: {
         Row: {
-          id: string
-          name: string
-          name_en: string | null
-          abbreviation: string | null
-          faculty_id: string
-          degree_level: string
-          duration_years: number
-          ects_credits: number | null
-          description: string | null
-          order_index: number
-          created_at: string
-          updated_at: string
-        }
+          id: string;
+          name: string;
+          name_en: string | null;
+          abbreviation: string | null;
+          faculty_id: string;
+          degree_level: string;
+          duration_years: number;
+          ects_credits: number | null;
+          description: string | null;
+          order_index: number;
+          created_at: string;
+          updated_at: string;
+        };
         Insert: {
-          id?: string
-          name: string
-          name_en?: string | null
-          abbreviation?: string | null
-          faculty_id: string
-          degree_level?: string
-          duration_years?: number
-          ects_credits?: number | null
-          description?: string | null
-          order_index?: number
-          created_at?: string
-          updated_at?: string
-        }
+          id?: string;
+          name: string;
+          name_en?: string | null;
+          abbreviation?: string | null;
+          faculty_id: string;
+          degree_level?: string;
+          duration_years?: number;
+          ects_credits?: number | null;
+          description?: string | null;
+          order_index?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
         Update: {
-          id?: string
-          name?: string
-          name_en?: string | null
-          abbreviation?: string | null
-          faculty_id?: string
-          degree_level?: string
-          duration_years?: number
-          ects_credits?: number | null
-          description?: string | null
-          order_index?: number
-          created_at?: string
-          updated_at?: string
-        }
-      }
+          id?: string;
+          name?: string;
+          name_en?: string | null;
+          abbreviation?: string | null;
+          faculty_id?: string;
+          degree_level?: string;
+          duration_years?: number;
+          ects_credits?: number | null;
+          description?: string | null;
+          order_index?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
       categories: {
         Row: {
-          id: string
-          name: string
-          slug: string
-          description: string | null
-          icon: string | null
-          color: string | null
-          order_index: number
-          faculty_id: string | null
-          created_at: string
-          updated_at: string
-        }
+          id: string;
+          name: string;
+          slug: string;
+          description: string | null;
+          icon: string | null;
+          color: string | null;
+          order_index: number;
+          faculty_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
         Insert: {
-          id?: string
-          name: string
-          slug: string
-          description?: string | null
-          icon?: string | null
-          color?: string | null
-          order_index?: number
-          faculty_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
+          id?: string;
+          name: string;
+          slug: string;
+          description?: string | null;
+          icon?: string | null;
+          color?: string | null;
+          order_index?: number;
+          faculty_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
         Update: {
-          id?: string
-          name?: string
-          slug?: string
-          description?: string | null
-          icon?: string | null
-          color?: string | null
-          order_index?: number
-          faculty_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-      }
+          id?: string;
+          name?: string;
+          slug?: string;
+          description?: string | null;
+          icon?: string | null;
+          color?: string | null;
+          order_index?: number;
+          faculty_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
       topics: {
         Row: {
-          id: string
-          title: string
-          slug: string
-          content: string
-          author_id: string
-          category_id: string
-          faculty_id: string | null
-          is_pinned: boolean
-          is_locked: boolean
-          view_count: number
-          reply_count: number
-          last_reply_at: string | null
-          last_reply_by: string | null
-          has_solution: boolean
-          created_at: string
-          updated_at: string
-          edited_at: string | null
-        }
+          id: string;
+          title: string;
+          slug: string;
+          content: string;
+          author_id: string;
+          category_id: string;
+          faculty_id: string | null;
+          is_pinned: boolean;
+          is_locked: boolean;
+          view_count: number;
+          reply_count: number;
+          last_reply_at: string | null;
+          last_reply_by: string | null;
+          has_solution: boolean;
+          created_at: string;
+          updated_at: string;
+          edited_at: string | null;
+        };
         Insert: {
-          id?: string
-          title: string
-          slug: string
-          content: string
-          author_id: string
-          category_id: string
-          faculty_id?: string | null
-          is_pinned?: boolean
-          is_locked?: boolean
-          view_count?: number
-          reply_count?: number
-          last_reply_at?: string | null
-          last_reply_by?: string | null
-          has_solution?: boolean
-          created_at?: string
-          updated_at?: string
-          edited_at?: string | null
-        }
+          id?: string;
+          title: string;
+          slug: string;
+          content: string;
+          author_id: string;
+          category_id: string;
+          faculty_id?: string | null;
+          is_pinned?: boolean;
+          is_locked?: boolean;
+          view_count?: number;
+          reply_count?: number;
+          last_reply_at?: string | null;
+          last_reply_by?: string | null;
+          has_solution?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          edited_at?: string | null;
+        };
         Update: {
-          id?: string
-          title?: string
-          slug?: string
-          content?: string
-          author_id?: string
-          category_id?: string
-          faculty_id?: string | null
-          is_pinned?: boolean
-          is_locked?: boolean
-          view_count?: number
-          reply_count?: number
-          last_reply_at?: string | null
-          last_reply_by?: string | null
-          has_solution?: boolean
-          created_at?: string
-          updated_at?: string
-          edited_at?: string | null
-        }
-      }
+          id?: string;
+          title?: string;
+          slug?: string;
+          content?: string;
+          author_id?: string;
+          category_id?: string;
+          faculty_id?: string | null;
+          is_pinned?: boolean;
+          is_locked?: boolean;
+          view_count?: number;
+          reply_count?: number;
+          last_reply_at?: string | null;
+          last_reply_by?: string | null;
+          has_solution?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          edited_at?: string | null;
+        };
+      };
       replies: {
         Row: {
-          id: string
-          content: string
-          author_id: string
-          topic_id: string
-          parent_reply_id: string | null
-          is_solution: boolean
-          upvotes: number
-          downvotes: number
-          created_at: string
-          updated_at: string
-          edited_at: string | null
-        }
+          id: string;
+          content: string;
+          author_id: string;
+          topic_id: string;
+          parent_reply_id: string | null;
+          is_solution: boolean;
+          upvotes: number;
+          downvotes: number;
+          created_at: string;
+          updated_at: string;
+          edited_at: string | null;
+        };
         Insert: {
-          id?: string
-          content: string
-          author_id: string
-          topic_id: string
-          parent_reply_id?: string | null
-          is_solution?: boolean
-          upvotes?: number
-          downvotes?: number
-          created_at?: string
-          updated_at?: string
-          edited_at?: string | null
-        }
+          id?: string;
+          content: string;
+          author_id: string;
+          topic_id: string;
+          parent_reply_id?: string | null;
+          is_solution?: boolean;
+          upvotes?: number;
+          downvotes?: number;
+          created_at?: string;
+          updated_at?: string;
+          edited_at?: string | null;
+        };
         Update: {
-          id?: string
-          content?: string
-          author_id?: string
-          topic_id?: string
-          parent_reply_id?: string | null
-          is_solution?: boolean
-          upvotes?: number
-          downvotes?: number
-          created_at?: string
-          updated_at?: string
-          edited_at?: string | null
-        }
-      }
+          id?: string;
+          content?: string;
+          author_id?: string;
+          topic_id?: string;
+          parent_reply_id?: string | null;
+          is_solution?: boolean;
+          upvotes?: number;
+          downvotes?: number;
+          created_at?: string;
+          updated_at?: string;
+          edited_at?: string | null;
+        };
+      };
       votes: {
         Row: {
-          id: string
-          user_id: string
-          reply_id: string
-          vote_type: number
-          created_at: string
-        }
+          id: string;
+          user_id: string;
+          reply_id: string;
+          vote_type: number;
+          created_at: string;
+        };
         Insert: {
-          id?: string
-          user_id: string
-          reply_id: string
-          vote_type: number
-          created_at?: string
-        }
+          id?: string;
+          user_id: string;
+          reply_id: string;
+          vote_type: number;
+          created_at?: string;
+        };
         Update: {
-          id?: string
-          user_id?: string
-          reply_id?: string
-          vote_type?: number
-          created_at?: string
-        }
-      }
+          id?: string;
+          user_id?: string;
+          reply_id?: string;
+          vote_type?: number;
+          created_at?: string;
+        };
+      };
       topic_views: {
         Row: {
-          id: string
-          topic_id: string
-          user_id: string | null
-          ip_address: string | null
-          created_at: string
-        }
+          id: string;
+          topic_id: string;
+          user_id: string | null;
+          ip_address: string | null;
+          created_at: string;
+        };
         Insert: {
-          id?: string
-          topic_id: string
-          user_id?: string | null
-          ip_address?: string | null
-          created_at?: string
-        }
+          id?: string;
+          topic_id: string;
+          user_id?: string | null;
+          ip_address?: string | null;
+          created_at?: string;
+        };
         Update: {
-          id?: string
-          topic_id?: string
-          user_id?: string | null
-          ip_address?: string | null
-          created_at?: string
-        }
-      }
+          id?: string;
+          topic_id?: string;
+          user_id?: string | null;
+          ip_address?: string | null;
+          created_at?: string;
+        };
+      };
       email_verification_tokens: {
         Row: {
-          id: string
-          user_id: string
-          email: string
-          token: string
-          expires_at: string
-          created_at: string
-          used_at: string | null
-        }
+          id: string;
+          user_id: string;
+          email: string;
+          token: string;
+          expires_at: string;
+          created_at: string;
+          used_at: string | null;
+        };
         Insert: {
-          id?: string
-          user_id: string
-          email: string
-          token: string
-          expires_at: string
-          created_at?: string
-          used_at?: string | null
-        }
+          id?: string;
+          user_id: string;
+          email: string;
+          token: string;
+          expires_at: string;
+          created_at?: string;
+          used_at?: string | null;
+        };
         Update: {
-          id?: string
-          user_id?: string
-          email?: string
-          token?: string
-          expires_at?: string
-          created_at?: string
-          used_at?: string | null
-        }
-      }
-    }
+          id?: string;
+          user_id?: string;
+          email?: string;
+          token?: string;
+          expires_at?: string;
+          created_at?: string;
+          used_at?: string | null;
+        };
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Enums: {
-      user_role: UserRole
-    }
-  }
+      user_role: UserRole;
+    };
+  };
 }
 
 /**
  * Convenience type exports for easier use in components
  */
-export type Profile = Database['public']['Tables']['profiles']['Row'];
-export type University = Database['public']['Tables']['universities']['Row'];
-export type Faculty = Database['public']['Tables']['faculties']['Row'];
-export type StudyProgram = Database['public']['Tables']['study_programs']['Row'];
-export type Category = Database['public']['Tables']['categories']['Row'];
-export type Topic = Database['public']['Tables']['topics']['Row'];
-export type Reply = Database['public']['Tables']['replies']['Row'];
-export type Vote = Database['public']['Tables']['votes']['Row'];
-export type TopicView = Database['public']['Tables']['topic_views']['Row'];
+export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+export type University = Database["public"]["Tables"]["universities"]["Row"];
+export type Faculty = Database["public"]["Tables"]["faculties"]["Row"];
+export type StudyProgram =
+  Database["public"]["Tables"]["study_programs"]["Row"];
+export type Category = Database["public"]["Tables"]["categories"]["Row"];
+export type Topic = Database["public"]["Tables"]["topics"]["Row"];
+export type Reply = Database["public"]["Tables"]["replies"]["Row"];
+export type Vote = Database["public"]["Tables"]["votes"]["Row"];
+export type TopicView = Database["public"]["Tables"]["topic_views"]["Row"];
 
 // Additional types for new features
-export type ReportStatus = 'pending' | 'reviewed' | 'resolved' | 'dismissed';
-export type ReportType = 'spam' | 'harassment' | 'inappropriate' | 'misinformation' | 'other';
+export type ReportStatus = "pending" | "reviewed" | "resolved" | "dismissed";
+export type ReportType =
+  | "spam"
+  | "harassment"
+  | "inappropriate"
+  | "misinformation"
+  | "other";
 
 export interface Bookmark {
   id: string;
@@ -591,7 +597,7 @@ export interface SearchFilters {
   category?: string;
   author?: string;
   hasSolution?: boolean;
-  sortBy?: 'relevance' | 'recent' | 'popular';
+  sortBy?: "relevance" | "recent" | "popular";
 }
 
 /**

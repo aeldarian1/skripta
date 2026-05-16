@@ -1,9 +1,16 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useState } from 'react';
-import { CheckCircle, MessageSquare, Eye, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
-import { formatDistanceToNow } from '@/lib/utils';
+import Link from "next/link";
+import { useState } from "react";
+import {
+  CheckCircle,
+  MessageSquare,
+  Eye,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+} from "lucide-react";
+import { formatDistanceToNow } from "@/lib/utils";
 
 interface Topic {
   id: string;
@@ -29,19 +36,39 @@ interface TopicTableProps {
   topics: Topic[];
 }
 
-type SortField = 'title' | 'author' | 'replies' | 'views' | 'date';
-type SortDirection = 'asc' | 'desc';
+type SortField = "title" | "author" | "replies" | "views" | "date";
+type SortDirection = "asc" | "desc";
+
+// Move SortIcon outside the component to avoid creating components during render
+function SortIconComponent({
+  field,
+  sortField,
+  sortDirection,
+}: {
+  field: SortField;
+  sortField: SortField;
+  sortDirection: SortDirection;
+}) {
+  if (sortField !== field) {
+    return <ArrowUpDown className="w-4 h-4 text-gray-400" />;
+  }
+  return sortDirection === "asc" ? (
+    <ArrowUp className="w-4 h-4 text-primary" />
+  ) : (
+    <ArrowDown className="w-4 h-4 text-primary" />
+  );
+}
 
 export function TopicTable({ topics }: TopicTableProps) {
-  const [sortField, setSortField] = useState<SortField>('date');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [sortField, setSortField] = useState<SortField>("date");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
     } else {
       setSortField(field);
-      setSortDirection('desc');
+      setSortDirection("desc");
     }
   };
 
@@ -49,36 +76,30 @@ export function TopicTable({ topics }: TopicTableProps) {
     let comparison = 0;
 
     switch (sortField) {
-      case 'title':
+      case "title":
         comparison = a.title.localeCompare(b.title);
         break;
-      case 'author':
-        comparison = (a.author?.username || '').localeCompare(b.author?.username || '');
+      case "author":
+        comparison = (a.author?.username || "").localeCompare(
+          b.author?.username || "",
+        );
         break;
-      case 'replies':
+      case "replies":
         comparison = a.reply_count - b.reply_count;
         break;
-      case 'views':
+      case "views":
         comparison = a.view_count - b.view_count;
         break;
-      case 'date':
-        comparison = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      case "date":
+        comparison =
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
         break;
     }
 
-    return sortDirection === 'asc' ? comparison : -comparison;
+    return sortDirection === "asc" ? comparison : -comparison;
   });
 
-  const SortIcon = ({ field }: { field: SortField }) => {
-    if (sortField !== field) {
-      return <ArrowUpDown className="w-4 h-4 text-gray-400" />;
-    }
-    return sortDirection === 'asc' ? (
-      <ArrowUp className="w-4 h-4 text-primary" />
-    ) : (
-      <ArrowDown className="w-4 h-4 text-primary" />
-    );
-  };
+  // use SortIconComponent inside render
 
   return (
     <div className="hidden md:block overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
@@ -87,47 +108,47 @@ export function TopicTable({ topics }: TopicTableProps) {
           <tr>
             <th className="text-left p-4 font-semibold text-gray-900 dark:text-white">
               <button
-                onClick={() => handleSort('title')}
+                onClick={() => handleSort("title")}
                 className="flex items-center gap-2 hover:text-primary transition-colors"
               >
                 Tema
-                <SortIcon field="title" />
+                <SortIconComponent field="title" sortField={sortField} sortDirection={sortDirection} />
               </button>
             </th>
             <th className="text-left p-4 font-semibold text-gray-900 dark:text-white hidden lg:table-cell">
               <button
-                onClick={() => handleSort('author')}
+                onClick={() => handleSort("author")}
                 className="flex items-center gap-2 hover:text-primary transition-colors"
               >
                 Autor
-                <SortIcon field="author" />
+                <SortIconComponent field="author" sortField={sortField} sortDirection={sortDirection} />
               </button>
             </th>
             <th className="text-center p-4 font-semibold text-gray-900 dark:text-white">
               <button
-                onClick={() => handleSort('replies')}
+                onClick={() => handleSort("replies")}
                 className="flex items-center gap-2 mx-auto hover:text-primary transition-colors"
               >
                 <MessageSquare className="w-4 h-4" />
-                <SortIcon field="replies" />
+                <SortIconComponent field="replies" sortField={sortField} sortDirection={sortDirection} />
               </button>
             </th>
             <th className="text-center p-4 font-semibold text-gray-900 dark:text-white">
               <button
-                onClick={() => handleSort('views')}
+                onClick={() => handleSort("views")}
                 className="flex items-center gap-2 mx-auto hover:text-primary transition-colors"
               >
                 <Eye className="w-4 h-4" />
-                <SortIcon field="views" />
+                <SortIconComponent field="views" sortField={sortField} sortDirection={sortDirection} />
               </button>
             </th>
             <th className="text-right p-4 font-semibold text-gray-900 dark:text-white">
               <button
-                onClick={() => handleSort('date')}
+                onClick={() => handleSort("date")}
                 className="flex items-center gap-2 ml-auto hover:text-primary transition-colors"
               >
                 Aktivnost
-                <SortIcon field="date" />
+                <SortIconComponent field="date" sortField={sortField} sortDirection={sortDirection} />
               </button>
             </th>
           </tr>
@@ -144,8 +165,8 @@ export function TopicTable({ topics }: TopicTableProps) {
                     href={`/forum/topic/${topic.slug}`}
                     className="font-semibold text-gray-900 dark:text-white hover:text-primary transition-colors line-clamp-1 block"
                   >
-                    {topic.is_pinned && '📌 '}
-                    {topic.is_locked && '🔒 '}
+                    {topic.is_pinned && "📌 "}
+                    {topic.is_locked && "🔒 "}
                     {topic.title}
                   </Link>
                   <div className="flex items-center gap-2 text-xs">
@@ -154,7 +175,7 @@ export function TopicTable({ topics }: TopicTableProps) {
                         href={`/forum/category/${topic.category.slug}`}
                         className="px-2 py-0.5 rounded-full"
                         style={{
-                          backgroundColor: topic.category.color + '20',
+                          backgroundColor: topic.category.color + "20",
                           color: topic.category.color,
                         }}
                       >

@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React, { Component, ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import React, { Component, ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -40,8 +40,8 @@ export class ErrorBoundary extends Component<Props, State> {
   // Handles caught errors by logging them and calling the optional error handler
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Log error to console in development
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Error Boundary caught an error:', error, errorInfo);
+    if (process.env.NODE_ENV === "development") {
+      console.error("Error Boundary caught an error:", error, errorInfo);
     }
 
     // Call optional error handler
@@ -67,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   // Navigates the user to the forum homepage
   handleGoHome = () => {
-    window.location.href = '/forum';
+    window.location.href = "/forum";
   };
 
   render() {
@@ -91,10 +91,11 @@ export class ErrorBoundary extends Component<Props, State> {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-gray-600 dark:text-gray-400">
-                Nažalost, došlo je do neočekivane greške. Pokušajte osvježiti stranicu ili se vratiti na početnu stranicu.
+                Nažalost, došlo je do neočekivane greške. Pokušajte osvježiti
+                stranicu ili se vratiti na početnu stranicu.
               </p>
 
-              {process.env.NODE_ENV === 'development' && this.state.error && (
+              {process.env.NODE_ENV === "development" && this.state.error && (
                 <div className="mt-4 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
                   <p className="font-mono text-sm text-red-600 dark:text-red-400 mb-2">
                     {this.state.error.name}: {this.state.error.message}
@@ -148,14 +149,21 @@ export class ErrorBoundary extends Component<Props, State> {
  * Can be used as a custom fallback for ErrorBoundary
  */
 // Displays a simple error message with optional reset button
-export function SimpleErrorFallback({ error, reset }: { error?: Error; reset?: () => void }) {
+export function SimpleErrorFallback({
+  error,
+  reset,
+}: {
+  error?: Error;
+  reset?: () => void;
+}) {
   return (
     <div className="p-6 text-center space-y-4">
       <AlertTriangle className="w-12 h-12 text-red-500 mx-auto" />
       <div>
         <h3 className="text-lg font-semibold mb-2">Nešto nije u redu</h3>
         <p className="text-gray-600 dark:text-gray-400 text-sm">
-          {error?.message || 'Došlo je do greške prilikom učitavanja ove sekcije.'}
+          {error?.message ||
+            "Došlo je do greške prilikom učitavanja ove sekcije."}
         </p>
       </div>
       {reset && (

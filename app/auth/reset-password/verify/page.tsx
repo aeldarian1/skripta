@@ -1,17 +1,24 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useActionState, useState } from 'react';
-import { useFormStatus } from 'react-dom';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { SkriptaLogo } from '@/components/branding/skripta-logo';
-import { AlertCircle, Key, Lock } from 'lucide-react';
-import { verifyResetCodeAndUpdatePassword } from '@/app/auth/actions';
-import { PasswordInput } from '@/components/auth/password-input';
-import { PasswordStrengthIndicator } from '@/components/auth/password-strength-indicator';
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { SkriptaLogo } from "@/components/branding/skripta-logo";
+import { AlertCircle, Key, Lock } from "lucide-react";
+import { verifyResetCodeAndUpdatePassword } from "@/app/auth/actions";
+import { PasswordInput } from "@/components/auth/password-input";
+import { PasswordStrengthIndicator } from "@/components/auth/password-strength-indicator";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -39,11 +46,14 @@ function SubmitButton() {
 }
 
 export default function VerifyResetCodePage() {
-  const [state, formAction] = useActionState(verifyResetCodeAndUpdatePassword, undefined);
+  const [state, formAction] = useActionState(
+    verifyResetCodeAndUpdatePassword,
+    undefined,
+  );
   const [formData, setFormData] = useState({
-    code: '',
-    password: '',
-    confirmPassword: '',
+    code: "",
+    password: "",
+    confirmPassword: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -51,15 +61,15 @@ export default function VerifyResetCodePage() {
   const validateField = (name: string, value: string) => {
     const newErrors = { ...errors };
 
-    if (name === 'code' && value && value.length !== 6) {
-      newErrors.code = 'Kod mora imati 6 znamenki';
-    } else if (name === 'code') {
+    if (name === "code" && value && value.length !== 6) {
+      newErrors.code = "Kod mora imati 6 znamenki";
+    } else if (name === "code") {
       delete newErrors.code;
     }
 
-    if (name === 'confirmPassword') {
+    if (name === "confirmPassword") {
       if (value && value !== formData.password) {
-        newErrors.confirmPassword = 'Lozinke se ne podudaraju';
+        newErrors.confirmPassword = "Lozinke se ne podudaraju";
       } else {
         delete newErrors.confirmPassword;
       }
@@ -120,13 +130,13 @@ export default function VerifyResetCodePage() {
                 name="code"
                 type="text"
                 placeholder="123456"
-                className={`h-11 text-base text-center text-2xl tracking-widest font-bold ${errors.code ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                className={`h-11 text-base text-center text-2xl tracking-widest font-bold ${errors.code ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 maxLength={6}
                 value={formData.code}
                 onChange={handleChange}
                 onBlur={handleBlur}
                 required
-                aria-invalid={errors.code ? 'true' : 'false'}
+                aria-invalid={errors.code ? "true" : "false"}
               />
               {errors.code && touched.code && (
                 <p className="text-xs text-red-500 flex items-center gap-1 animate-slide-up">
@@ -165,14 +175,14 @@ export default function VerifyResetCodePage() {
                 id="confirmPassword"
                 name="confirmPassword"
                 placeholder="••••••••"
-                className={`h-11 text-base ${errors.confirmPassword ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                className={`h-11 text-base ${errors.confirmPassword ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 autoComplete="new-password"
                 minLength={6}
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 onBlur={handleBlur}
                 required
-                aria-invalid={errors.confirmPassword ? 'true' : 'false'}
+                aria-invalid={errors.confirmPassword ? "true" : "false"}
               />
               {errors.confirmPassword && touched.confirmPassword && (
                 <p className="text-xs text-red-500 flex items-center gap-1 animate-slide-up">

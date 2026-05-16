@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AlertCircle, RefreshCw, Home } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useEffect } from "react";
+import { AlertCircle, RefreshCw, Home } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function Error({
   error,
@@ -13,8 +13,8 @@ export default function Error({
 }) {
   useEffect(() => {
     // Log error to error reporting service
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Forum error:', error);
+    if (process.env.NODE_ENV === "development") {
+      console.error("Forum error:", error);
     }
   }, [error]);
 
@@ -31,10 +31,11 @@ export default function Error({
           </h2>
 
           <p className="text-gray-600 dark:text-gray-400 mb-6">
-            Došlo je do problema pri učitavanju foruma. Molimo pokušajte ponovno.
+            Došlo je do problema pri učitavanju foruma. Molimo pokušajte
+            ponovno.
           </p>
 
-          {process.env.NODE_ENV === 'development' && (
+          {process.env.NODE_ENV === "development" && (
             <div className="w-full mb-6 p-4 bg-gray-100 dark:bg-gray-900 rounded-lg text-left">
               <p className="text-xs font-mono text-gray-700 dark:text-gray-300 break-all">
                 {error.message}
@@ -43,16 +44,12 @@ export default function Error({
           )}
 
           <div className="flex gap-3 w-full">
-            <Button
-              onClick={reset}
-              variant="default"
-              className="flex-1"
-            >
+            <Button onClick={reset} variant="default" className="flex-1">
               <RefreshCw className="w-4 h-4 mr-2" />
               Pokušaj ponovno
             </Button>
             <Button
-              onClick={() => window.location.href = '/'}
+              onClick={() => (window.location.href = "/")}
               variant="outline"
               className="flex-1"
             >

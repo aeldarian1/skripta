@@ -1,14 +1,27 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Menu, X, Home, Search, Settings, User, LogOut, Plus, Users, Bookmark, Mail, Trophy } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Avatar } from '@/components/ui/avatar';
-import { MobileForumMenu } from './mobile-forum-menu';
-import { logout } from '@/app/auth/actions';
-import type { Profile, University, Faculty } from '@/types/database';
-import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Menu,
+  X,
+  Home,
+  Search,
+  Settings,
+  User,
+  LogOut,
+  Plus,
+  Users,
+  Bookmark,
+  Mail,
+  Trophy,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { MobileForumMenu } from "./mobile-forum-menu";
+import { logout } from "@/app/auth/actions";
+import type { Profile, University, Faculty } from "@/types/database";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 interface MobileNavProps {
   user: SupabaseUser | null;
@@ -40,10 +53,7 @@ export function MobileNav({ user, profile, universities }: MobileNavProps) {
       {isOpen && (
         <>
           {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={closeMenu}
-          />
+          <div className="fixed inset-0 bg-black/50 z-40" onClick={closeMenu} />
 
           {/* Menu Panel */}
           <div className="fixed top-14 right-0 w-64 h-[calc(100vh-3.5rem)] bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 z-50 overflow-y-auto">
@@ -76,7 +86,10 @@ export function MobileNav({ user, profile, universities }: MobileNavProps) {
 
                   {/* Navigation Links */}
                   <div className="space-y-1">
-                    <MobileForumMenu universities={universities} onNavigate={closeMenu} />
+                    <MobileForumMenu
+                      universities={universities}
+                      onNavigate={closeMenu}
+                    />
 
                     <Link
                       href="/forum/users"
@@ -123,7 +136,7 @@ export function MobileNav({ user, profile, universities }: MobileNavProps) {
                       Poruke
                     </Link>
 
-                    {profile?.role === 'admin' && (
+                    {profile?.role === "admin" && (
                       <Link
                         href="/admin"
                         onClick={closeMenu}
@@ -152,7 +165,10 @@ export function MobileNav({ user, profile, universities }: MobileNavProps) {
                 <>
                   {/* Guest Navigation */}
                   <div className="space-y-3">
-                    <MobileForumMenu universities={universities} onNavigate={closeMenu} />
+                    <MobileForumMenu
+                      universities={universities}
+                      onNavigate={closeMenu}
+                    />
 
                     <Link
                       href="/forum/users"
@@ -182,15 +198,21 @@ export function MobileNav({ user, profile, universities }: MobileNavProps) {
                     </Link>
 
                     <div className="pt-4 border-t border-gray-200 dark:border-gray-800 space-y-2">
-                      <Link href="/auth/login" onClick={closeMenu} className="block">
+                      <Link
+                        href="/auth/login"
+                        onClick={closeMenu}
+                        className="block"
+                      >
                         <Button variant="outline" className="w-full">
                           Prijava
                         </Button>
                       </Link>
-                      <Link href="/auth/register" onClick={closeMenu} className="block">
-                        <Button className="w-full">
-                          Registracija
-                        </Button>
+                      <Link
+                        href="/auth/register"
+                        onClick={closeMenu}
+                        className="block"
+                      >
+                        <Button className="w-full">Registracija</Button>
                       </Link>
                     </div>
                   </div>

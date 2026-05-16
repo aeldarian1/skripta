@@ -1,8 +1,8 @@
 // Script to generate a comprehensive PDF guide for the Skripta project
 // This creates a detailed explanation of the tech stack and architecture
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 // We'll generate HTML content that can be easily converted to PDF
 const htmlContent = `
@@ -2550,8 +2550,8 @@ export default async function FacultyPage({ params }) {
 `;
 
 // Write the HTML content to a file
-const outputPath = path.join(__dirname, '..', 'PROJECT_INTERNAL_GUIDE.html');
-fs.writeFileSync(outputPath, htmlContent, 'utf8');
+const outputPath = path.join(__dirname, "..", "PROJECT_INTERNAL_GUIDE.html");
+fs.writeFileSync(outputPath, htmlContent, "utf8");
 
 console.log(`✅ HTML guide generated: ${outputPath}`);
 console.log(`\nTo convert to PDF:`);
@@ -2559,4 +2559,6 @@ console.log(`1. Open the HTML file in your browser`);
 console.log(`2. Press Ctrl+P (Windows) or Cmd+P (Mac)`);
 console.log(`3. Select "Save as PDF"`);
 console.log(`4. Save as PROJECT_INTERNAL_GUIDE.pdf`);
-console.log(`\nAlternatively, you can use a tool like wkhtmltopdf or Puppeteer.`);
+console.log(
+  `\nAlternatively, you can use a tool like wkhtmltopdf or Puppeteer.`,
+);

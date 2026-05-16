@@ -1,13 +1,21 @@
-'use client';
+"use client";
 
-import { useState, useRef, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Upload, X, RotateCw, ZoomIn, ZoomOut, Check, Image as ImageIcon } from 'lucide-react';
-import Image from 'next/image';
-import Cropper from 'react-easy-crop';
-import { getCroppedImg } from '@/lib/crop-image';
-import { toast } from 'sonner';
-import { compressImage } from '@/lib/image-compression';
+import { useState, useRef, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Upload,
+  X,
+  RotateCw,
+  ZoomIn,
+  ZoomOut,
+  Check,
+  Image as ImageIcon,
+} from "lucide-react";
+import Image from "next/image";
+import Cropper from "react-easy-crop";
+import { getCroppedImg } from "@/lib/crop-image";
+import { toast } from "sonner";
+import { compressImage } from "@/lib/image-compression";
 
 interface AdvancedBannerUploadProps {
   currentBannerUrl?: string | null;
@@ -20,9 +28,11 @@ export function AdvancedBannerUpload({
   currentBannerUrl,
   onFileSelect,
   profileColor,
-  onRemoveBanner
+  onRemoveBanner,
 }: AdvancedBannerUploadProps) {
-  const [preview, setPreview] = useState<string | null>(currentBannerUrl || null);
+  const [preview, setPreview] = useState<string | null>(
+    currentBannerUrl || null,
+  );
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -37,28 +47,37 @@ export function AdvancedBannerUpload({
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
   // Called when the crop area is changed, stores the cropped area pixels for later use
-  const onCropComplete = useCallback((croppedArea: any, croppedAreaPixels: any) => {
-    setCroppedAreaPixels(croppedAreaPixels);
-  }, []);
+  const onCropComplete = useCallback(
+    (croppedArea: any, croppedAreaPixels: any) => {
+      setCroppedAreaPixels(croppedAreaPixels);
+    },
+    [],
+  );
 
   // Validates file type, size (max 15MB), and format for banner uploads
   const handleFileValidation = (selectedFile: File): boolean => {
     // Validate file type
-    if (!selectedFile.type.startsWith('image/')) {
-      toast.error('Molimo odaberite sliku');
+    if (!selectedFile.type.startsWith("image/")) {
+      toast.error("Molimo odaberite sliku");
       return false;
     }
 
     // Validate file size (max 15MB for banner)
     if (selectedFile.size > 15 * 1024 * 1024) {
-      toast.error('Slika ne smije biti veća od 15MB');
+      toast.error("Slika ne smije biti veća od 15MB");
       return false;
     }
 
     // Check for valid image formats
-    const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    const validFormats = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+    ];
     if (!validFormats.includes(selectedFile.type)) {
-      toast.error('Podržani formati: JPG, PNG, GIF, WebP');
+      toast.error("Podržani formati: JPG, PNG, GIF, WebP");
       return false;
     }
 
@@ -83,9 +102,9 @@ export function AdvancedBannerUpload({
       };
       reader.readAsDataURL(compressedFile);
 
-      toast.success('Slika učitana! Sada je možete obrezati.');
+      toast.success("Slika učitana! Sada je možete obrezati.");
     } catch (error) {
-      toast.error('Greška pri učitavanju slike');
+      toast.error("Greška pri učitavanju slike");
       console.error(error);
     } finally {
       setIsUploading(false);
@@ -129,12 +148,18 @@ export function AdvancedBannerUpload({
 
     setIsUploading(true);
     try {
-      const croppedImage = await getCroppedImg(originalImage, croppedAreaPixels, rotation);
+      const croppedImage = await getCroppedImg(
+        originalImage,
+        croppedAreaPixels,
+        rotation,
+      );
 
       // Convert blob to file
       const response = await fetch(croppedImage);
       const blob = await response.blob();
-      const croppedFile = new File([blob], 'banner.jpg', { type: 'image/jpeg' });
+      const croppedFile = new File([blob], "banner.jpg", {
+        type: "image/jpeg",
+      });
 
       setFile(croppedFile);
       onFileSelect(croppedFile);
@@ -147,9 +172,9 @@ export function AdvancedBannerUpload({
       setZoom(1);
       setRotation(0);
 
-      toast.success('Banner obrezan i spreman za upload!');
+      toast.success("Banner obrezan i spreman za upload!");
     } catch (error) {
-      toast.error('Greška pri obrezivanju slike');
+      toast.error("Greška pri obrezivanju slike");
       console.error(error);
     } finally {
       setIsUploading(false);
@@ -164,7 +189,7 @@ export function AdvancedBannerUpload({
     setZoom(1);
     setRotation(0);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -174,9 +199,9 @@ export function AdvancedBannerUpload({
     setFile(null);
     onFileSelect(null);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
-    toast.info('Promjene odbačene');
+    toast.info("Promjene odbačene");
   };
 
   // Permanently removes the banner by clearing preview and calling the remove callback
@@ -189,9 +214,9 @@ export function AdvancedBannerUpload({
       onFileSelect(null);
     }
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
-    toast.success('Banner uklonjen');
+    toast.success("Banner uklonjen");
   };
 
   // Cropper modal
@@ -254,7 +279,7 @@ export function AdvancedBannerUpload({
               className="flex-1"
             >
               <Check className="w-4 h-4 mr-2" />
-              {isUploading ? 'Spremanje...' : 'Spremi'}
+              {isUploading ? "Spremanje..." : "Spremi"}
             </Button>
             <Button
               type="button"
@@ -314,22 +339,29 @@ export function AdvancedBannerUpload({
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-lg p-4 transition-colors cursor-pointer ${
             isDragging
-              ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-              : 'border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800'
+              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+              : "border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800"
           }`}
         >
           <div className="flex flex-col items-center gap-2 text-center">
-            <ImageIcon className={`w-8 h-8 ${isDragging ? 'text-blue-500' : 'text-gray-400'}`} />
+            <ImageIcon
+              className={`w-8 h-8 ${isDragging ? "text-blue-500" : "text-gray-400"}`}
+            />
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {isDragging ? (
-                <span className="font-semibold text-blue-600">Ispustite banner ovdje</span>
+                <span className="font-semibold text-blue-600">
+                  Ispustite banner ovdje
+                </span>
               ) : (
                 <>
-                  <span className="font-semibold">Klikni za upload</span> ili povuci i ispusti
+                  <span className="font-semibold">Klikni za upload</span> ili
+                  povuci i ispusti
                 </>
               )}
             </p>
-            <p className="text-xs text-gray-500">PNG, JPG, GIF, WebP - Max 15MB - Preporučeni omjer 16:9</p>
+            <p className="text-xs text-gray-500">
+              PNG, JPG, GIF, WebP - Max 15MB - Preporučeni omjer 16:9
+            </p>
           </div>
         </div>
 

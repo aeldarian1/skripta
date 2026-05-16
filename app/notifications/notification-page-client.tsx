@@ -1,23 +1,33 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { MessageSquare, ThumbsUp, Pin, X, CheckCheck, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import type { Notification } from '@/types/notifications';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import {
+  MessageSquare,
+  ThumbsUp,
+  Pin,
+  X,
+  CheckCheck,
+  Trash2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Notification } from "@/types/notifications";
 import {
   markNotificationAsRead,
   markAllNotificationsAsRead,
   deleteNotification,
-} from './actions';
-import { createClient } from '@/lib/supabase/client';
+} from "./actions";
+import { createClient } from "@/lib/supabase/client";
 
 interface NotificationPageClientProps {
   initialNotifications: Notification[];
 }
 
-export function NotificationPageClient({ initialNotifications }: NotificationPageClientProps) {
-  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
+export function NotificationPageClient({
+  initialNotifications,
+}: NotificationPageClientProps) {
+  const [notifications, setNotifications] =
+    useState<Notification[]>(initialNotifications);
   const router = useRouter();
 
   useEffect(() => {
@@ -30,55 +40,61 @@ export function NotificationPageClient({ initialNotifications }: NotificationPag
       if (!user) return;
 
       const channel = supabase
-        .channel('notifications-page')
+        .channel("notifications-page")
         .on(
-          'postgres_changes',
+          "postgres_changes",
           {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'notifications',
+            event: "INSERT",
+            schema: "public",
+            table: "notifications",
             filter: `user_id=eq.${user.id}`,
           },
           async (payload) => {
             const { data: newNotification } = await (supabase as any)
-              .from('notifications')
-              .select(`
+              .from("notifications")
+              .select(
+                `
                 *,
                 actor:actor_id(username, avatar_url)
-              `)
-              .eq('id', payload.new.id)
+              `,
+              )
+              .eq("id", payload.new.id)
               .single();
 
             if (newNotification) {
               setNotifications((prev) => [newNotification, ...prev]);
             }
-          }
+          },
         )
         .on(
-          'postgres_changes',
+          "postgres_changes",
           {
-            event: 'UPDATE',
-            schema: 'public',
-            table: 'notifications',
+            event: "UPDATE",
+            schema: "public",
+            table: "notifications",
             filter: `user_id=eq.${user.id}`,
           },
           (payload) => {
             setNotifications((prev) =>
-              prev.map((n) => (n.id === payload.new.id ? { ...n, ...payload.new } : n))
+              prev.map((n) =>
+                n.id === payload.new.id ? { ...n, ...payload.new } : n,
+              ),
             );
-          }
+          },
         )
         .on(
-          'postgres_changes',
+          "postgres_changes",
           {
-            event: 'DELETE',
-            schema: 'public',
-            table: 'notifications',
+            event: "DELETE",
+            schema: "public",
+            table: "notifications",
             filter: `user_id=eq.${user.id}`,
           },
           (payload) => {
-            setNotifications((prev) => prev.filter((n) => n.id !== payload.old.id));
-          }
+            setNotifications((prev) =>
+              prev.filter((n) => n.id !== payload.old.id),
+            );
+          },
         )
         .subscribe();
 
@@ -99,12 +115,12 @@ export function NotificationPageClient({ initialNotifications }: NotificationPag
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'reply_to_topic':
-      case 'reply_to_reply':
+      case "reply_to_topic":
+      case "reply_to_reply":
         return <MessageSquare className="w-5 h-5 text-blue-500" />;
-      case 'upvote':
+      case "upvote":
         return <ThumbsUp className="w-5 h-5 text-green-500" />;
-      case 'topic_pinned':
+      case "topic_pinned":
         return <Pin className="w-5 h-5 text-yellow-500" />;
       default:
         return <MessageSquare className="w-5 h-5 text-gray-500" />;
@@ -115,7 +131,9 @@ export function NotificationPageClient({ initialNotifications }: NotificationPag
     if (!notification.is_read) {
       await markNotificationAsRead(notification.id);
       setNotifications((prev) =>
-        prev.map((n) => (n.id === notification.id ? { ...n, is_read: true } : n))
+        prev.map((n) =>
+          n.id === notification.id ? { ...n, is_read: true } : n,
+        ),
       );
     }
 
@@ -139,11 +157,14 @@ export function NotificationPageClient({ initialNotifications }: NotificationPag
     const now = new Date();
     const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
-    if (diffInSeconds < 60) return 'Upravo sada';
-    if (diffInSeconds < 3600) return `Prije ${Math.floor(diffInSeconds / 60)} min`;
-    if (diffInSeconds < 86400) return `Prije ${Math.floor(diffInSeconds / 3600)} h`;
-    if (diffInSeconds < 604800) return `Prije ${Math.floor(diffInSeconds / 86400)} dana`;
-    return date.toLocaleDateString('hr-HR');
+    if (diffInSeconds < 60) return "Upravo sada";
+    if (diffInSeconds < 3600)
+      return `Prije ${Math.floor(diffInSeconds / 60)} min`;
+    if (diffInSeconds < 86400)
+      return `Prije ${Math.floor(diffInSeconds / 3600)} h`;
+    if (diffInSeconds < 604800)
+      return `Prije ${Math.floor(diffInSeconds / 86400)} dana`;
+    return date.toLocaleDateString("hr-HR");
   };
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
@@ -155,7 +176,12 @@ export function NotificationPageClient({ initialNotifications }: NotificationPag
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
             {unreadCount} nepročitanih obavijesti
           </p>
-          <Button variant="outline" size="sm" onClick={handleMarkAllAsRead} className="w-full sm:w-auto text-xs sm:text-sm">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleMarkAllAsRead}
+            className="w-full sm:w-auto text-xs sm:text-sm"
+          >
             <CheckCheck className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
             Označi sve kao pročitano
           </Button>
@@ -166,7 +192,9 @@ export function NotificationPageClient({ initialNotifications }: NotificationPag
         <div className="py-8 sm:py-12 text-center text-gray-500">
           <MessageSquare className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-gray-400" />
           <p className="text-base sm:text-lg font-medium">Nemaš obavijesti</p>
-          <p className="text-xs sm:text-sm mt-2 px-4">Dobit ćeš obavijest kada netko odgovori na tvoje objave</p>
+          <p className="text-xs sm:text-sm mt-2 px-4">
+            Dobit ćeš obavijest kada netko odgovori na tvoje objave
+          </p>
         </div>
       ) : (
         <div className="space-y-2 sm:space-y-3">
@@ -175,18 +203,22 @@ export function NotificationPageClient({ initialNotifications }: NotificationPag
               key={notification.id}
               className={`p-3 sm:p-4 rounded-lg border ${
                 !notification.is_read
-                  ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
-                  : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700'
+                  ? "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
+                  : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
               } hover:shadow-md transition-all cursor-pointer`}
               onClick={() => handleNotificationClick(notification)}
             >
               <div className="flex items-start gap-2 sm:gap-4">
-                <div className="flex-shrink-0 mt-1">{getIcon(notification.type)}</div>
+                <div className="flex-shrink-0 mt-1">
+                  {getIcon(notification.type)}
+                </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2 sm:gap-4">
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-sm sm:text-base">{notification.title}</h4>
+                      <h4 className="font-semibold text-sm sm:text-base">
+                        {notification.title}
+                      </h4>
                       <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
                         {notification.message}
                       </p>

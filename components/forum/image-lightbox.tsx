@@ -1,8 +1,15 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight, Download, ZoomIn, ZoomOut } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useState, useEffect, useCallback } from "react";
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ImageLightboxProps {
   images: Array<{ url: string; name: string }>;
@@ -10,46 +17,50 @@ interface ImageLightboxProps {
   onClose: () => void;
 }
 
-export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxProps) {
+export function ImageLightbox({
+  images,
+  initialIndex,
+  onClose,
+}: ImageLightboxProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [zoom, setZoom] = useState(1);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const currentImage = images[currentIndex];
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft') goToPrevious();
-      if (e.key === 'ArrowRight') goToNext();
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [currentIndex]);
-
-  const goToPrevious = () => {
+  const goToPrevious = useCallback(() => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1));
     setZoom(1);
     setIsLoaded(false);
-  };
+  }, [images.length]);
 
-  const goToNext = () => {
+  const goToNext = useCallback(() => {
     setCurrentIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0));
     setZoom(1);
     setIsLoaded(false);
-  };
+  }, [images.length]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") goToPrevious();
+      if (e.key === "ArrowRight") goToNext();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [goToNext, goToPrevious, onClose]);
 
   const handleDownload = () => {
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = currentImage.url;
     link.download = currentImage.name;
-    link.target = '_blank';
+    link.target = "_blank";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -91,7 +102,9 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
         >
           <ZoomOut className="w-5 h-5" />
         </Button>
-        <span className="text-white text-sm px-2">{Math.round(zoom * 100)}%</span>
+        <span className="text-white text-sm px-2">
+          {Math.round(zoom * 100)}%
+        </span>
         <Button
           variant="ghost"
           size="icon"
@@ -156,18 +169,19 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
         className="max-w-[90vw] max-h-[90vh] overflow-auto"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={currentImage.url}
           alt={currentImage.name}
           className={`transition-all duration-200 ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
+            isLoaded ? "opacity-100" : "opacity-0"
           }`}
           style={{
             transform: `scale(${zoom})`,
-            transformOrigin: 'center',
-            maxWidth: '90vw',
-            maxHeight: '90vh',
-            objectFit: 'contain',
+            transformOrigin: "center",
+            maxWidth: "90vw",
+            maxHeight: "90vh",
+            objectFit: "contain",
           }}
           onLoad={() => setIsLoaded(true)}
         />

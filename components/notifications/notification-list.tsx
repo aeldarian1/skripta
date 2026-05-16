@@ -1,16 +1,25 @@
-'use client';
+"use client";
 
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { MessageSquare, ThumbsUp, Pin, X, CheckCheck, Bell, UserPlus, Mail } from 'lucide-react';
-import Link from 'next/link';
-import type { Notification } from '@/types/notifications';
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  MessageSquare,
+  ThumbsUp,
+  Pin,
+  X,
+  CheckCheck,
+  Bell,
+  UserPlus,
+  Mail,
+} from "lucide-react";
+import Link from "next/link";
+import type { Notification } from "@/types/notifications";
 import {
   markNotificationAsRead,
   markAllNotificationsAsRead,
   deleteNotification,
-} from '@/app/notifications/actions';
-import { useRouter } from 'next/navigation';
+} from "@/app/notifications/actions";
+import { useRouter } from "next/navigation";
 
 interface NotificationListProps {
   notifications: Notification[];
@@ -28,21 +37,29 @@ export function NotificationList({
   // Returns appropriate notification icon based on notification type
   const getIcon = (type: string) => {
     switch (type) {
-      case 'reply_to_topic':
-      case 'reply_to_reply':
-        return <MessageSquare className="w-5 h-5 text-blue-600 dark:text-blue-400" />;
-      case 'upvote':
-        return <ThumbsUp className="w-5 h-5 text-green-600 dark:text-green-400" />;
-      case 'topic_pinned':
+      case "reply_to_topic":
+      case "reply_to_reply":
+        return (
+          <MessageSquare className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        );
+      case "upvote":
+        return (
+          <ThumbsUp className="w-5 h-5 text-green-600 dark:text-green-400" />
+        );
+      case "topic_pinned":
         return <Pin className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
-      case 'follow':
-        return <UserPlus className="w-5 h-5 text-purple-600 dark:text-purple-400" />;
-      case 'new_message':
+      case "follow":
+        return (
+          <UserPlus className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+        );
+      case "new_message":
         return <Mail className="w-5 h-5 text-pink-600 dark:text-pink-400" />;
-      case 'report':
+      case "report":
         return <Bell className="w-5 h-5 text-red-600 dark:text-red-400" />;
       default:
-        return <MessageSquare className="w-5 h-5 text-gray-500 dark:text-gray-400" />;
+        return (
+          <MessageSquare className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+        );
     }
   };
 
@@ -51,7 +68,9 @@ export function NotificationList({
     if (!notification.is_read) {
       await markNotificationAsRead(notification.id);
       onNotificationUpdate(
-        notifications.map((n) => (n.id === notification.id ? { ...n, is_read: true } : n))
+        notifications.map((n) =>
+          n.id === notification.id ? { ...n, is_read: true } : n,
+        ),
       );
     }
 
@@ -80,11 +99,14 @@ export function NotificationList({
     const now = new Date();
     const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
-    if (diffInSeconds < 60) return 'Upravo sada';
-    if (diffInSeconds < 3600) return `Prije ${Math.floor(diffInSeconds / 60)} min`;
-    if (diffInSeconds < 86400) return `Prije ${Math.floor(diffInSeconds / 3600)} h`;
-    if (diffInSeconds < 604800) return `Prije ${Math.floor(diffInSeconds / 86400)} dana`;
-    return date.toLocaleDateString('hr-HR');
+    if (diffInSeconds < 60) return "Upravo sada";
+    if (diffInSeconds < 3600)
+      return `Prije ${Math.floor(diffInSeconds / 60)} min`;
+    if (diffInSeconds < 86400)
+      return `Prije ${Math.floor(diffInSeconds / 3600)} h`;
+    if (diffInSeconds < 604800)
+      return `Prije ${Math.floor(diffInSeconds / 86400)} dana`;
+    return date.toLocaleDateString("hr-HR");
   };
 
   return (
@@ -95,7 +117,9 @@ export function NotificationList({
           <div className="p-2.5 rounded-xl bg-linear-to-br from-blue-100 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40 shadow-sm">
             <Bell className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
-          <h3 className="font-bold text-lg md:text-xl text-gray-900 dark:text-white">Obavijesti</h3>
+          <h3 className="font-bold text-lg md:text-xl text-gray-900 dark:text-white">
+            Obavijesti
+          </h3>
         </div>
         <div className="flex items-center gap-1 relative z-10">
           {notifications.some((n) => !n.is_read) && (
@@ -107,7 +131,9 @@ export function NotificationList({
               className="h-8 px-3 md:h-8 md:px-3 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
             >
               <CheckCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <span className="ml-1.5 text-xs font-semibold hidden sm:inline">Sve</span>
+              <span className="ml-1.5 text-xs font-semibold hidden sm:inline">
+                Sve
+              </span>
             </Button>
           )}
           <Button
@@ -131,8 +157,12 @@ export function NotificationList({
                 <Bell className="w-12 h-12 text-blue-400 dark:text-blue-500" />
               </div>
             </div>
-            <p className="text-base font-semibold text-gray-700 dark:text-gray-300">Nemaš novih obavijesti</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">Bit ćeš obaviješten kada netko odgovori na tvoje teme</p>
+            <p className="text-base font-semibold text-gray-700 dark:text-gray-300">
+              Nemaš novih obavijesti
+            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
+              Bit ćeš obaviješten kada netko odgovori na tvoje teme
+            </p>
           </div>
         ) : (
           <div className="p-3">
@@ -141,8 +171,8 @@ export function NotificationList({
                 key={notification.id}
                 className={`group relative mx-3 my-2 p-4 cursor-pointer transition-all duration-250 rounded-xl border ${
                   !notification.is_read
-                    ? 'bg-linear-to-br from-blue-500/5 via-indigo-500/5 to-purple-500/5 border-blue-200 dark:border-blue-800/30 dark:from-blue-500/10 dark:via-indigo-500/10 dark:to-purple-500/10 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/50'
-                    : 'bg-white dark:bg-gray-800/40 border-gray-200 dark:border-gray-700/50 hover:border-gray-300 dark:hover:border-gray-600/50 hover:shadow-sm'
+                    ? "bg-linear-to-br from-blue-500/5 via-indigo-500/5 to-purple-500/5 border-blue-200 dark:border-blue-800/30 dark:from-blue-500/10 dark:via-indigo-500/10 dark:to-purple-500/10 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/50"
+                    : "bg-white dark:bg-gray-800/40 border-gray-200 dark:border-gray-700/50 hover:border-gray-300 dark:hover:border-gray-600/50 hover:shadow-sm"
                 } hover:scale-[1.01] active:scale-95`}
                 onClick={() => handleNotificationClick(notification)}
               >
@@ -151,19 +181,21 @@ export function NotificationList({
                 )}
 
                 <div className="flex items-start gap-3 md:gap-4">
-                  <div className={`shrink-0 mt-0.5 p-2.5 rounded-xl shadow-sm group-hover:shadow-lg transition-all duration-200 ${
-                    notification.type === 'upvote'
-                      ? 'bg-linear-to-br from-green-100 to-emerald-100 dark:from-green-900/40 dark:to-emerald-900/40'
-                      : notification.type === 'topic_pinned'
-                      ? 'bg-linear-to-br from-amber-100 to-yellow-100 dark:from-amber-900/40 dark:to-yellow-900/40'
-                      : notification.type === 'follow'
-                      ? 'bg-linear-to-br from-purple-100 to-pink-100 dark:from-purple-900/40 dark:to-pink-900/40'
-                      : notification.type === 'new_message'
-                      ? 'bg-linear-to-br from-pink-100 to-rose-100 dark:from-pink-900/40 dark:to-rose-900/40'
-                      : notification.type === 'report'
-                      ? 'bg-linear-to-br from-red-100 to-orange-100 dark:from-red-900/40 dark:to-orange-900/40'
-                      : 'bg-linear-to-br from-blue-100 to-cyan-100 dark:from-blue-900/40 dark:to-cyan-900/40'
-                  }`}>
+                  <div
+                    className={`shrink-0 mt-0.5 p-2.5 rounded-xl shadow-sm group-hover:shadow-lg transition-all duration-200 ${
+                      notification.type === "upvote"
+                        ? "bg-linear-to-br from-green-100 to-emerald-100 dark:from-green-900/40 dark:to-emerald-900/40"
+                        : notification.type === "topic_pinned"
+                          ? "bg-linear-to-br from-amber-100 to-yellow-100 dark:from-amber-900/40 dark:to-yellow-900/40"
+                          : notification.type === "follow"
+                            ? "bg-linear-to-br from-purple-100 to-pink-100 dark:from-purple-900/40 dark:to-pink-900/40"
+                            : notification.type === "new_message"
+                              ? "bg-linear-to-br from-pink-100 to-rose-100 dark:from-pink-900/40 dark:to-rose-900/40"
+                              : notification.type === "report"
+                                ? "bg-linear-to-br from-red-100 to-orange-100 dark:from-red-900/40 dark:to-orange-900/40"
+                                : "bg-linear-to-br from-blue-100 to-cyan-100 dark:from-blue-900/40 dark:to-cyan-900/40"
+                    }`}
+                  >
                     {getIcon(notification.type)}
                   </div>
 

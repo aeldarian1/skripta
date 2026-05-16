@@ -4,7 +4,7 @@ interface SkriptaLogoProps {
 }
 
 // Displays the Skripta logo as an SVG with Croatian red circle and decorative pleter pattern
-export function SkriptaLogo({ size = 32, className = '' }: SkriptaLogoProps) {
+export function SkriptaLogo({ size = 32, className = "" }: SkriptaLogoProps) {
   return (
     <svg
       width={size}
@@ -50,13 +50,11 @@ export function SkriptaLogo({ size = 32, className = '' }: SkriptaLogoProps) {
   );
 }
 
-export function SkriptaWordmark({ className = '' }: { className?: string }) {
+export function SkriptaWordmark({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <SkriptaLogo size={32} />
-      <span className="font-bold text-xl tracking-tight">
-        Skripta
-      </span>
+      <span className="font-bold text-xl tracking-tight">Skripta</span>
     </div>
   );
 }

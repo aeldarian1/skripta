@@ -1,4 +1,4 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 /**
  * Extract @username mentions from text content
@@ -23,7 +23,7 @@ export async function createMentionNotifications(
   content: string,
   actorId: string,
   topicId: string,
-  replyId?: string
+  replyId?: string,
 ) {
   const supabase = await createServerSupabaseClient();
 
@@ -36,9 +36,9 @@ export async function createMentionNotifications(
 
   // Get user IDs for mentioned usernames
   const { data: mentionedUsers } = await supabase
-    .from('profiles')
-    .select('id, username')
-    .in('username', mentionedUsernames);
+    .from("profiles")
+    .select("id, username")
+    .in("username", mentionedUsernames);
 
   if (!mentionedUsers || mentionedUsers.length === 0) {
     return { success: true, count: 0 };
@@ -46,7 +46,7 @@ export async function createMentionNotifications(
 
   // Don't notify the actor (user who created the mention)
   const usersToNotify = (mentionedUsers as any[]).filter(
-    (user) => user.id !== actorId
+    (user) => user.id !== actorId,
   );
 
   if (usersToNotify.length === 0) {
@@ -57,13 +57,13 @@ export async function createMentionNotifications(
   const notifications = usersToNotify.map((user) => ({
     user_id: user.id,
     actor_id: actorId,
-    type: 'mention' as const,
+    type: "mention" as const,
     topic_id: topicId,
     reply_id: replyId || null,
   }));
 
   const { error } = await (supabase as any)
-    .from('notifications')
+    .from("notifications")
     .insert(notifications);
 
   if (error) {
@@ -82,6 +82,6 @@ export function highlightMentions(html: string): string {
 
   return html.replace(
     mentionRegex,
-    '<span class="mention-highlight bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-1 rounded font-medium">$1</span>'
+    '<span class="mention-highlight bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-1 rounded font-medium">$1</span>',
   );
 }

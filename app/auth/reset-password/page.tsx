@@ -1,15 +1,28 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useActionState, useState } from 'react';
-import { useFormStatus } from 'react-dom';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { SkriptaLogo } from '@/components/branding/skripta-logo';
-import { Mail, CheckCircle, AlertCircle, KeyRound, ArrowLeft } from 'lucide-react';
-import { resetPassword } from '@/app/auth/actions';
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { SkriptaLogo } from "@/components/branding/skripta-logo";
+import {
+  Mail,
+  CheckCircle,
+  AlertCircle,
+  KeyRound,
+  ArrowLeft,
+} from "lucide-react";
+import { resetPassword } from "@/app/auth/actions";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -38,15 +51,15 @@ function SubmitButton() {
 
 export default function ResetPasswordPage() {
   const [state, formAction] = useActionState(resetPassword, undefined);
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [touched, setTouched] = useState(false);
 
   const validateEmail = (value: string) => {
     if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setEmailError('Unesite valjanu email adresu');
+      setEmailError("Unesite valjanu email adresu");
     } else {
-      setEmailError('');
+      setEmailError("");
     }
   };
 
@@ -81,10 +94,12 @@ export default function ResetPasswordPage() {
               Email poslan!
             </CardTitle>
             <CardDescription className="text-sm px-2">
-              Ako postoji račun s tom email adresom, poslali smo vam kod za resetiranje lozinke.
+              Ako postoji račun s tom email adresom, poslali smo vam kod za
+              resetiranje lozinke.
             </CardDescription>
             <CardDescription className="text-xs text-muted-foreground px-2">
-              Provjerite svoju email sandučić (i spam folder). Kod vrijedi 15 minuta.
+              Provjerite svoju email sandučić (i spam folder). Kod vrijedi 15
+              minuta.
             </CardDescription>
           </CardHeader>
           <CardFooter className="flex flex-col space-y-4 px-4 sm:px-6 pb-5 sm:pb-6">
@@ -120,7 +135,8 @@ export default function ResetPasswordPage() {
             Resetiraj lozinku
           </CardTitle>
           <CardDescription className="text-center text-sm">
-            Unesite svoju email adresu i poslat ćemo vam link za resetiranje lozinke.
+            Unesite svoju email adresu i poslat ćemo vam link za resetiranje
+            lozinke.
           </CardDescription>
         </CardHeader>
 
@@ -148,19 +164,22 @@ export default function ResetPasswordPage() {
                   name="email"
                   type="email"
                   placeholder="ime.prezime@example.com"
-                  className={`h-11 text-base pl-10 ${emailError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                  className={`h-11 text-base pl-10 ${emailError ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                   autoComplete="email"
                   inputMode="email"
                   value={email}
                   onChange={handleChange}
                   onBlur={handleBlur}
                   required
-                  aria-invalid={emailError ? 'true' : 'false'}
-                  aria-describedby={emailError ? 'email-error' : undefined}
+                  aria-invalid={emailError ? "true" : "false"}
+                  aria-describedby={emailError ? "email-error" : undefined}
                 />
               </div>
               {emailError && touched && (
-                <p id="email-error" className="text-xs text-red-500 flex items-center gap-1 animate-slide-up">
+                <p
+                  id="email-error"
+                  className="text-xs text-red-500 flex items-center gap-1 animate-slide-up"
+                >
                   <AlertCircle className="w-3 h-3" />
                   {emailError}
                 </p>
@@ -186,7 +205,7 @@ export default function ResetPasswordPage() {
             </div>
 
             <div className="text-sm text-center text-muted-foreground">
-              Sjetili ste se lozinke?{' '}
+              Sjetili ste se lozinke?{" "}
               <Link
                 href="/auth/login"
                 className="text-primary hover:underline font-medium"

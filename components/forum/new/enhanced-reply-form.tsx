@@ -1,15 +1,21 @@
-'use client';
+"use client";
 
-import { useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { EnhancedMarkdownEditor } from './enhanced-markdown-editor';
-import { EnhancedFileUpload } from './enhanced-file-upload';
-import { Send, X, Quote as QuoteIcon, AlertCircle, Loader2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { uploadAttachment, saveAttachmentMetadata } from '@/lib/attachments';
-import { toast } from 'sonner';
+import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EnhancedMarkdownEditor } from "./enhanced-markdown-editor";
+import { EnhancedFileUpload } from "./enhanced-file-upload";
+import {
+  Send,
+  X,
+  Quote as QuoteIcon,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { uploadAttachment, saveAttachmentMetadata } from "@/lib/attachments";
+import { toast } from "sonner";
 
 interface EnhancedReplyFormProps {
   topicId: string;
@@ -32,25 +38,27 @@ export function EnhancedReplyForm({
 }: EnhancedReplyFormProps) {
   const router = useRouter();
   const [content, setContent] = useState(
-    quotedText && quotedAuthor ? `> ${quotedAuthor} je napisao:\n> ${quotedText}\n\n` : ''
+    quotedText && quotedAuthor
+      ? `> ${quotedAuthor} je napisao:\n> ${quotedText}\n\n`
+      : "",
   );
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleSubmit = useCallback(
     async (e?: React.FormEvent) => {
       e?.preventDefault();
-      setError('');
+      setError("");
 
       if (!content.trim()) {
-        setError('Odgovor ne može biti prazan');
-        toast.error('Odgovor ne može biti prazan');
+        setError("Odgovor ne može biti prazan");
+        toast.error("Odgovor ne može biti prazan");
         return;
       }
 
       setIsSubmitting(true);
-      const loadingToast = toast.loading('Objavljujem odgovor...');
+      const loadingToast = toast.loading("Objavljujem odgovor...");
 
       try {
         const supabase = createClient();
@@ -59,12 +67,12 @@ export function EnhancedReplyForm({
         } = await supabase.auth.getUser();
 
         if (!user) {
-          throw new Error('Morate biti prijavljeni');
+          throw new Error("Morate biti prijavljeni");
         }
 
         // Create reply
         const { data: reply, error: replyError } = await (supabase as any)
-          .from('replies')
+          .from("replies")
           .insert({
             content: content.trim(),
             topic_id: topicId,
@@ -88,43 +96,45 @@ export function EnhancedReplyForm({
                   file.type,
                   user.id,
                   reply.id,
-                  'reply'
+                  "reply",
                 );
               }
             } catch (err) {
-              console.error('Error uploading file:', err);
+              console.error("Error uploading file:", err);
             }
           }
         }
 
-        toast.success('Odgovor uspješno objavljen!', { id: loadingToast });
+        toast.success("Odgovor uspješno objavljen!", { id: loadingToast });
 
         // Reset form
-        setContent('');
+        setContent("");
         setSelectedFiles([]);
         onClearQuote?.();
 
         // Refresh page
         router.refresh();
       } catch (err: any) {
-        console.error('Error creating reply:', err);
-        setError(err.message || 'Došlo je do greške');
-        toast.error(err.message || 'Došlo je do greške pri objavi odgovora', { id: loadingToast });
+        console.error("Error creating reply:", err);
+        setError(err.message || "Došlo je do greške");
+        toast.error(err.message || "Došlo je do greške pri objavi odgovora", {
+          id: loadingToast,
+        });
         setIsSubmitting(false);
       }
     },
-    [content, topicId, selectedFiles, router, onClearQuote]
+    [content, topicId, selectedFiles, router, onClearQuote],
   );
 
   // Keyboard shortcut for submit
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
         handleSubmit();
       }
     },
-    [handleSubmit]
+    [handleSubmit],
   );
 
   return (
@@ -169,7 +179,7 @@ export function EnhancedReplyForm({
               value={content}
               onChange={setContent}
               placeholder="Napiši svoj odgovor..."
-              minHeight={compact ? '200px' : '250px'}
+              minHeight={compact ? "200px" : "250px"}
               maxLength={MAX_REPLY_LENGTH}
               onSave={handleSubmit}
             />

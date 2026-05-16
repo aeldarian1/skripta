@@ -1,8 +1,8 @@
-import { redirect } from 'next/navigation';
-import Link from 'next/link';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { SkriptaLogo } from '@/components/branding/skripta-logo';
-import { AdminErrorBoundary } from './admin-error-boundary';
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { SkriptaLogo } from "@/components/branding/skripta-logo";
+import { AdminErrorBoundary } from "./admin-error-boundary";
 import {
   LayoutDashboard,
   Users,
@@ -10,7 +10,7 @@ import {
   BarChart3,
   ArrowLeft,
   Flag,
-} from 'lucide-react';
+} from "lucide-react";
 
 // Admin panel layout with sidebar navigation and access control
 export default async function AdminLayout({
@@ -26,50 +26,50 @@ export default async function AdminLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect("/auth/login");
   }
 
   // Check if user has admin role
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
     .single();
 
-  if (!profile || (profile as any).role !== 'admin') {
-    redirect('/forum');
+  if (!profile || (profile as any).role !== "admin") {
+    redirect("/forum");
   }
 
   // Navigation menu items for admin panel
   const navItems = [
     {
-      name: 'Nadzorna Ploča',
-      href: '/admin',
+      name: "Nadzorna Ploča",
+      href: "/admin",
       icon: LayoutDashboard,
     },
     {
-      name: 'Korisnici',
-      href: '/admin/users',
+      name: "Korisnici",
+      href: "/admin/users",
       icon: Users,
     },
     {
-      name: 'Teme',
-      href: '/admin/topics',
+      name: "Teme",
+      href: "/admin/topics",
       icon: MessageSquare,
     },
     {
-      name: 'Odgovori',
-      href: '/admin/replies',
+      name: "Odgovori",
+      href: "/admin/replies",
       icon: MessageSquare,
     },
     {
-      name: 'Prijave',
-      href: '/admin/reports',
+      name: "Prijave",
+      href: "/admin/reports",
       icon: Flag,
     },
     {
-      name: 'Analitika',
-      href: '/admin/analytics',
+      name: "Analitika",
+      href: "/admin/analytics",
       icon: BarChart3,
     },
   ];
@@ -140,9 +140,7 @@ export default async function AdminLayout({
         {/* Main Content */}
         <main className="flex-1 lg:ml-64 pt-14 pb-16 lg:pt-0 lg:pb-0">
           <div className="p-3 sm:p-4 md:p-6 lg:p-8">
-            <AdminErrorBoundary>
-              {children}
-            </AdminErrorBoundary>
+            <AdminErrorBoundary>{children}</AdminErrorBoundary>
           </div>
         </main>
       </div>

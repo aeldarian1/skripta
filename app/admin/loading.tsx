@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 // Loading skeleton for admin dashboard with animated placeholders
 export default function AdminLoading() {

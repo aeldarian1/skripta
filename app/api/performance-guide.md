@@ -31,36 +31,43 @@
 ## Recommended Optimizations 🎯
 
 ### 1. Database Query Optimization
+
 - Add pagination to notification fetches (currently fetching 20 items, should paginate)
 - Use database indexing on frequently queried fields
 - Implement cursor-based pagination for infinite scroll
 
 ### 2. API Route Caching
+
 - Add `revalidate` headers to frequently accessed API routes
 - Implement Redis-like caching for profile queries
 - Use Next.js ISR (Incremental Static Regeneration) for category pages
 
 ### 3. Component-Level Code Splitting
+
 - Move markdown editor to dynamic import on edit pages
 - Move avatar upload component to dynamic import
 - Move topic creation form to dynamic import
 
 ### 4. Database Connection Pooling
+
 - Configure Supabase connection pool size
 - Implement connection reuse patterns
 
 ### 5. Frontend Optimization
+
 - Implement virtual scrolling for long notification/topic lists
 - Use `next/image` for all avatar images
 - Implement skeleton loaders for faster perceived performance
 
 ## Files to Monitor
+
 - `/app/notifications/page.tsx` - Large notification list
 - `/app/forum/[slug]/page.tsx` - Topic list with infinite scroll
 - `/app/forum/new/page.tsx` - Heavy editor components
 - `/app/auth/login/page.tsx` - Profile queries
 
 ## Metrics to Track
+
 - First Contentful Paint (FCP)
 - Largest Contentful Paint (LCP)
 - Cumulative Layout Shift (CLS)

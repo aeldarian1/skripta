@@ -1,9 +1,9 @@
-'use server';
+"use server";
 
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 // Verifies user is authenticated and has admin role, returns admin client with elevated privileges
 async function checkAdminAccess() {
@@ -15,18 +15,18 @@ async function checkAdminAccess() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect("/auth/login");
   }
 
   // Verify user has admin role
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
     .single();
 
-  if (!profile || (profile as any).role !== 'admin') {
-    redirect('/forum');
+  if (!profile || (profile as any).role !== "admin") {
+    redirect("/forum");
   }
 
   // Return admin client for elevated privileges
@@ -36,24 +36,27 @@ async function checkAdminAccess() {
 // User Management Actions
 
 // Updates a user's role (student or admin), prevents admins from removing their own admin role
-export async function updateUserRole(userId: string, newRole: 'student' | 'admin') {
+export async function updateUserRole(
+  userId: string,
+  newRole: "student" | "admin",
+) {
   const { adminClient, userId: adminId } = await checkAdminAccess();
 
   // Prevent admin from removing their own admin role
-  if (userId === adminId && newRole !== 'admin') {
-    return { success: false, error: 'Ne mozete ukloniti vlastitu admin ulogu' };
+  if (userId === adminId && newRole !== "admin") {
+    return { success: false, error: "Ne mozete ukloniti vlastitu admin ulogu" };
   }
 
   const { error } = await (adminClient as any)
-    .from('profiles')
+    .from("profiles")
     .update({ role: newRole })
-    .eq('id', userId);
+    .eq("id", userId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/users');
+  revalidatePath("/admin/users");
   return { success: true };
 }
 
@@ -63,29 +66,29 @@ export async function banUser(userId: string, reason?: string) {
 
   // Prevent admin from banning themselves
   if (userId === adminId) {
-    return { success: false, error: 'Ne mozete banirati sami sebe' };
+    return { success: false, error: "Ne mozete banirati sami sebe" };
   }
 
   // Check if target user is also admin
   const { data: targetProfile } = await (adminClient as any)
-    .from('profiles')
-    .select('role')
-    .eq('id', userId)
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
     .single();
 
-  if (targetProfile?.role === 'admin') {
-    return { success: false, error: 'Ne mozete banirati drugog admina' };
+  if (targetProfile?.role === "admin") {
+    return { success: false, error: "Ne mozete banirati drugog admina" };
   }
 
   const { error } = await (adminClient as any)
-    .from('profiles')
+    .from("profiles")
     .update({
       is_banned: true,
       banned_at: new Date().toISOString(),
       ban_reason: reason || null,
       banned_by: adminId,
     })
-    .eq('id', userId);
+    .eq("id", userId);
 
   if (error) {
     return { success: false, error: error.message };
@@ -93,23 +96,23 @@ export async function banUser(userId: string, reason?: string) {
 
   // Create notification for the user
   const { error: notificationError } = await (adminClient as any)
-    .from('notifications')
+    .from("notifications")
     .insert({
       user_id: userId,
       actor_id: adminId,
-      type: 'new_message',
-      title: 'Vaš račun je baniran',
-      message: reason || 'Bez razloga',
+      type: "new_message",
+      title: "Vaš račun je baniran",
+      message: reason || "Bez razloga",
       link: null,
       topic_id: null,
       reply_id: null,
     });
 
   if (notificationError) {
-    console.error('Failed to create ban notification:', notificationError);
+    console.error("Failed to create ban notification:", notificationError);
   }
 
-  revalidatePath('/admin/users');
+  revalidatePath("/admin/users");
   return { success: true };
 }
 
@@ -118,20 +121,20 @@ export async function unbanUser(userId: string) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('profiles')
+    .from("profiles")
     .update({
       is_banned: false,
       banned_at: null,
       ban_reason: null,
       banned_by: null,
     })
-    .eq('id', userId);
+    .eq("id", userId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/users');
+  revalidatePath("/admin/users");
   return { success: true };
 }
 
@@ -141,15 +144,15 @@ export async function deleteUser(userId: string) {
 
   // Delete user profile (cascade will handle related data)
   const { error } = await (adminClient as any)
-    .from('profiles')
+    .from("profiles")
     .delete()
-    .eq('id', userId);
+    .eq("id", userId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/users');
+  revalidatePath("/admin/users");
   return { success: true };
 }
 
@@ -159,28 +162,28 @@ export async function warnUser(userId: string, reason: string) {
 
   // Prevent admin from warning themselves
   if (userId === adminId) {
-    return { success: false, error: 'Ne mozete upozoriti sami sebe' };
+    return { success: false, error: "Ne mozete upozoriti sami sebe" };
   }
 
   // Check if target user is also admin
   const { data: targetProfile } = await (adminClient as any)
-    .from('profiles')
-    .select('role, warning_count')
-    .eq('id', userId)
+    .from("profiles")
+    .select("role, warning_count")
+    .eq("id", userId)
     .single();
 
-  if (targetProfile?.role === 'admin') {
-    return { success: false, error: 'Ne mozete upozoriti drugog admina' };
+  if (targetProfile?.role === "admin") {
+    return { success: false, error: "Ne mozete upozoriti drugog admina" };
   }
 
   // Update profile warning count
   const { error: profileError } = await (adminClient as any)
-    .from('profiles')
+    .from("profiles")
     .update({
       warning_count: (targetProfile?.warning_count || 0) + 1,
       last_warning_at: new Date().toISOString(),
     })
-    .eq('id', userId);
+    .eq("id", userId);
 
   if (profileError) {
     return { success: false, error: profileError.message };
@@ -188,12 +191,12 @@ export async function warnUser(userId: string, reason: string) {
 
   // Create warning record
   const { error: warningError } = await (adminClient as any)
-    .from('user_warnings')
+    .from("user_warnings")
     .insert({
       user_id: userId,
       admin_id: adminId,
       reason: reason,
-      warning_type: 'warning',
+      warning_type: "warning",
     });
 
   if (warningError) {
@@ -202,12 +205,12 @@ export async function warnUser(userId: string, reason: string) {
 
   // Create notification for the user
   const { error: notificationError } = await (adminClient as any)
-    .from('notifications')
+    .from("notifications")
     .insert({
       user_id: userId,
       actor_id: adminId,
-      type: 'new_message',
-      title: 'Primili ste upozorenje',
+      type: "new_message",
+      title: "Primili ste upozorenje",
       message: reason,
       link: null,
       topic_id: null,
@@ -215,32 +218,39 @@ export async function warnUser(userId: string, reason: string) {
     });
 
   if (notificationError) {
-    console.error('Failed to create warning notification:', notificationError);
+    console.error("Failed to create warning notification:", notificationError);
     // Don't fail the warning if notification creation fails
   }
 
-  revalidatePath('/admin/users');
+  revalidatePath("/admin/users");
   return { success: true };
 }
 
 // Temporarily restricts a user from posting for specified hours, increments warning count
-export async function timeoutUser(userId: string, reason: string, durationHours: number) {
+export async function timeoutUser(
+  userId: string,
+  reason: string,
+  durationHours: number,
+) {
   const { adminClient, userId: adminId } = await checkAdminAccess();
 
   // Prevent admin from timing out themselves
   if (userId === adminId) {
-    return { success: false, error: 'Ne mozete staviti sami sebe u timeout' };
+    return { success: false, error: "Ne mozete staviti sami sebe u timeout" };
   }
 
   // Check if target user is also admin
   const { data: targetProfile } = await (adminClient as any)
-    .from('profiles')
-    .select('role, warning_count')
-    .eq('id', userId)
+    .from("profiles")
+    .select("role, warning_count")
+    .eq("id", userId)
     .single();
 
-  if (targetProfile?.role === 'admin') {
-    return { success: false, error: 'Ne mozete staviti drugog admina u timeout' };
+  if (targetProfile?.role === "admin") {
+    return {
+      success: false,
+      error: "Ne mozete staviti drugog admina u timeout",
+    };
   }
 
   // Calculate timeout end time
@@ -249,14 +259,14 @@ export async function timeoutUser(userId: string, reason: string, durationHours:
 
   // Update profile with timeout
   const { error: profileError } = await (adminClient as any)
-    .from('profiles')
+    .from("profiles")
     .update({
       timeout_until: timeoutUntil.toISOString(),
       timeout_reason: reason,
       warning_count: (targetProfile?.warning_count || 0) + 1,
       last_warning_at: new Date().toISOString(),
     })
-    .eq('id', userId);
+    .eq("id", userId);
 
   if (profileError) {
     return { success: false, error: profileError.message };
@@ -264,12 +274,12 @@ export async function timeoutUser(userId: string, reason: string, durationHours:
 
   // Create warning record
   const { error: warningError } = await (adminClient as any)
-    .from('user_warnings')
+    .from("user_warnings")
     .insert({
       user_id: userId,
       admin_id: adminId,
       reason: reason,
-      warning_type: 'timeout',
+      warning_type: "timeout",
       timeout_duration: durationHours,
     });
 
@@ -279,11 +289,11 @@ export async function timeoutUser(userId: string, reason: string, durationHours:
 
   // Create notification for the user
   const { error: notificationError } = await (adminClient as any)
-    .from('notifications')
+    .from("notifications")
     .insert({
       user_id: userId,
       actor_id: adminId,
-      type: 'new_message',
+      type: "new_message",
       title: `Timeout na ${durationHours} sati`,
       message: reason,
       link: null,
@@ -292,10 +302,10 @@ export async function timeoutUser(userId: string, reason: string, durationHours:
     });
 
   if (notificationError) {
-    console.error('Failed to create timeout notification:', notificationError);
+    console.error("Failed to create timeout notification:", notificationError);
   }
 
-  revalidatePath('/admin/users');
+  revalidatePath("/admin/users");
   return { success: true };
 }
 
@@ -304,18 +314,18 @@ export async function removeTimeout(userId: string) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('profiles')
+    .from("profiles")
     .update({
       timeout_until: null,
       timeout_reason: null,
     })
-    .eq('id', userId);
+    .eq("id", userId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/users');
+  revalidatePath("/admin/users");
   return { success: true };
 }
 
@@ -326,16 +336,16 @@ export async function pinTopic(topicId: string, pinned: boolean) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('topics')
+    .from("topics")
     .update({ is_pinned: pinned })
-    .eq('id', topicId);
+    .eq("id", topicId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/topics');
-  revalidatePath('/forum');
+  revalidatePath("/admin/topics");
+  revalidatePath("/forum");
   return { success: true };
 }
 
@@ -344,16 +354,16 @@ export async function lockTopic(topicId: string, locked: boolean) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('topics')
+    .from("topics")
     .update({ is_locked: locked })
-    .eq('id', topicId);
+    .eq("id", topicId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/topics');
-  revalidatePath('/forum');
+  revalidatePath("/admin/topics");
+  revalidatePath("/forum");
   return { success: true };
 }
 
@@ -362,16 +372,16 @@ export async function deleteTopic(topicId: string) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('topics')
+    .from("topics")
     .delete()
-    .eq('id', topicId);
+    .eq("id", topicId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/topics');
-  revalidatePath('/forum');
+  revalidatePath("/admin/topics");
+  revalidatePath("/forum");
   return { success: true };
 }
 
@@ -382,15 +392,15 @@ export async function deleteReply(replyId: string) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('replies')
+    .from("replies")
     .delete()
-    .eq('id', replyId);
+    .eq("id", replyId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/replies');
+  revalidatePath("/admin/replies");
   return { success: true };
 }
 
@@ -408,13 +418,13 @@ export async function createCategory(data: {
 
   // Get max order_index to append new category at the end
   const { data: maxOrder } = await (adminClient as any)
-    .from('categories')
-    .select('order_index')
-    .order('order_index', { ascending: false })
+    .from("categories")
+    .select("order_index")
+    .order("order_index", { ascending: false })
     .limit(1)
     .single();
 
-  const { error } = await (adminClient as any).from('categories').insert({
+  const { error } = await (adminClient as any).from("categories").insert({
     ...data,
     order_index: (maxOrder?.order_index || 0) + 1,
   });
@@ -423,8 +433,8 @@ export async function createCategory(data: {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/categories');
-  revalidatePath('/forum');
+  revalidatePath("/admin/categories");
+  revalidatePath("/forum");
   return { success: true };
 }
 
@@ -437,21 +447,21 @@ export async function updateCategory(
     description: string;
     icon: string;
     color: string;
-  }
+  },
 ) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('categories')
+    .from("categories")
     .update(data)
-    .eq('id', categoryId);
+    .eq("id", categoryId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/categories');
-  revalidatePath('/forum');
+  revalidatePath("/admin/categories");
+  revalidatePath("/forum");
   return { success: true };
 }
 
@@ -460,15 +470,15 @@ export async function deleteCategory(categoryId: string) {
   const { adminClient } = await checkAdminAccess();
 
   const { error } = await (adminClient as any)
-    .from('categories')
+    .from("categories")
     .delete()
-    .eq('id', categoryId);
+    .eq("id", categoryId);
 
   if (error) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath('/admin/categories');
-  revalidatePath('/forum');
+  revalidatePath("/admin/categories");
+  revalidatePath("/forum");
   return { success: true };
 }
