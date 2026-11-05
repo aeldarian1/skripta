@@ -6,10 +6,20 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    console.error(
+      "Missing Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).",
+    );
+    return supabaseResponse;
+  }
+
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -26,66 +36,68 @@ export async function updateSession(request: NextRequest) {
           );
         },
       },
-    },
-  );
+    });
 
-  // Refresh session if expired
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    // Refresh session if expired
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  // Protected routes - require login
-  if (
-    !user &&
-    (request.nextUrl.pathname.startsWith("/forum") ||
-      request.nextUrl.pathname.startsWith("/admin"))
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
-    return NextResponse.redirect(url);
-  }
-
-  // Check email verification and ban status for logged-in users accessing protected routes
-  if (
-    user &&
-    (request.nextUrl.pathname.startsWith("/forum") ||
-      request.nextUrl.pathname.startsWith("/admin"))
-  ) {
-    // Don't redirect if already on verify-email or banned page
+    // Protected routes - require login
     if (
-      !request.nextUrl.pathname.startsWith("/auth/verify-email") &&
-      !request.nextUrl.pathname.startsWith("/auth/banned")
+      !user &&
+      (request.nextUrl.pathname.startsWith("/forum") ||
+        request.nextUrl.pathname.startsWith("/admin"))
     ) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("email_verified, role, is_banned, ban_reason")
-        .eq("id", user.id)
-        .single();
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/login";
+      return NextResponse.redirect(url);
+    }
 
-      // Redirect to banned page if user is banned
-      if (profile && (profile as any).is_banned) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/auth/banned";
-        return NextResponse.redirect(url);
-      }
-
-      // Redirect to verify-email if not verified
-      if (profile && !profile.email_verified) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/auth/verify-email";
-        return NextResponse.redirect(url);
-      }
-
-      // Admin only routes
+    // Check email verification and ban status for logged-in users accessing protected routes
+    if (
+      user &&
+      (request.nextUrl.pathname.startsWith("/forum") ||
+        request.nextUrl.pathname.startsWith("/admin"))
+    ) {
+      // Don't redirect if already on verify-email or banned page
       if (
-        request.nextUrl.pathname.startsWith("/admin") &&
-        profile?.role !== "admin"
+        !request.nextUrl.pathname.startsWith("/auth/verify-email") &&
+        !request.nextUrl.pathname.startsWith("/auth/banned")
       ) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/forum";
-        return NextResponse.redirect(url);
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("email_verified, role, is_banned, ban_reason")
+          .eq("id", user.id)
+          .single();
+
+        // Redirect to banned page if user is banned
+        if (profile && (profile as any).is_banned) {
+          const url = request.nextUrl.clone();
+          url.pathname = "/auth/banned";
+          return NextResponse.redirect(url);
+        }
+
+        // Redirect to verify-email if not verified
+        if (profile && !profile.email_verified) {
+          const url = request.nextUrl.clone();
+          url.pathname = "/auth/verify-email";
+          return NextResponse.redirect(url);
+        }
+
+        // Admin only routes
+        if (
+          request.nextUrl.pathname.startsWith("/admin") &&
+          profile?.role !== "admin"
+        ) {
+          const url = request.nextUrl.clone();
+          url.pathname = "/forum";
+          return NextResponse.redirect(url);
+        }
       }
     }
+  } catch (error) {
+    console.error("Error in updateSession middleware:", error);
   }
 
   return supabaseResponse;
