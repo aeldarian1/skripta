@@ -10,7 +10,34 @@
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-047857)](LICENSE)
 
+> **[Open the Live Platform → https://skripta-five.vercel.app](https://skripta-five.vercel.app)**
+
 **Skripta** is a production student community and academic knowledge-sharing platform built for Croatian universities. It organizes scattered study notes, exam prep, and discussions into a structured **University → Faculty → Study Program → Category** forum backed by **Supabase PostgreSQL**, **Row-Level Security (RLS)**, real-time private messaging, and a full **Admin Moderation & Analytics Suite**.
+
+---
+
+## Preview
+
+**Platform Landing & Overview:**
+
+[![Skripta Landing Preview](.github/assets/skripta_home.png)](https://skripta-five.vercel.app)
+
+**Core Student & Community Features:**
+
+[![Skripta Features Overview](.github/assets/skripta_features.png)](https://skripta-five.vercel.app)
+
+---
+
+## Architecture & Security Model
+
+```mermaid
+flowchart LR
+    U["Browser Client<br/>(Next.js 16 · React 19 · Tailwind CSS v4)"] -->|"Auth + Bot Protection<br/>(Cloudflare Turnstile)"| SA["Next.js Server Actions<br/>& Route Handlers (Zod v4)"]
+    U <-->|"WebSockets"| RT["Supabase Realtime<br/>(Private Messaging & Typing)"]
+    SA -->|"Scoped User JWT"| PG["Supabase PostgreSQL<br/>(Row-Level Security Policies)"]
+    SA --> ST["Supabase Storage<br/>(Attachments & Profile Images)"]
+    VC["Vercel Cron Jobs<br/>(/api/cron/refresh-stats · weekly-maintenance)"] --> PG
+```
 
 ---
 
@@ -54,7 +81,12 @@ npm ci
 cp .env.example .env.local
 # Populate NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and optional service/turnstile keys
 
-# 3. Apply SQL schema & migrations from supabase/ to your Supabase project
+# 3. Apply SQL schema, university/study-program data & migrations in Supabase SQL Editor:
+#    a) supabase/schema.sql                 (base tables, enums & RLS foundation)
+#    b) supabase/universities.sql           (Croatian universities & faculties)
+#    c) supabase/APPLY_STUDY_PROGRAMS.sql   (study_programs table & seed data)
+#    d) supabase/migrations/*.sql           (reputation, messages, moderation, notifications & indexes)
+#    e) supabase/storage-policies-fixed.sql & supabase/setup_cron_jobs.sql
 
 # 4. Run development server
 npm run dev
